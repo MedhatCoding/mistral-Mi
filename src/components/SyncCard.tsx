@@ -5,7 +5,17 @@
 
 import { useState } from "react";
 
-const BACKUP_KEYS = ["egx_holdings", "egx_funds", "egx_journal", "egx_paper", "egx_ml_db", "egx_prefs", "egx_pricealerts"];
+/* كل إعداداتك وبياناتك (أي مفتاح egx_) — ما عدا الأسرار (توكنات ومفاتيح) دي عمرها ما بتسافر */
+const SECRET_KEYS = new Set(["egx_tg", "egx_ghpat", "egx_ai_cfg", "egx_oanor"]);
+
+const backupKeys = () => {
+  const out: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.indexOf("egx_") === 0 && !SECRET_KEYS.has(k)) out.push(k);
+  }
+  return out;
+};
 
 const b64 = (buf: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0));
@@ -44,7 +54,7 @@ export default function SyncCard() {
 
   const buildBackup = () => {
     const o: any = { app: "mistral-Mi", v: 2, at: new Date().toISOString() };
-    BACKUP_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v) o[k] = JSON.parse(v) } catch {} });
+    backupKeys().forEach(k => { try { const v = localStorage.getItem(k); if (v) o[k] = JSON.parse(v) } catch {} });
     return o;
   };
 
@@ -71,7 +81,7 @@ export default function SyncCard() {
       if (!j || !j.blob) throw new Error("مفيش نسخة على السحابة لسه — ارفع واحدة الأول.");
       const data = await decryptBackup(pass, j.blob);
       let n = 0;
-      BACKUP_KEYS.forEach(k => { if (data[k] != null) { try { localStorage.setItem(k, JSON.stringify(data[k])); n++ } catch {} } });
+      Object.keys(data).forEach(k => { if (k.indexOf("egx_") === 0 && !SECRET_KEYS.has(k) && data[k] != null) { try { localStorage.setItem(k, JSON.stringify(data[k])); n++ } catch {} } });
       setState("✅ اترجعت كل حاجة (" + n + " عنصر) — حدّث الصفحة هتلاقي محفظتك زي ما كانت.");
     } catch (e: any) { setState("⚠️ " + ((e && e.message) || "فشل الاسترجاع")); }
     setBusy("");
@@ -81,8 +91,9 @@ export default function SyncCard() {
     <div className="card" style={{ borderColor: "rgba(34,211,165,.35)" }}>
       <h3>☁️ المزامنة السحابية — ضمان ضد ضياع البيانات</h3>
       <p className="small muted" style={{ lineHeight: 1.8, margin: "6px 0 10px" }}>
-        كلمة سر واحدة بس: نسختك بتتشفير على جهازك (AES-GCM) وترتفع مشفرة على فرع خاص في مستودعك —
-        ولا السيرفر ولا GitHub بيشوفوا أرقامك. غيرت الموبايل؟ اكتب نفس الكلمة واضغط استرجاع.
+        كل إعداداتك وبياناتك بتنقل: المحفظة والصناديق وسجل القرارات والتنبيهات والمتداول الوهمي وقاعدة الـ ML
+        والمتابعة والتفضيلات — أي حاجة محفوظة على جهازك. بتتشفير على جهازك (AES-GCM) وترتفع مشفرة،
+        ولا السيرفر ولا GitHub بيشوفوا أرقامك. التوكنات والمفاتيح السرية عمرها ما بتدخل النسخة.
       </p>
       <div className="row" style={{ margin: "10px 0" }}>
         <input type="password" placeholder="كلمة السر السحابية (8+ حروف)" value={pass} onChange={e => setPass(e.target.value)} style={{ width: 220 }} />
