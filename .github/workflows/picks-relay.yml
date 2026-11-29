@@ -124,8 +124,11 @@ jobs:
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null),hist=readJSON('hist.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش موجودة');process.exit(1)}
+          const cairoDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+          const freshQuotes=(live&&Array.isArray(live.quotes)?live.quotes:[]).filter(q=>q&&q.price>0&&String(q.trade_date||'').slice(0,10)===cairoDate);
+          if(!live||!live.t||Date.now()-live.t>90*60*1000||freshQuotes.length<Math.ceil(47*0.8)){console.log('⛔ رفض إنشاء توصيات: لا توجد تغطية كافية بأسعار جلسة '+cairoDate+'؛ المتاح '+freshQuotes.length);process.exit(1)}
           const Q={};
-          if(live&&live.t&&Array.isArray(live.quotes))live.quotes.forEach(function(q){if(q&&q.ticker&&q.price!=null)Q[q.ticker]={price:q.price,chg:(q.change_percent!=null?q.change_percent:0),vol:(q.volume!=null?q.volume:null),open:(q.open!=null?q.open:null),high:(q.high!=null?q.high:null),low:(q.low!=null?q.low:null),td:(q.trade_date||null)}});
+          if(freshQuotes.length)freshQuotes.forEach(function(q){if(q&&q.ticker&&q.price!=null)Q[q.ticker]={price:q.price,chg:(q.change_percent!=null?q.change_percent:0),vol:(q.volume!=null?q.volume:null),open:(q.open!=null?q.open:null),high:(q.high!=null?q.high:null),low:(q.low!=null?q.low:null),td:(q.trade_date||null)}});
           const res=[];
           Object.keys(hist.stocks).forEach(function(sym){
             const raw=hist.stocks[sym]||[];
@@ -135,7 +138,7 @@ jobs:
             let price=arr[arr.length-1].c,prev=arr.length>1?arr[arr.length-2].c:price,chg=arr.length>1?(price-prev)/prev*100:0,vol=arr[arr.length-1].v||0;
             const q=Q[sym];
             if(q&&q.price>0&&Math.abs(q.price-price)/price>0.001){
-              const arrL=arr.concat([{d:new Date().toISOString().slice(0,10),o:price,h:Math.max(price,q.price),l:Math.min(price,q.price),c:q.price,v:(q.vol||0)}]);
+              const arrL=arr.concat([{d:cairoDate,o:price,h:Math.max(price,q.price),l:Math.min(price,q.price),c:q.price,v:(q.vol||0)}]);
               const nv=analyze(arrL);if(nv)v=nv;
               prev=price;price=q.price;chg=(q.chg!=null?q.chg:chg);if(q.vol)vol=q.vol;
             }
