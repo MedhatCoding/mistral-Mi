@@ -54,7 +54,7 @@ jobs:
           if(fresh.length<Math.ceil(SYMS.length*0.5)){console.log("⛔ رفض نشر أسعار قديمة أو ناقصة: "+fresh.length+"/"+SYMS.length+" بتاريخ "+cairoDate);process.exit(1)}
           quotes.splice(0,quotes.length,...fresh);
           let dOpen=0;quotes.forEach(q=>{if(!(q.open>0)&&q.change_percent!=null&&q.price>0){q.open=Math.round(q.price/(1+q.change_percent/100)*100)/100;dOpen++}});
-          fs.writeFileSync("live.json",JSON.stringify({t:Date.now(),src:"mansa",quotes:quotes,idx:null}));
+          fs.writeFileSync("live.json",JSON.stringify({t:Date.now(),trade_date:cairoDate,src:"mansa",quotes:quotes,idx:null}));
           console.log("✅ Mansa: "+quotes.length+" أسعار بتاريخ "+cairoDate+" + افتتاح محسوب "+dOpen);          MANSA_EOF
           node mansa_live.js
           # ⚡ مؤشرات EGX الأربعة من oanor (EGX30 + EGX70 + EGX100 + EGX33) — لحظية لكروت السوق (Mansa مؤشراته قديمة من أبريل — مشتعملة)
