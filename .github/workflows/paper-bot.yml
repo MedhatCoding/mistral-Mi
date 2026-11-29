@@ -44,7 +44,6 @@ jobs:
           echo "✅ المحرك وقائمة الأسهم والشريعة جاهزة من ملفات المصدر المستقلة"
       - name: بناء وتشغيل البوت
         shell: bash
-        env:
         run: |
           set -euo pipefail
           cat > bot_body.js <<'BOT_EOF'
