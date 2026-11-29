@@ -51,7 +51,7 @@ jobs:
           if(!quotes.length){console.log("❌ مفيش أي سهم من قائمة التطبيق في رد Mansa");process.exit(1)}
           const cairoDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
           const fresh=quotes.filter(q=>String(q.trade_date||"").slice(0,10)===cairoDate);
-          if(fresh.length<Math.ceil(SYMS.length*0.5)){console.log("⛔ رفض نشر أسعار قديمة أو ناقصة: "+fresh.length+"/"+SYMS.length+" بتاريخ "+cairoDate);process.exit(1)}
+          if(fresh.length<Math.ceil(SYMS.length*0.8)){console.log("⛔ رفض نشر أسعار قديمة أو ناقصة: "+fresh.length+"/"+SYMS.length+" بتاريخ "+cairoDate);process.exit(1)}
           quotes.splice(0,quotes.length,...fresh);
           let dOpen=0;quotes.forEach(q=>{if(!(q.open>0)&&q.change_percent!=null&&q.price>0){q.open=Math.round(q.price/(1+q.change_percent/100)*100)/100;dOpen++}});
           fs.writeFileSync("live.json",JSON.stringify({t:Date.now(),trade_date:cairoDate,src:"mansa",quotes:quotes,idx:null}));
