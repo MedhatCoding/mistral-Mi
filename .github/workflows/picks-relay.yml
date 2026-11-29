@@ -75,23 +75,17 @@ jobs:
           MANSA_EOF
             node mansa_build.js || echo "⚠️ معالجة Mansa فشلت — هكمل على live.json الموجود"
           fi
-      - name: استخراج محرك التحليل من index.html
+      - name: تجهيز محرك التحليل من ملفات المصدر
         shell: bash
         run: |
-          set -uo pipefail
-          {
-            grep -m1 "^const NF=" index.html
-            grep -m1 "^const lastOf=" index.html
-            grep -m1 "^let SIGW=" index.html
-            grep -E "^function (sma|ema|rsi|macd|boll|atr)\(" index.html
-            awk '/^function analyze\(/{f=1} f{print} f&&/^}/{f=0}' index.html
-          } > engine.js
-          awk '/^const S = \[/{f=1} f{print} f&&/\]\.map\(a=>/{f=0}' index.html > names.js
+          set -euo pipefail
+          sed 's/^export //' src/lib/engine.js | sed 's/^const SHARIA=/var SHARIA=/' > engine.js
+          sed -n '/^export const S=\[/,/^\];/p' src/lib/names.ts | sed 's/^export //' > names.js
           echo 'const NAMES=Object.fromEntries(S.map(x=>[x.t,x.n]));' >> names.js
-          grep -E "^const SHARIA_(IDX|EXTRA) ?=" index.html > sharia.js
-          echo 'var SHARIA=[...SHARIA_IDX,...SHARIA_EXTRA];' >> sharia.js
-          if ! grep -q "function analyze" engine.js; then echo "❌ استخراج المحرك فشل"; exit 1; fi
-          echo "✅ المحرك اتعمل ($(wc -l < engine.js) سطر)"
+          if ! grep -q "function analyze" engine.js || ! grep -q "const SHARIA_IDX" engine.js || ! grep -q "const S=" names.js; then
+            echo "❌ ملفات مصدر المحرك أو الأسماء ناقصة"; exit 1
+          fi
+          echo "✅ المحرك وقائمة الأسهم والشريعة جاهزة من ملفات المصدر المستقلة"
       - name: الشريعة التلقائية (10 مصادر فحص)
         shell: bash
         run: |
@@ -207,7 +201,7 @@ jobs:
           fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),trade_date:cairoDate,src:'server',buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)})}));
           console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير (فحص شريعة '+res.filter(function(r){return r.sh}).length+' سهم)');
           PICKS_EOF
-          cat engine.js names.js sharia.js sharia_auto.js picks_body.js > picks.js
+          cat engine.js names.js sharia_auto.js picks_body.js > picks.js
           node picks.js
 
       - name: نشر التوصيات على فرع picks
