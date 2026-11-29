@@ -1,6 +1,6 @@
 "use client";
 
-/* 🚨 تنبيهات سعرية — إشعارات متصفح فقط، من غير تليجرام بخرفش
+/* 🚨 تنبيهات سعرية — إشعارات متصفح فقط، إشعارات المتصفح
    نفس مفتاح egx_pricealerts، الفحص كل دقيقة من الريليه (live.json + hist.json) */
 
 import { useEffect, useState } from "react";
@@ -40,7 +40,7 @@ export default function AlertsCard() {
   };
   const del = (t: number) => { const a = alGet().filter(x => x.t !== t); alSet(a); setList(a) };
 
-  /* فحص التنبيهات كل 60 ثانية — إشعار متصفح + تحديث الحالة (بدون تليجرام) */
+  /* فحص التنبيهات كل 60 ثانية — إشعار متصفح + تحديث الحالة (محليًا) */
   useEffect(() => {
     const tick = async () => {
       const a = alGet().filter(x => x.hit !== 1);
