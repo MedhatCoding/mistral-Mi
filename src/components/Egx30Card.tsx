@@ -22,8 +22,9 @@ export default function Egx30Card() {
       const j = await fetchJSON<Live>(URL, 10000);
       if (!alive) return;
       const d = j?.idx?.data;
-      if (d && d.value != null && isExpectedEgxTradeDate(j?.trade_date)) { setIdx(d); setT(j!.t); setStale(false); } else { setIdx(null); setStale(true); }
+      if (d && d.value != null && isExpectedEgxTradeDate(j?.trade_date)) { setIdx(d); setT(j!.t); setStale(false); }
       else {
+        setIdx(null); setStale(true);
         const c = cachedJSON<Live>(URL);
         if (c && c.j?.idx?.data?.value != null && isExpectedEgxTradeDate(c.j.trade_date)) { setIdx(c.j.idx.data); setT(c.j.t); setStale(true); }
       }
