@@ -146,7 +146,7 @@ jobs:
           const buys=liq.filter(function(r){return r.sh&&r.v.sc>=2}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,3);
           const bs={};buys.forEach(function(b){bs[b.sym]=1});
           const sells=liq.filter(function(r){return r.sh&&r.v.sc<=-1.5}).sort(function(a,b){return a.v.sc-b.v.sc}).filter(function(r){return !bs[r.sym]}).slice(0,6);
-          /* ⏱️ نفس الاختبار التاريخي بتاع تقرير تليجرام: وسيط الجلسات للهدف + احتمال التحقق */
+          /* الاختبار التاريخي: وسيط الجلسات للهدف + احتمال التحقق */
           const btOne=function(r){
             try{
               const a=r.arr;if(!a||a.length<100||!r.v||r.v.sc<1.5)return null;
