@@ -31,23 +31,17 @@ jobs:
           curl -fsSL --retry 2 --max-time 60 -o hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json"             || { echo "❌ hist.json مش متاحة — البوت مش هينفع"; exit 1; }
           curl -fsSL --retry 2 --max-time 30 -o paper.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/paper/paper.json"             || echo '{"cash":100000,"start":100000,"pos":[],"hist":[],"curve":[],"day":""}' > paper.json
           curl -fsSL --retry 2 --max-time 30 -o picks.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/picks/picks.json"             || echo '{}' > picks.json
-      - name: استخراج محرك التحليل من index.html
+      - name: تجهيز محرك التحليل من ملفات المصدر
         shell: bash
         run: |
           set -euo pipefail
-          {
-            grep -m1 "^const NF=" index.html
-            grep -m1 "^const lastOf=" index.html
-            grep -m1 "^let SIGW=" index.html
-            grep -E "^function (sma|ema|rsi|macd|boll|atr)\(" index.html
-            awk '/^function analyze\(/{f=1} f{print} f&&/^}/{f=0}' index.html
-          } > engine.js
-          awk '/^const S = \[/{f=1} f{print} f&&/\]\.map\(a=>/{f=0}' index.html > names.js
+          sed 's/^export //' src/lib/engine.js | sed 's/^const SHARIA=/var SHARIA=/' > engine.js
+          sed -n '/^export const S=\[/,/^\];/p' src/lib/names.ts | sed 's/^export //' > names.js
           echo 'const NAMES=Object.fromEntries(S.map(x=>[x.t,x.n]));' >> names.js
-          grep -E "^const SHARIA_(IDX|EXTRA) ?=" index.html > sharia.js
-          echo 'const SHARIA=[...SHARIA_IDX,...SHARIA_EXTRA];' >> sharia.js
-          if ! grep -q "function analyze" engine.js; then echo "❌ استخراج المحرك فشل"; exit 1; fi
-          echo "✅ المحرك جاهز"
+          if ! grep -q "function analyze" engine.js || ! grep -q "const SHARIA_IDX" engine.js || ! grep -q "const S=" names.js; then
+            echo "❌ ملفات مصدر المحرك أو الأسماء ناقصة"; exit 1
+          fi
+          echo "✅ المحرك وقائمة الأسهم والشريعة جاهزة من ملفات المصدر المستقلة"
       - name: بناء وتشغيل البوت
         shell: bash
         env:
@@ -135,7 +129,7 @@ jobs:
           fs.writeFileSync('paper.json',JSON.stringify(w));
           console.log('🛰️ المحفظة: '+val.toFixed(0)+' ج.م · رصيد '+w.cash.toFixed(0)+' · مراكز '+w.pos.length+' · صفقات مقفولة '+w.hist.length+(acted.length?' · حركة النهاردة: '+acted.join(' | '):' — مفيش حركة جديدة'));
           BOT_EOF
-          cat engine.js names.js sharia.js bot_body.js > bot.js
+          cat engine.js names.js bot_body.js > bot.js
           node bot.js
       - name: نشر حالة المحفظة على فرع paper
         if: always()
