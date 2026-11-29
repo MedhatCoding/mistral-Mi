@@ -202,9 +202,9 @@ jobs:
             }catch(e){}
           });
           intraday.sort(function(a,b){return b.sc-a.sc});
-          fs.writeFileSync('intraday.json',JSON.stringify({t:Date.now(),src:'mansa',list:intraday.slice(0,5)}));
+          fs.writeFileSync('intraday.json',JSON.stringify({t:Date.now(),trade_date:cairoDate,src:'mansa',list:intraday.slice(0,5)}));
           console.log('intraday.json: '+intraday.length+' مرشح');
-          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)})}));
+          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),trade_date:cairoDate,src:'server',buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)})}));
           console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير (فحص شريعة '+res.filter(function(r){return r.sh}).length+' سهم)');
           PICKS_EOF
           cat engine.js names.js sharia.js sharia_auto.js picks_body.js > picks.js
