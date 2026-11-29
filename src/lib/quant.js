@@ -176,29 +176,42 @@ const btSMA = (a, n) => { const o = []; let s = 0; for (let i = 0; i < a.length;
 const btRSI = (c, n) => { const o = [null]; let g = 0, l = 0; for (let i = 1; i < c.length; i++) { const d = c[i] - c[i - 1]; if (i <= n) { g += Math.max(d, 0); l += Math.max(-d, 0); o.push(null); if (i === n) { g /= n; l /= n } } else { g = (g * (n - 1) + Math.max(d, 0)) / n; l = (l * (n - 1) + Math.max(-d, 0)) / n; o.push(l === 0 ? 100 : 100 - 100 / (1 + g / l)) } } return o };
 const btATR = (hi, lo, cl, n) => { const t = []; for (let i = 1; i < cl.length; i++) t.push(Math.max(hi[i] - lo[i], Math.abs(hi[i] - cl[i - 1]), Math.abs(lo[i] - cl[i - 1]))); return t.length < n ? cl.map(() => null) : t.map((_, i) => i < n ? null : t.slice(i - n + 1, i + 1).reduce((a, b) => a + b, 0) / n) };
 
-export function backtestSym(candles) {
+export function backtestSym(candles, options = {}) {
+  const feeBps = Math.max(0, Math.min(200, Number(options.feeBps ?? 20)));
+  const slippageBps = Math.max(0, Math.min(200, Number(options.slippageBps ?? 10)));
+  const fee = feeBps / 10000, slip = slippageBps / 10000;
   const cl = candles.map(x => x.c), hi = candles.map(x => x.h != null ? x.h : x.c), lo = candles.map(x => x.l != null ? x.l : x.c);
   if (cl.length < 80) return { err: "البيانات المتاحة أقل من 80 جلسة — مش كفاية لمحاكاة موثوقة." };
   const s20 = btSMA(cl, 20), s50 = btSMA(cl, 50), rsi = btRSI(cl, 14), atr = btATR(hi, lo, cl, 14);
-  let inPos = false, pend = false, eCash = 1, entry = 0, stop = 0, target = 0, eAt = 0;
+  let inPos = false, pend = false, eCash = 1, entry = 0, entryRef = 0, stop = 0, target = 0, eAt = 0;
   const trades = [], eq = [];
   for (let i = 50; i < cl.length; i++) {
     if (!inPos && !pend) {
       if (s20[i] != null && s50[i] != null && s20[i] > s50[i] && rsi[i] != null && rsi[i] < 70 && cl[i] > s20[i] && atr[i] != null) pend = true;
     } else if (pend && !inPos) {
-      pend = false; inPos = true; entry = cl[i]; eAt = i; stop = entry - 2 * atr[i]; target = entry + 3 * atr[i];
+      pend = false; inPos = true; entryRef = cl[i]; entry = entryRef * (1 + slip); eAt = i;
+      stop = entry - 2 * atr[i]; target = entry + 3 * atr[i];
     } else if (inPos) {
-      let exit = null, why = "";
-      if (lo[i] <= stop) { exit = stop; why = "وقف" }
-      else if (hi[i] >= target) { exit = target; why = "هدف" }
-      else if (s20[i] != null && s50[i] != null && s20[i] < s50[i]) { exit = cl[i]; why = "انعكاس" }
-      else if (i - eAt >= 40) { exit = cl[i]; why = "مهلة" }
-      if (exit != null) { const ret = (exit - entry) / entry; eCash *= 1 + ret; trades.push({ en: entry, ex: exit, ret, why, days: i - eAt }); inPos = false }
+      let exitRef = null, why = "";
+      if (lo[i] <= stop) { exitRef = stop; why = "وقف" }
+      else if (hi[i] >= target) { exitRef = target; why = "هدف" }
+      else if (s20[i] != null && s50[i] != null && s20[i] < s50[i]) { exitRef = cl[i]; why = "انعكاس" }
+      else if (i - eAt >= 40) { exitRef = cl[i]; why = "مهلة" }
+      if (exitRef != null) {
+        const exit = exitRef * (1 - slip);
+        const ret = (exit * (1 - fee)) / (entry * (1 + fee)) - 1;
+        eCash *= 1 + ret;
+        trades.push({ en: entry, ex: exit, ret, why, days: i - eAt, grossEn: entryRef, grossEx: exitRef });
+        inPos = false;
+      }
     }
-    eq.push(inPos ? eCash * (cl[i] / entry) : eCash);
+    const marked = inPos ? eCash * ((cl[i] * (1 - slip) * (1 - fee)) / (entry * (1 + fee))) : eCash;
+    eq.push(marked);
   }
   const n = trades.length, wins = trades.filter(t => t.ret > 0).length, wr = n ? 100 * wins / n : 0;
-  const tot = 100 * (eCash - 1), bh = 100 * (cl[cl.length - 1] / cl[50] - 1);
+  const tot = 100 * (eCash - 1);
+  const bhEntry = cl[50] * (1 + slip), bhExit = cl[cl.length - 1] * (1 - slip);
+  const bh = 100 * ((bhExit * (1 - fee)) / (bhEntry * (1 + fee)) - 1);
   const gains = trades.filter(t => t.ret > 0).reduce((s, t) => s + t.ret, 0);
   const lossesAbs = Math.abs(trades.filter(t => t.ret < 0).reduce((s, t) => s + t.ret, 0));
   const pfs = lossesAbs > 0 ? (gains / lossesAbs).toFixed(2) : (gains > 0 ? "∞" : "—");
@@ -212,6 +225,6 @@ export function backtestSym(candles) {
   const mn = Math.min.apply(null, eq.concat([1])), mx = Math.max.apply(null, eq.concat([1]));
   const X = i => pad + (i / ((eq.length - 1) || 1)) * (W - 2 * pad), Y = v => 10 + (H2 - 25) * (1 - ((v - mn) / ((mx - mn) || 1)));
   const pts = eq.map((v, i) => X(i) + "," + Y(v)).join(" ");
-  const bpts = cl.map((v, i) => i < 50 ? null : (X(i - 50) + "," + Y(v / cl[50]))).filter(Boolean).join(" ");
-  return { n, wr, tot, bh, mdd, pfs, vol, kelly, svg: '<svg viewBox="0 0 880 150" style="width:100%;height:auto"><polyline points="' + pts + '" fill="none" stroke="#22d3a5" stroke-width="2"/><polyline points="' + bpts + '" fill="none" stroke="#8da3c9" stroke-width="1.2" stroke-dasharray="5 4"/></svg>', trades: trades.slice(-6).reverse() };
+  const bpts = cl.map((v, i) => i < 50 ? null : (X(i - 50) + "," + Y((v / cl[50]) * ((1 - slip) * (1 - fee) / ((1 + slip) * (1 + fee)))))).filter(Boolean).join(" ");
+  return { n, wr, tot, bh, mdd, pfs, vol, kelly, feeBps, slippageBps, svg: '<svg viewBox="0 0 880 150" style="width:100%;height:auto"><polyline points="' + pts + '" fill="none" stroke="#22d3a5" stroke-width="2"/><polyline points="' + bpts + '" fill="none" stroke="#8da3c9" stroke-width="1.2" stroke-dasharray="5 4"/></svg>', trades: trades.slice(-6).reverse() };
 }
