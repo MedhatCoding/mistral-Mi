@@ -51,8 +51,6 @@ jobs:
       - name: بناء وتشغيل البوت
         shell: bash
         env:
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
           set -euo pipefail
           cat > bot_body.js <<'BOT_EOF'
@@ -60,6 +58,9 @@ jobs:
           const fs=require('fs');
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null);
+          const cairoDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+          const freshQuotes=(live&&Array.isArray(live.quotes)?live.quotes:[]).filter(q=>q&&q.price>0&&String(q.trade_date||'').slice(0,10)===cairoDate);
+          if(!live||!live.t||Date.now()-live.t>90*60*1000||freshQuotes.length<20){console.log('⛔ إيقاف التداول الوهمي: أسعار الجلسة الحالية غير متاحة أو قديمة؛ لن ننفذ أي صفقة.');process.exit(0)}
           const hist=readJSON('hist.json',null);
           const picks=readJSON('picks.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش متاح');process.exit(0)}
@@ -67,7 +68,7 @@ jobs:
           if(typeof w.cash!=="number"){w.cash=100000;w.start=100000;w.pos=[];w.hist=[];w.curve=[];w.day=""}
           if(!Array.isArray(w.pos))w.pos=[];if(!Array.isArray(w.hist))w.hist=[];if(!Array.isArray(w.curve))w.curve=[];
           const Q={};
-          if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(q){if(q&&q.ticker&&q.price!=null)Q[q.ticker]=+q.price});
+          if(freshQuotes.length)freshQuotes.forEach(function(q){if(q&&q.ticker&&q.price!=null)Q[q.ticker]=+q.price});
           const today=new Date().toISOString().slice(0,10);
           const acted=[];
           /* 1) البيع عند الهدف أو الوقف بأسعار لحظية */
@@ -89,7 +90,7 @@ jobs:
           const MAXPOS=5;
           const held={};w.pos.forEach(function(p){held[p.s]=1});
           const cands=[];
-          const pkFresh=picks&&picks.t&&(Date.now()-picks.t<26*60*60*1000)&&Array.isArray(picks.buys);
+          const pkFresh=picks&&picks.t&&(Date.now()-picks.t<90*60*1000)&&Array.isArray(picks.buys);
           if(pkFresh){
             picks.buys.forEach(function(x){
               if(!x||!x.s||!(+x.p>0))return;
@@ -133,18 +134,6 @@ jobs:
           w.val=val;w.t=Date.now();
           fs.writeFileSync('paper.json',JSON.stringify(w));
           console.log('🛰️ المحفظة: '+val.toFixed(0)+' ج.م · رصيد '+w.cash.toFixed(0)+' · مراكز '+w.pos.length+' · صفقات مقفولة '+w.hist.length+(acted.length?' · حركة النهاردة: '+acted.join(' | '):' — مفيش حركة جديدة'));
-          /* 4) إشعار تليجرام لو فيه حركة */
-          const TOK=(process.env.TG_BOT_TOKEN||'').trim(),CHAT=(process.env.TG_CHAT_ID||'').trim();
-          if(acted.length&&TOK&&CHAT){
-            var NL=String.fromCharCode(10);
-            (async function(){
-              try{
-                const r=await fetch('https://api.telegram.org/bot'+TOK+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT,text:'🛰️ المتداول الوهمي (السيرفر — شغال حتى لو التطبيق مقفول):'+NL+acted.join(NL)+NL+NL+'قيمة المحفظة: '+val.toFixed(0)+' ج.م'})});
-                const j=await r.json();
-                console.log(j.ok?'✅ اتبعت على تليجرام':'⚠️ تليجرام: '+(j.description||'خطأ'));
-              }catch(e){console.log('⚠️ '+e.message)}
-            })();
-          }
           BOT_EOF
           cat engine.js names.js sharia.js bot_body.js > bot.js
           node bot.js
