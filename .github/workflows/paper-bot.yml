@@ -54,7 +54,7 @@ jobs:
           const live=readJSON('live.json',null);
           const cairoDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
           const freshQuotes=(live&&Array.isArray(live.quotes)?live.quotes:[]).filter(q=>q&&q.price>0&&String(q.trade_date||'').slice(0,10)===cairoDate);
-          if(!live||!live.t||Date.now()-live.t>90*60*1000||freshQuotes.length<20){console.log('⛔ إيقاف التداول الوهمي: أسعار الجلسة الحالية غير متاحة أو قديمة؛ لن ننفذ أي صفقة.');process.exit(0)}
+          if(!live||!live.t||Date.now()-live.t>90*60*1000||freshQuotes.length<38){console.log('⛔ إيقاف التداول الوهمي: أسعار الجلسة الحالية غير متاحة أو قديمة؛ لن ننفذ أي صفقة.');process.exit(0)}
           const hist=readJSON('hist.json',null);
           const picks=readJSON('picks.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش متاح');process.exit(0)}
