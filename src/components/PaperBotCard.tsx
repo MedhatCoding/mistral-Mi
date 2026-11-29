@@ -43,7 +43,7 @@ export default function PaperBotCard() {
   const hist = data.hist || [];
   const wins = hist.filter((h) => h.ret > 0).length;
   const wr = hist.length ? Math.round((wins / hist.length) * 100) : null;
-  const realized = hist.reduce((a, h) => a + (h.pl != null ? h.pl : (h.sp - h.b) * (h.q || 0)), 0);
+  const realized = hist.reduce((a, h) => a + (h.pl != null ? h.pl : (h.sp != null && h.b != null ? (h.sp - h.b) * (h.q || 0) : 0)), 0);
 
   return (
     <div className="card">
