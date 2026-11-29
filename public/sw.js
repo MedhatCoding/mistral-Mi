@@ -1,32 +1,43 @@
-/* mistral-Mi — Service Worker: تثبيت كتطبيق حقيقي + شغل أوفلاين (نسخة Next.js) */
-const SAHMY_CACHE = "mistral-mi-next-v5.00";
-const SAHMY_ASSETS = ["./", "./app.html", "./manifest.json", "./icon.svg"];
-self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(SAHMY_CACHE).then(function (c) { return c.addAll(SAHMY_ASSETS) }).then(function () { return self.skipWaiting() }));
+/* mistral-Mi — Next.js PWA service worker */
+const CACHE = "mistral-mi-next-v6";
+const CORE = ["/", "/modern", "/manifest.json", "/icon.svg"];
+
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
-self.addEventListener("activate", function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== SAHMY_CACHE }).map(function (k) { return caches.delete(k) })) }).then(function () { return self.clients.claim() }));
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
 });
-self.addEventListener("fetch", function (e) {
-  const url = new URL(e.request.url);
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (e.request.mode === "navigate") {
-    e.respondWith(
-      fetch(e.request).then(function (r) {
-        const cp = r.clone();
-        caches.open(SAHMY_CACHE).then(function (c) { c.put(e.request, cp) });
-        return r;
-      }).catch(function () { return caches.match("./app.html") })
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(async () => (await caches.match(request)) || (await caches.match("/modern")) || Response.error())
     );
     return;
   }
-  e.respondWith(
-    caches.match(e.request).then(function (m) {
-      return m || fetch(e.request).then(function (r) {
-        const cp = r.clone();
-        caches.open(SAHMY_CACHE).then(function (c) { c.put(e.request, cp) });
-        return r;
-      }).catch(function () { return m });
-    })
+  if (request.method !== "GET") return;
+  event.respondWith(
+    caches.match(request).then(cached => cached || fetch(request).then(response => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }))
   );
 });
