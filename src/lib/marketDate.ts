@@ -10,7 +10,7 @@ export function expectedEgxTradeDate(now = new Date()): string {
   const hour = Number(get("hour"));
   const minute = Number(get("minute"));
   const date = new Date(Date.UTC(year, month - 1, day));
-  if (weekday === "Fri" || weekday === "Sat" || (hour < 10 || (hour === 10 && minute === 0))) {
+  if (weekday === "Fri" || weekday === "Sat" || hour < 10) {
     date.setUTCDate(date.getUTCDate() - 1);
     while (date.getUTCDay() === 5 || date.getUTCDay() === 6) date.setUTCDate(date.getUTCDate() - 1);
   }
