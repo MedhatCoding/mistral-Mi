@@ -8,11 +8,12 @@ import { analyze, SHARIA } from "@/lib/engine";
 import { NAMES } from "@/lib/names";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
+import { isExpectedEgxTradeDate } from "@/lib/marketDate";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
 type Hist = { t?: number; stocks?: Record<string, Candle[]> };
 type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null };
-type Live = { t: number; quotes: Quote[] };
+type Live = { t: number; trade_date?: string; quotes: Quote[] };
 
 const HIST_URL = RAW(BRANCHES.hist, "hist.json");
 const LIVE_URL = RAW(BRANCHES.live, "live.json");
@@ -49,8 +50,10 @@ export default function ScannerCard() {
         const c = cachedJSON<Hist>(HIST_URL);
         if (c) { h = c.j; setStale(true); }
       } else setStale(false);
+      const liveFresh = isExpectedEgxTradeDate(live?.trade_date);
       const Q: Record<string, Quote> = {};
-      (live?.quotes || []).forEach((q) => { if (q.ticker && q.price) Q[q.ticker] = q; });
+      (liveFresh ? live?.quotes || [] : []).forEach((q) => { if (q.ticker && q.price && isExpectedEgxTradeDate(q.trade_date)) Q[q.ticker] = q; });
+      setStale(!h || !liveFresh);
 
       const out: Row[] = [];
       const stocks = h?.stocks || {};
