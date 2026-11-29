@@ -8,11 +8,12 @@ import { NAMES } from "@/lib/names";
 import { PURIFY, FUNDS_CATALOG } from "@/lib/shariaData";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
+import { isExpectedEgxTradeDate } from "@/lib/marketDate";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
 type Hist = { stocks?: Record<string, Candle[]> };
 type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null };
-type Live = { quotes: Quote[] };
+type Live = { t?: number; trade_date?: string; quotes: Quote[] };
 type V = { sc: number; rec: string };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
@@ -33,7 +34,8 @@ export default function ShariaSection() {
     ]);
     const stocks = (hist && hist.stocks) || {};
     const LQ: Record<string, Quote> = {};
-    ((live && live.quotes) || []).forEach(q => { if (q.ticker && q.price) LQ[q.ticker] = q });
+    const liveFresh = isExpectedEgxTradeDate(live?.trade_date);
+    ((liveFresh && live && live.quotes) || []).forEach(q => { if (q.ticker && q.price && isExpectedEgxTradeDate(q.trade_date)) LQ[q.ticker] = q });
     const out: Record<string, { price: number; chg: number; verdict: V | null }> = {};
     Object.keys(stocks).forEach(sym => {
       if (!SHARIA.includes(sym)) return;
@@ -56,7 +58,7 @@ export default function ShariaSection() {
       out[sym] = { price, chg, verdict: v ? { sc: v.sc, rec: v.rec } : null };
     });
     setRows(out); setAt(Date.now());
-    setStale(!hist);
+    setStale(!hist || !liveFresh);
   };
 
   useEffect(() => { load(); }, []);
@@ -74,6 +76,7 @@ export default function ShariaSection() {
           <h3>☪️ قسم الشريعة — EGX33 + المتوافق خارج المؤشر</h3>
           <span className="muted small">{at ? (stale ? "💾 " : "🛰️ ") + timeAgoAr(at) : ""}</span>
         </div>
+        {stale && <p className="warn-box">الأسعار المعروضة إغلاقات تاريخية؛ لم تصل أسعار مؤكدة لجلسة التداول المتوقعة. لا تعتمد عليها كأنها لحظية.</p>}
         <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
           مستويان: (١) مكونات مؤشر EGX33 الرسمية (مراجعة سبتمبر ٢٠٢٦) · (٢) أسهم متوافقة خارج المؤشر (EGXTRA) بمنهجية S&amp;P DJI/AAOIFI.
           نسب التطهير تقديرية وقابلة للمراجعة.
