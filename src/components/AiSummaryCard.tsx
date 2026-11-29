@@ -1,15 +1,18 @@
 "use client";
 
-/* 🤖 ملخص الذكاء الاصطناعي لفرص اليوم — يقرأ توصيات الريليه ويحكيه عبر /api/ai */
+/* ملخص فرص اليوم — يطبع الحقول الفعلية المنشورة من Picks Relay */
 
 import { useState } from "react";
 import { callAI } from "@/lib/ai";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON } from "@/lib/fetchJSON";
 
-type Picks = { time?: number; buys?: { sym?: string; rec?: string; price?: number }[]; sells?: { sym?: string; rec?: string; price?: number }[] };
+type Pick = { s?: string; n?: string; pr?: string; p?: number; sc?: number };
+type Picks = { t?: number; buys?: Pick[]; sells?: Pick[] };
 
-const MD = (t: string) => t.split("\n").map((l, i) => ({ line: l.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#{1,3} (.+)$/, "<b>$1</b>"), i }));
+const MD = (t: string) => t.split("\n").map((line, i) => ({
+  line: line.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,3} (.+)$/, "$1"), i
+}));
 
 export default function AiSummaryCard() {
   const [text, setText] = useState("");
@@ -19,14 +22,21 @@ export default function AiSummaryCard() {
     setState("جارٍ إعداد ملخص اليوم…");
     try {
       const picks = await fetchJSON<Picks>(RAW(BRANCHES.picks, "picks.json"));
-      const lite = (x: any) => ({ s: x.sym, rec: x.rec, price: x.price });
-      const txt = await callAI(
-        "أنت محلل أسهم محترف متخصص في البورصة المصرية وكل اقتراحاتك للأسهم المتوافقة مع الشريعة فقط.",
-        "اكتب ملخصًا موجزًا (150 كلمة كحد أقصى) لفرص اليوم في البورصة المصرية من نتائج الفحص التالية: اذكر أقوى فرصتين شراء مع السبب، وأهم تحذير، ونصيحة إدارة مخاطر واحدة:\nفرص شراء:\n" + JSON.stringify((picks && picks.buys || []).slice(0, 8).map(lite), null, 1) + "\nتحذيرات بيع:\n" + JSON.stringify((picks && picks.sells || []).slice(0, 5).map(lite), null, 1) + "\nاختم بتنبيه أن هذا ليس نصيحة استثمارية."
+      if (!picks || !picks.t || Date.now() - picks.t > 2 * 60 * 60 * 1000) {
+        throw new Error("التوصيات غير متاحة أو أقدم من ساعتين؛ لن نلخص بيانات قديمة.");
+      }
+      const lite = (x: Pick) => ({ symbol: x.s, name: x.n, recommendation: x.pr, price: x.p, score: x.sc });
+      const prompt = "اكتب ملخصًا موجزًا (150 كلمة كحد أقصى) لفرص اليوم في البورصة المصرية. اذكر أقوى فرصتي شراء والسبب، وأهم تحذير، ونصيحة لإدارة المخاطر. لا تخترع بيانات غير موجودة، وإذا كانت البيانات ناقصة فاذكر ذلك. اختم بأن هذا ليس نصيحة استثمارية.\nفرص الشراء:\n" +
+        JSON.stringify((picks.buys || []).slice(0, 8).map(lite), null, 2) +
+        "\nتحذيرات البيع:\n" + JSON.stringify((picks.sells || []).slice(0, 5).map(lite), null, 2);
+      const result = await callAI(
+        "أنت محلل أسهم متخصص في البورصة المصرية. لا تقدم إلا تحليلًا للأسهم المتوافقة مع الشريعة الواردة في البيانات، ولا تفترض أن السعر لحظي ما لم يثبت ذلك.",
+        prompt
       );
-      setText(txt); setState("");
-    } catch (e: any) {
-      setState("⚠️ " + ((e && e.message) || "تعذر الاتصال بمزود النموذج"));
+      setText(result);
+      setState("");
+    } catch (error: any) {
+      setState("⚠️ " + (error?.message || "تعذر إعداد الملخص"));
     }
   };
 
@@ -34,14 +44,12 @@ export default function AiSummaryCard() {
     <div className="card">
       <div className="row-between">
         <h3>🤖 ملخص فرص اليوم بالذكاء الاصطناعي</h3>
-        <button className="btn primary mini" onClick={run} disabled={state.indexOf("جار") === 0}>{state.indexOf("جار") === 0 ? "⏳…" : "✍️ اكتب الملخص"}</button>
+        <button className="btn primary mini" onClick={run} disabled={state.startsWith("جار")}>
+          {state.startsWith("جار") ? "⏳…" : "✍️ اكتب الملخص"}
+        </button>
       </div>
-      {state && state.indexOf("جار") !== 0 && <p className="small" style={{ color: "var(--amber)", marginTop: 8 }}>{state}</p>}
-      {text && (
-        <p className="small" style={{ lineHeight: 1.9, marginTop: 10 }}>
-          {MD(text).map(x => <span key={x.i}>{x.line.replace(/<b>|<\/b>/g, "")}<br /></span>)}
-        </p>
-      )}
+      {state && !state.startsWith("جار") && <p className="small" style={{ color: "var(--amber)", marginTop: 8 }}>{state}</p>}
+      {text && <p className="small" style={{ lineHeight: 1.9, marginTop: 10 }}>{MD(text).map(x => <span key={x.i}>{x.line}<br /></span>)}</p>}
     </div>
   );
 }
