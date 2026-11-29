@@ -6,9 +6,10 @@ import { useState } from "react";
 import { callAI } from "@/lib/ai";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON } from "@/lib/fetchJSON";
+import { isExpectedEgxTradeDate } from "@/lib/marketDate";
 
 type Pick = { s?: string; n?: string; pr?: string; p?: number; sc?: number };
-type Picks = { t?: number; buys?: Pick[]; sells?: Pick[] };
+type Picks = { t?: number; trade_date?: string; buys?: Pick[]; sells?: Pick[] };
 
 const MD = (t: string) => t.split("\n").map((line, i) => ({
   line: line.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,3} (.+)$/, "$1"), i
@@ -22,7 +23,7 @@ export default function AiSummaryCard() {
     setState("جارٍ إعداد ملخص اليوم…");
     try {
       const picks = await fetchJSON<Picks>(RAW(BRANCHES.picks, "picks.json"));
-      if (!picks || !picks.t || Date.now() - picks.t > 2 * 60 * 60 * 1000) {
+      if (!picks || !picks.t || !isExpectedEgxTradeDate(picks.trade_date) || Date.now() - picks.t > 2 * 60 * 60 * 1000) {
         throw new Error("التوصيات غير متاحة أو أقدم من ساعتين؛ لن نلخص بيانات قديمة.");
       }
       const lite = (x: Pick) => ({ symbol: x.s, name: x.n, recommendation: x.pr, price: x.p, score: x.sc });
