@@ -112,4 +112,6 @@ export const S=[
 {t:"OLFI",n:"عبور لاند للصناعات الغذائية",s:"أغذية",p:20.77},
 {t:"EGS69491M015",n:"EGX 30 Index ETF — صندوق مؤشر النخبة المدرج",s:"صندوق مؤشر مدرج",p:null},
 ];
-export const NAMES={},SECTORS={};S.forEach(x=>{NAMES[x.t]=x.n;SECTORS[x.t]=x.s;});
+export const NAMES: Record<string, string> = {};
+export const SECTORS: Record<string, string> = {};
+S.forEach(x=>{NAMES[x.t]=x.n;SECTORS[x.t]=x.s;});
