@@ -60,9 +60,9 @@ jobs:
           const w=readJSON('paper.json',null)||{};
           if(typeof w.cash!=="number"){w.cash=100000;w.start=100000;w.pos=[];w.hist=[];w.curve=[];w.day=""}
           if(!Array.isArray(w.pos))w.pos=[];if(!Array.isArray(w.hist))w.hist=[];if(!Array.isArray(w.curve))w.curve=[];
-          const Q={};
-          if(freshQuotes.length)freshQuotes.forEach(function(q){if(q&&q.ticker&&q.price!=null)Q[q.ticker]=+q.price});
-          const today=new Date().toISOString().slice(0,10);
+          const Q={},QB={};
+          if(freshQuotes.length)freshQuotes.forEach(function(q){if(q&&q.ticker&&q.price!=null){Q[q.ticker]=+q.price;QB[q.ticker]=q}});
+          const today=cairoDate;
           const acted=[];
           /* 1) البيع عند الهدف أو الوقف بأسعار لحظية */
           for(let i=w.pos.length-1;i>=0;i--){
@@ -83,7 +83,7 @@ jobs:
           const MAXPOS=5;
           const held={};w.pos.forEach(function(p){held[p.s]=1});
           const cands=[];
-          const pkFresh=picks&&picks.t&&(Date.now()-picks.t<90*60*1000)&&Array.isArray(picks.buys);
+          const pkFresh=picks&&picks.t&&picks.trade_date===cairoDate&&(Date.now()-picks.t<90*60*1000)&&Array.isArray(picks.buys);
           if(pkFresh){
             picks.buys.forEach(function(x){
               if(!x||!x.s||!(+x.p>0))return;
@@ -95,10 +95,12 @@ jobs:
             SHARIA.forEach(function(sym){
               const raw=hist.stocks[sym]||[];
               const arr=raw.filter(function(c){return c&&c.c>0}).map(function(c){return {d:(c.d||null),o:(c.o!=null?c.o:c.c),h:(c.h!=null?c.h:c.c),l:(c.l!=null?c.l:c.c),c:c.c,v:(c.v||0)}});
-              if(arr.length<60)return;
+              const q=QB[sym];if(arr.length<60||!q)return;
+              const last=arr[arr.length-1],price=+q.price;
+              const current={d:cairoDate,o:(+q.open>0?+q.open:price),h:(+q.high>0?+q.high:Math.max(price,last.c)),l:(+q.low>0?+q.low:Math.min(price,last.c)),c:price,v:(+q.volume||0)};
+              if(last.d===cairoDate)arr[arr.length-1]=current;else arr.push(current);
               const v=analyze(arr);if(!v||v.sc<2)return;
-              const price=Q[sym]||arr[arr.length-1].c;
-              cands.push({sym:sym,name:(NAMES[sym]||sym),price:price,t1:(v.t1||null),stop:(v.stop||null),sc:v.sc,rec:v.rec,stars:v.stars||0,src:"engine",vol:(arr[arr.length-1].v||0)});
+              cands.push({sym:sym,name:(NAMES[sym]||sym),price:price,t1:(v.t1||null),stop:(v.stop||null),sc:v.sc,rec:v.rec,stars:v.stars||0,src:"engine",vol:current.v});
             });
             const liq=cands.filter(function(r){return r.vol==null||r.price*r.vol>=1000000});
             cands.length=0;liq.forEach(function(r){cands.push(r)});
