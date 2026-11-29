@@ -7,11 +7,12 @@ import { useEffect, useState } from "react";
 import { NAMES } from "@/lib/names";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON } from "@/lib/fetchJSON";
+import { isExpectedEgxTradeDate } from "@/lib/marketDate";
 
 type Alert = { t: number; sym: string; dir: string; price: number; hit?: number; hitAt?: number; hitPrice?: number };
 type Candle = { d?: string; c: number };
 type Hist = { stocks?: Record<string, Candle[]> };
-type Live = { quotes: { ticker: string; price?: number }[] };
+type Live = { trade_date?: string; quotes: { ticker: string; price?: number; trade_date?: string }[] };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const alGet = (): Alert[] => { try { return JSON.parse(localStorage.getItem("egx_pricealerts") || "[]") } catch { return [] } };
