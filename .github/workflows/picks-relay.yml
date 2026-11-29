@@ -128,6 +128,7 @@ jobs:
             const raw=hist.stocks[sym]||[];
             const arr=raw.filter(function(c){return c&&c.c>0}).map(function(c){return {d:(c.d||null),o:(c.o!=null?c.o:c.c),h:(c.h!=null?c.h:c.c),l:(c.l!=null?c.l:c.c),c:c.c,v:(c.v||0)}});
             if(arr.length<60)return;
+            let v=analyze(arr);if(!v)return;
             const q=Q[sym];
             if(SHARIA.includes(sym)&&(!q||!(q.price>0)))return;
             let price=arr[arr.length-1].c,prev=arr.length>1?arr[arr.length-2].c:price,chg=arr.length>1?(price-prev)/prev*100:0,vol=arr[arr.length-1].v||0;
