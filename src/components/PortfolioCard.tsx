@@ -7,11 +7,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchJSON } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
+import { isExpectedEgxTradeDate } from "@/lib/marketDate";
 
 type Holding = { t: string; qty: number; avg: number };
 type Fund = { name: string; units: number; avg: number; nav?: number };
 type Quote = { ticker: string; price?: number; change_percent?: number | null };
-type Live = { t: number; quotes: Quote[] };
+type Live = { t: number; trade_date?: string; quotes: Quote[] };
 
 const LIVE_URL = RAW(BRANCHES.live, "live.json");
 
@@ -25,6 +26,7 @@ export default function PortfolioCard() {
   const [funds, setFunds] = useState<Fund[]>([]);
   const [prices, setPrices] = useState<Record<string, Quote>>({});
   const [loading, setLoading] = useState(true);
+  const [pricesFresh, setPricesFresh] = useState(false);
   const [form, setForm] = useState({ t: "", qty: "", avg: "" });
 
   const refresh = () => {
@@ -38,10 +40,10 @@ export default function PortfolioCard() {
     const loadPrices = async () => {
       const j = await fetchJSON<Live>(LIVE_URL, 10000);
       if (!alive) return;
+      const fresh = isExpectedEgxTradeDate(j?.trade_date);
       const q: Record<string, Quote> = {};
-      (j?.quotes || []).forEach((x) => { if (x.ticker) q[x.ticker] = x; });
-      setPrices(q);
-      setLoading(false);
+      (fresh ? j?.quotes || [] : []).forEach((x) => { if (x.ticker && isExpectedEgxTradeDate((x as any).trade_date)) q[x.ticker] = x; });
+      setPrices(q); setPricesFresh(fresh); setLoading(false);
     };
     loadPrices();
     const id = setInterval(loadPrices, 3 * 60 * 1000);
@@ -89,6 +91,7 @@ export default function PortfolioCard() {
   return (
     <div className="card">
       <h3>💼 محفظتي</h3>
+      {!loading && !pricesFresh && <p className="warn-box">أسعار الجلسة الحالية غير مؤكدة؛ تم إخفاء التقييم السعري بدل استخدام أسعار قديمة. بيانات الكميات ومتوسطات الشراء محفوظة.</p>}
       {loading && <p className="muted small">⏳ جارٍ جلب أسعار محفظتك…</p>}
 
       {rows.length > 0 && (
