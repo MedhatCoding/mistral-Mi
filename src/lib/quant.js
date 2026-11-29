@@ -208,6 +208,13 @@ export function backtestSym(candles, options = {}) {
     const marked = inPos ? eCash * ((cl[i] * (1 - slip) * (1 - fee)) / (entry * (1 + fee))) : eCash;
     eq.push(marked);
   }
+  if (inPos) {
+    const exitRef = cl[cl.length - 1], exit = exitRef * (1 - slip);
+    const ret = (exit * (1 - fee)) / (entry * (1 + fee)) - 1;
+    eCash *= 1 + ret;
+    trades.push({ en: entry, ex: exit, ret, why: "نهاية البيانات", days: cl.length - 1 - eAt, grossEn: entryRef, grossEx: exitRef });
+    inPos = false;
+  }
   const n = trades.length, wins = trades.filter(t => t.ret > 0).length, wr = n ? 100 * wins / n : 0;
   const tot = 100 * (eCash - 1);
   const bhEntry = cl[50] * (1 + slip), bhExit = cl[cl.length - 1] * (1 - slip);
