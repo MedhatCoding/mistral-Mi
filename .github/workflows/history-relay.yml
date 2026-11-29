@@ -124,7 +124,7 @@ jobs:
               if [ "$LDATE" = "$TODAY" ]; then
                 MERGED=0
                 for s in "${A[@]}"; do
-                  CANDLE=$(jq -c --arg s "$s" --arg d "$TODAY" 'first(.quotes[] | select(.ticker==$s and .price!=null and .price>0) | {d:$d, o:(.open // .price), h:(.high // .price), l:(.low // .price), c:.price, v:(.volume // 0)}) // empty' /tmp/live.json 2>/dev/null || true)
+                  CANDLE=$(jq -c --arg s "$s" --arg d "$TODAY" 'first(.quotes[] | select(.ticker==$s and .price!=null and .price>0 and ((.trade_date // "")|tostring|.[0:10])==$d) | {d:$d, o:(.open // .price), h:(.high // .price), l:(.low // .price), c:.price, v:(.volume // 0)}) // empty' /tmp/live.json 2>/dev/null || true)
                   [ -n "$CANDLE" ] || continue
                   jq --arg s "$s" --argjson c "$CANDLE" '.stocks[$s] = (((.stocks[$s] // []) | map(select(.d != $c.d)) + [$c] | sort_by(.d)) | .[-260:])' /tmp/hist.json > /tmp/h.tmp && mv /tmp/h.tmp /tmp/hist.json
                   MERGED=$((MERGED+1))
