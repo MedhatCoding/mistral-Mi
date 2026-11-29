@@ -1,14 +1,11 @@
 /* تبويب "التوصيات" بنسخة React — تقرأ من نفس مصادر الريليه */
-import dynamic from "next/dynamic";
 import IntradayCard from "@/components/IntradayCard";
 import ServerPicksCard from "@/components/ServerPicksCard";
 import PaperBotCard from "@/components/PaperBotCard";
 import LiveMoversCard from "@/components/LiveMoversCard";
 import GoldCard from "@/components/GoldCard";
 import Egx30Card from "@/components/Egx30Card";
-
-const ScannerCard = dynamic(() => import("@/components/ScannerCard"), { ssr: false });
-const AiSummaryCard = dynamic(() => import("@/components/AiSummaryCard"), { ssr: false });
+import ModernClientCards from "@/components/ModernClientCards";
 
 export const metadata = {
   title: "التوصيات — mistral-Mi",
@@ -20,8 +17,7 @@ export default function ModernPage() {
       <Egx30Card />
       <LiveMoversCard />
       <IntradayCard />
-      <ScannerCard />
-      <AiSummaryCard />
+      <ModernClientCards />
       <ServerPicksCard />
       <PaperBotCard />
       <GoldCard />
