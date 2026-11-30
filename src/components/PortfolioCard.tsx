@@ -123,7 +123,7 @@ export default function PortfolioCard() {
           <div>إجمالي التكلفة: <b className="num">{NF(totCost)}</b> ج.م</div>
           <div>إجمالي القيمة الحالية: <b className="num">{totVal == null ? "غير متاح" : NF(totVal + fundsVal)}</b> ج.م{fundsVal > 0 ? <span className="muted small"> (فيهم {NF(fundsVal)} صناديق بآخر NAV)</span> : null}</div>
           <div style={{ color: totPl == null ? "var(--muted)" : totPl >= 0 ? "var(--green)" : "var(--red)", fontWeight: 600 }}>
-            ربح/خسارة الأسهم: {totPl == null ? "غير متاح" : (totPl >= 0 ? "+" : "") + NF(totPl) + " ج.م (" + (totCost ? ((totPl / totCost) * 100).toFixed(1) : "0") + "%") }
+            ربح/خسارة الأسهم: {totPl == null ? "غير متاح" : (totPl >= 0 ? "+" : "") + NF(totPl) + " ج.م (" + (totCost ? ((totPl / totCost) * 100).toFixed(1) : "0") + "%"}
           </div>
         </div>
       )}
