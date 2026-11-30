@@ -82,8 +82,8 @@ export default function PortfolioCard() {
   }), [holdings, prices]);
 
   const totCost = rows.reduce((a, r) => a + r.cost, 0);
-  const totVal = rows.reduce((a, r) => a + (r.value || 0), 0);
-  const totPl = rows.reduce((a, r) => a + (r.pl || 0), 0);
+  const allStockPricesAvailable = rows.every(r => r.price != null);\n  const totVal = allStockPricesAvailable ? rows.reduce((a, r) => a + (r.value || 0), 0) : null;
+  const totPl = allStockPricesAvailable ? rows.reduce((a, r) => a + (r.pl || 0), 0) : null;
   const fundsVal = funds.reduce((a, f) => a + f.units * (f.nav || f.avg), 0);
 
   const NF = (n: number) => n.toLocaleString("ar-EG", { maximumFractionDigits: 0 });
@@ -120,9 +120,9 @@ export default function PortfolioCard() {
       {totCost > 0 && (
         <div className="metrics" style={{ marginTop: 10 }}>
           <div>إجمالي التكلفة: <b className="num">{NF(totCost)}</b> ج.م</div>
-          <div>إجمالي القيمة الحالية: <b className="num">{NF(totVal + fundsVal)}</b> ج.م{fundsVal > 0 ? <span className="muted small"> (فيهم {NF(fundsVal)} صناديق بآخر NAV)</span> : null}</div>
-          <div style={{ color: totPl >= 0 ? "var(--green)" : "var(--red)", fontWeight: 600 }}>
-            ربح/خسارة الأسهم: {totPl >= 0 ? "+" : ""}{NF(totPl)} ج.م ({totCost ? ((totPl / totCost) * 100).toFixed(1) : "0"}%)
+          <div>إجمالي القيمة الحالية: <b className="num">{totVal == null ? "غير متاح" : NF(totVal + fundsVal)}</b> ج.م{fundsVal > 0 ? <span className="muted small"> (فيهم {NF(fundsVal)} صناديق بآخر NAV)</span> : null}</div>
+          <div style={{ color: totPl == null ? "var(--muted)" : totPl >= 0 ? "var(--green)" : "var(--red)", fontWeight: 600 }}>
+            ربح/خسارة الأسهم: {totPl == null ? "غير متاح" : (totPl >= 0 ? "+" : "") + NF(totPl) + " ج.م (" + (totCost ? ((totPl / totCost) * 100).toFixed(1) : "0") + "%") }
           </div>
         </div>
       )}
