@@ -19,6 +19,7 @@
     "@types/react-dom": "^19",
     "typescript": "^5",
     "eslint": "^9.39.1",
-    "eslint-config-next": "15.5.29"
+    "eslint-config-next": "15.5.29",
+    "@eslint/eslintrc": "^3.3.1"
   }
 }
