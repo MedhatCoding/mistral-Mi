@@ -50,7 +50,8 @@ export default function ScannerCard() {
         const c = cachedJSON<Hist>(HIST_URL);
         if (c) { h = c.j; setStale(true); }
       } else setStale(false);
-      const liveFresh = isExpectedEgxTradeDate(live?.trade_date) && !!live?.t && Date.now() - live.t <= 5 * 60 * 1000 && Date.now() - live.t >= -60000;\n      if (!liveFresh) { setRows([]); setStale(true); setAt(Date.now()); setState("ok"); return; }
+      const liveFresh = isExpectedEgxTradeDate(live?.trade_date) && !!live?.t && Date.now() - live.t <= 5 * 60 * 1000 && Date.now() - live.t >= -60000;
+      if (!liveFresh) { setRows([]); setStale(true); setAt(Date.now()); setState("ok"); return; }
       const Q: Record<string, Quote> = {};
       (liveFresh ? live?.quotes || [] : []).forEach((q) => { if (q.ticker && q.price && isExpectedEgxTradeDate(q.trade_date)) Q[q.ticker] = q; });
       setStale(!h);
