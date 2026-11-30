@@ -82,7 +82,8 @@ export default function PortfolioCard() {
   }), [holdings, prices]);
 
   const totCost = rows.reduce((a, r) => a + r.cost, 0);
-  const allStockPricesAvailable = rows.every(r => r.price != null);\n  const totVal = allStockPricesAvailable ? rows.reduce((a, r) => a + (r.value || 0), 0) : null;
+  const allStockPricesAvailable = rows.every(r => r.price != null);
+  const totVal = allStockPricesAvailable ? rows.reduce((a, r) => a + (r.value || 0), 0) : null;
   const totPl = allStockPricesAvailable ? rows.reduce((a, r) => a + (r.pl || 0), 0) : null;
   const fundsVal = funds.reduce((a, f) => a + f.units * (f.nav || f.avg), 0);
 
