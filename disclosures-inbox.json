@@ -7,14 +7,14 @@
     "https://beta.egx.com.eg/ar/media-center?tab=disclosures",
     "https://beta.egx.com.eg/en/media-center?tab=financials"
   ],
-  "collectedAt": "2026-12-01T07:55:00.631541+00:00",
+  "collectedAt": "2026-12-01T07:55:38.129252+00:00",
   "collector": "scripts/collect-egx-disclosures.py",
   "methodology": "AAOIFI Sharia Standard No. 21 is the intended screening reference; this collector only discovers disclosures and does not issue rulings.",
   "automationState": "source_unavailable_or_client_rendered",
   "listingPageErrors": [
     {
-      "url": "https://beta.egx.com.eg/ar/media-center?tab=financials",
-      "error": "<urlopen error [Errno 104] Connection reset by peer>"
+      "url": "https://beta.egx.com.eg/ar/media-center?tab=disclosures",
+      "error": "<urlopen error _ssl.c:1063: The handshake operation timed out>"
     }
   ],
   "discoveredCount": 1,
