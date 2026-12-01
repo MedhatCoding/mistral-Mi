@@ -49,3 +49,20 @@ jobs:
           assert(context.SHARIA.length >= 40, "Sharia universe unexpectedly incomplete");
           process.stdout.write("Market engine bundle OK; Sharia symbols: " + context.SHARIA.length + "\n");
           NODE
+
+      - name: Validate Sharia screening fail-closed rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx tsc src/lib/shariaScreening.ts --target ES2020 --module commonjs --outDir /tmp/mistral-sharia --skipLibCheck
+          node <<'NODE'
+          const assert = require("assert");
+          const { screenFinancials } = require("/tmp/mistral-sharia/shariaScreening.js");
+          const incomplete = screenFinancials({});
+          assert.strictEqual(incomplete.status, "insufficient_data");
+          const failed = screenFinancials({ marketCapitalization:100, interestBearingDebt:40, interestBearingDepositsAndInvestments:0, nonPermissibleIncome:0, totalRevenue:100, prohibitedCoreActivity:false });
+          assert.strictEqual(failed.status, "not_compliant");
+          const candidate = screenFinancials({ marketCapitalization:100, interestBearingDebt:10, interestBearingDepositsAndInvestments:10, nonPermissibleIncome:1, totalRevenue:100, prohibitedCoreActivity:false });
+          assert.strictEqual(candidate.status, "candidate_pass");
+          console.log("Sharia screening fail-closed tests passed");
+          NODE
