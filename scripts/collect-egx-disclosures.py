@@ -24,7 +24,7 @@ LISTING_PAGES = [
     BASE + "/en/media-center?tab=financials",
 ]
 OUT = "disclosures-inbox.json"
-MAX_NEWS = 160
+MAX_NEWS = 60
 FINANCIAL_TERMS = (
     "قوائم مالية", "القوائم المالية", "نتائج الأعمال", "نتائج اعمال",
     "ميزانية", "مركز مالي", "تقرير مراقب الحسابات", "financial statement",
@@ -38,7 +38,7 @@ NEWS_RE = re.compile(r"/(?:ar|en)/news/(\d+)", re.I)
 
 def get(url: str) -> str:
     req = Request(url, headers={"User-Agent": "MeAI-EGX-DisclosureCollector/1.0 (+personal research; contact via repository)"})
-    with urlopen(req, timeout=35) as response:
+    with urlopen(req, timeout=18) as response:
         if response.status != 200:
             raise RuntimeError(f"HTTP {response.status}: {url}")
         return response.read().decode("utf-8", "replace")
@@ -107,7 +107,7 @@ def main():
 
     # EGX pages may render their list client-side. Never invent IDs or use search-engine snippets.
     records = []
-    for item in list(discovered.values())[:MAX_NEWS]:
+    for item in [x for x in discovered.values() if is_financial(x.get('listing_label', ''))][:MAX_NEWS]:
         try:
             links, body = parse_page(item["url"])
             # The first meaningful anchor/title text is retained as a fallback; full body is source evidence.
