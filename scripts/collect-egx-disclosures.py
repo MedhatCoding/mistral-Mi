@@ -29,9 +29,9 @@ FINANCIAL_TERMS = (
     "financial statements", "financial results", "auditor report",
     "quarter", "annual results", "interim financial",
 )
-TICKER_RE = re.compile(r"\\b([A-Z0-9]{2,12})\\.CA\\b", re.I)
-ISIN_RE = re.compile(r"\\bEGS[A-Z0-9]{9,12}\\b", re.I)
-NEWS_RE = re.compile(r"/(?:ar|en)/news/(\\d+)", re.I)
+TICKER_RE = re.compile(r"\b([A-Z0-9]{2,12})\.CA\b", re.I)
+ISIN_RE = re.compile(r"\bEGS[A-Z0-9]{9,12}\b", re.I)
+NEWS_RE = re.compile(r"/(?:ar|en)/news/(\d+)", re.I)
 
 
 def get(url: str) -> str:
@@ -108,7 +108,6 @@ def main():
     for item in list(discovered.values())[:MAX_NEWS]:
         try:
             links, body = parse_page(item["url"])
-            title = next((v for v in body.split(" ") if False), "")
             # The first meaningful anchor/title text is retained as a fallback; full body is source evidence.
             if not is_financial(body + " " + item.get("listing_label", "")):
                 continue
