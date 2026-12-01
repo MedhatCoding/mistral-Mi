@@ -7,19 +7,30 @@
     "https://beta.egx.com.eg/ar/media-center?tab=disclosures",
     "https://beta.egx.com.eg/en/media-center?tab=financials"
   ],
-  "collectedAt": "2026-12-01T07:55:38.129252+00:00",
+  "collectedAt": "2026-12-01T08:10:20.088332+00:00",
   "collector": "scripts/collect-egx-disclosures.py",
   "methodology": "AAOIFI Sharia Standard No. 21 is the intended screening reference; this collector only discovers disclosures and does not issue rulings.",
-  "automationState": "source_unavailable_or_client_rendered",
-  "listingPageErrors": [
+  "automationState": "discovery_only",
+  "listingPageErrors": [],
+  "discoveredCount": 1,
+  "financialDisclosureCount": 1,
+  "records": [
     {
-      "url": "https://beta.egx.com.eg/ar/media-center?tab=disclosures",
-      "error": "<urlopen error _ssl.c:1063: The handshake operation timed out>"
+      "id": "296921",
+      "url": "https://beta.egx.com.eg/ar/news/296921",
+      "title": "المزيد arrow_right_alt",
+      "companySymbols": [],
+      "isins": [],
+      "publishedText": null,
+      "attachments": [],
+      "source": "EGX official website",
+      "discoveredAt": "2026-12-01T08:10:19.938196+00:00",
+      "extractionStatus": "awaiting_structured_financial_extraction",
+      "screeningStatus": "insufficient_data",
+      "accountingValues": null,
+      "approval": null
     }
   ],
-  "discoveredCount": 1,
-  "financialDisclosureCount": 0,
-  "records": [],
   "safety": {
     "automaticApprovalEnabled": false,
     "reason": "Financial statement line items and business activities require verified extraction; no ticker is approved from disclosure discovery alone."
