@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { analyze } from "@/lib/engine";
 import { SHARIA_CANDIDATES, SHARIA_REGISTRY } from "@/lib/shariaData";
 import { NAMES } from "@/lib/names";
-import { PURIFY, FUNDS_CATALOG } from "@/lib/shariaData";
+import { SHARIA_CANDIDATES, SHARIA_REGISTRY, FUNDS_CATALOG } from "@/lib/shariaData";
+import { screenFinancials, type ScreeningResult } from "@/lib/shariaScreening";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { isExpectedEgxTradeDate } from "@/lib/marketDate";
@@ -27,6 +28,13 @@ export default function ShariaSection() {
   const [amount, setAmount] = useState("");
   const [rate, setRate] = useState("");
   const [tahrir, setTahrir] = useState("");
+  const [marketCap, setMarketCap] = useState("");
+  const [debt, setDebt] = useState("");
+  const [interestAssets, setInterestAssets] = useState("");
+  const [nonPermIncome, setNonPermIncome] = useState("");
+  const [revenue, setRevenue] = useState("");
+  const [prohibitedActivity, setProhibitedActivity] = useState("");
+  const [screenResult, setScreenResult] = useState<ScreeningResult | null>(null);
 
   const load = async () => {
     const [hist, live] = await Promise.all([
@@ -64,6 +72,18 @@ export default function ShariaSection() {
 
   useEffect(() => { load(); }, []);
 
+  const runFinancialScreen = () => {
+    const num = (v: string) => v.trim() === "" ? null : Number(v);
+    setScreenResult(screenFinancials({
+      marketCapitalization: num(marketCap),
+      interestBearingDebt: num(debt),
+      interestBearingDepositsAndInvestments: num(interestAssets),
+      nonPermissibleIncome: num(nonPermIncome),
+      totalRevenue: num(revenue),
+      prohibitedCoreActivity: prohibitedActivity === "" ? null : prohibitedActivity === "yes",
+    }));
+  };
+
   const calcTahrir = () => {
     const a = +amount, r = +rate;
     if (!a || r < 0) { setTahrir("أدخل مبالغ صحيحة"); return }
@@ -91,7 +111,6 @@ export default function ShariaSection() {
           <tbody>
             {SHARIA_CANDIDATES.map(sym => {
               const w = rows[sym];
-              const pur = PURIFY[sym];
               return (
                 <tr key={sym}>
                   <td><b>{NAMES[sym] || sym}</b></td>
@@ -106,6 +125,36 @@ export default function ShariaSection() {
           </tbody>
         </table>
         <button className="btn mini" style={{ marginTop: 10 }} onClick={load}>🔄 تحديث</button>
+      </div>
+
+      <div className="card">
+        <h3>🧾 فحص مالي أولي (إدخال يدوي)</h3>
+        <p className="muted small" style={{ lineHeight: 1.8 }}>أدخل الأرقام من القوائم المالية الموثقة. النسب الافتراضية 30% للديون و30% للأصول ذات العوائد و5% للدخل غير المتوافق هي حدود تشغيلية أولية قابلة للمراجعة، وليست وحدها فتوى أو اعتمادًا رسميًا لمعيار AAOIFI. هذا الفحص لا يثبت توافق الشركة دون فحص نشاطها ومراجعة مختص.</p>
+        <div className="row" style={{ flexWrap: "wrap", margin: "10px 0" }}>
+          <input aria-label="القيمة السوقية" placeholder="القيمة السوقية (ج.م)" type="number" value={marketCap} onChange={e => setMarketCap(e.target.value)} style={{ width: 180 }} />
+          <input aria-label="الديون الربوية" placeholder="الديون ذات الفائدة" type="number" value={debt} onChange={e => setDebt(e.target.value)} style={{ width: 180 }} />
+          <input aria-label="الودائع والاستثمارات الربوية" placeholder="الودائع/الاستثمارات ذات العائد" type="number" value={interestAssets} onChange={e => setInterestAssets(e.target.value)} style={{ width: 210 }} />
+          <input aria-label="الدخل غير المتوافق" placeholder="الدخل غير المتوافق" type="number" value={nonPermIncome} onChange={e => setNonPermIncome(e.target.value)} style={{ width: 180 }} />
+          <input aria-label="إجمالي الإيرادات" placeholder="إجمالي الإيرادات" type="number" value={revenue} onChange={e => setRevenue(e.target.value)} style={{ width: 180 }} />
+          <select aria-label="النشاط الأساسي" value={prohibitedActivity} onChange={e => setProhibitedActivity(e.target.value)}>
+            <option value="">حالة النشاط الأساسي غير محددة</option>
+            <option value="no">لا يوجد نشاط محظور معروف</option>
+            <option value="yes">يوجد نشاط محظور</option>
+          </select>
+          <button className="btn primary mini" onClick={runFinancialScreen}>افحص النسب</button>
+        </div>
+        {screenResult && (
+          <div className="warn-box" style={{ lineHeight: 1.8 }}>
+            <b>نتيجة الفحص الحسابي: {screenResult.status === "candidate_pass" ? "اجتاز الحدود الأولية فقط" : screenResult.status === "not_compliant" ? "إخفاق في فحص واحد أو أكثر" : "بيانات غير مكتملة"}</b>
+            <p>{screenResult.note}</p>
+            <p>الديون / القيمة السوقية: {screenResult.ratios.debtToMarketCap == null ? "غير متاح" : PCT(screenResult.ratios.debtToMarketCap * 100)}</p>
+            <p>الأصول ذات العائد / القيمة السوقية: {screenResult.ratios.interestAssetsToMarketCap == null ? "غير متاح" : PCT(screenResult.ratios.interestAssetsToMarketCap * 100)}</p>
+            <p>الدخل غير المتوافق / الإيرادات: {screenResult.ratios.nonPermissibleIncomeToRevenue == null ? "غير متاح" : PCT(screenResult.ratios.nonPermissibleIncomeToRevenue * 100)}</p>
+            {screenResult.missingFields.length > 0 && <p>البيانات الناقصة: {screenResult.missingFields.join("، ")}</p>}
+            {screenResult.failedChecks.length > 0 && <p>الإخفاقات: {screenResult.failedChecks.join("، ")}</p>}
+            <b>حتى نتيجة الاجتياز لا تُحوّل الشركة إلى «متوافقة» تلقائيًا؛ يلزم توثيق المصدر والفترة وفحص النشاط ومراجعة شرعية.</b>
+          </div>
+        )}
       </div>
 
       <div className="card">
