@@ -26,11 +26,19 @@ function rateLimited(req: Request) {
 export async function POST(req: Request) {
   if (!allowedOrigin(req)) return Response.json({ error: "مصدر الطلب غير مسموح" }, { status: 403 });
   if (rateLimited(req)) return Response.json({ error: "طلبات كثيرة؛ حاول بعد دقيقة" }, { status: 429 });
-  const length = Number(req.headers.get("content-length") || 0);
-  if (length > 20_000) return Response.json({ error: "حجم الطلب أكبر من المسموح" }, { status: 413 });
+  // Enforce the limit on the actual body, not only Content-Length (which may be absent).
+  let rawBody = "";
+  try {
+    rawBody = await req.text();
+  } catch {
+    return Response.json({ error: "تعذر قراءة الطلب" }, { status: 400 });
+  }
+  if (new TextEncoder().encode(rawBody).byteLength > 20_000) {
+    return Response.json({ error: "حجم الطلب أكبر من المسموح" }, { status: 413 });
+  }
 
   let body: { system?: string; user?: string } = {};
-  try { body = await req.json(); } catch { return Response.json({ error: "JSON غير صالح" }, { status: 400 }); }
+  try { body = JSON.parse(rawBody); } catch { return Response.json({ error: "JSON غير صالح" }, { status: 400 }); }
   if (typeof body.user !== "string" || !body.user.trim() || body.user.length > 12_000 ||
       (body.system != null && (typeof body.system !== "string" || body.system.length > 4_000))) {
     return Response.json({ error: "محتوى الطلب غير صالح أو طويل جدًا" }, { status: 400 });
