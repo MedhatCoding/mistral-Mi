@@ -14,3 +14,32 @@ export const FUNDS_CATALOG = [
   { name: "صندوق بلتون وفرة — مؤشر الشريعة EGX33", nav: 2.0013, type: "مؤشر شريعة", sh: true },
   { name: "صندوق مصر شريعة إكويتي (CMS) — يتعقب EGX33", nav: null, type: "مؤشر شريعة", sh: true },
 ];
+
+
+/**
+ * سجل مبدئي للأسهم التي كانت تظهر في القائمة القديمة.
+ * لم يتم اعتماد أي سهم هنا: لا توجد في المستودع بيانات مالية موثقة كافية لإثبات اجتياز الفحص.
+ * لا تغيّر status إلى approved إلا بعد حفظ مصادر القوائم، تاريخها، نتائج النسب، ومراجعة بشرية مؤهلة.
+ */
+export type ShariaStatus = "approved" | "not_compliant" | "disputed" | "pending_review" | "insufficient_data";
+export type ShariaRegistryEntry = {
+  symbol: string;
+  status: ShariaStatus;
+  reason: string;
+  reviewedAt: null;
+  financialPeriod: null;
+  sourceUrls: string[];
+  reviewer: null;
+};
+const LEGACY_SHARIA_SYMBOLS = ["ACGC","ETEL","OCDI","PHDC","SKPC","TMGH","ETRS","IFAP","LCSW","MASR","MPCO","ORWE","SAUD","MCQE","AMOC","EGAS","FAIT","ATQA","CIRA","EGAL","FAITA","JUFO","ORHD","ADIB","ARCC","ORAS","EFID","OLFI","MTIE","RACC","ICFC","ISPH","RMDA","EFIH","GOUR","CLHO","ABUK","SWDY","MFPC","FWRY","POUL","EGCH","EGTS","ELKA","EMFD","TAQA","MNHD"] as const;
+export const SHARIA_REGISTRY: ShariaRegistryEntry[] = LEGACY_SHARIA_SYMBOLS.map(symbol => ({
+  symbol,
+  status: "pending_review",
+  reason: "تصنيف قديم غير مدعوم داخل المشروع بفحص مالي موثق؛ لا يُعد إثباتًا للتوافق.",
+  reviewedAt: null,
+  financialPeriod: null,
+  sourceUrls: [],
+  reviewer: null,
+}));
+export const SHARIA_CANDIDATES = SHARIA_REGISTRY.map(x => x.symbol);
+export const SHARIA_APPROVED = SHARIA_REGISTRY.filter(x => x.status === "approved").map(x => x.symbol);
