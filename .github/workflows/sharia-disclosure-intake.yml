@@ -1,0 +1,59 @@
+name: Automated EGX Sharia disclosure intake
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "35 15 * * 0-4"
+  push:
+    branches: [cleanup-modernize-no-streamlit-telegram]
+    paths:
+      - "scripts/collect-egx-disclosures.py"
+      - ".github/workflows/sharia-disclosure-intake.yml"
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: sharia-disclosure-intake
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Collect official EGX financial disclosures
+        run: |
+          python3 scripts/collect-egx-disclosures.py
+      - name: Publish auditable disclosure inbox
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sharia-publish
+          cd /tmp/sharia-publish
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q origin sharia-data; then
+            git checkout -q -B sharia-data FETCH_HEAD
+          else
+            git checkout -q --orphan sharia-data
+          fi
+          cp "${GITHUB_WORKSPACE}/disclosures-inbox.json" ./disclosures-inbox.json
+          git add disclosures-inbox.json
+          if git diff --cached --quiet; then
+            echo "No disclosure inbox changes."
+          else
+            git commit -qm "chore: refresh official EGX disclosure inbox"
+            git push -q origin HEAD:sharia-data
+          fi
+      - name: Upload run diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-sharia-disclosure-inbox
+          path: disclosures-inbox.json
+          if-no-files-found: warn
+          retention-days: 30
