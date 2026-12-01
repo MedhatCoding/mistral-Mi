@@ -46,8 +46,8 @@ jobs:
           });
           vm.runInContext("globalThis.__analysis = analyze(" + JSON.stringify(candles) + ")", context);
           assert(context.__analysis && Number.isFinite(context.__analysis.sc), "analyze() did not return a valid score");
-          assert(context.SHARIA.length >= 40, "Sharia universe unexpectedly incomplete");
-          process.stdout.write("Market engine bundle OK; Sharia symbols: " + context.SHARIA.length + "\n");
+          assert(context.SHARIA.length === 0, "Unverified legacy classifications must not enter recommendations");
+          process.stdout.write("Market engine bundle OK; approved Sharia symbols: " + context.SHARIA.length + "\n");
           NODE
 
       - name: Validate Sharia screening fail-closed rules
