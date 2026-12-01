@@ -11,7 +11,7 @@ import { isExpectedEgxTradeDate } from "@/lib/marketDate";
 
 type Holding = { t: string; qty: number; avg: number };
 type Fund = { name: string; units: number; avg: number; nav?: number };
-type Quote = { ticker: string; price?: number; change_percent?: number | null };
+type Quote = { ticker: string; price?: number; change_percent?: number | null; trade_date?: string | null };
 type Live = { t: number; trade_date?: string; quotes: Quote[] };
 
 const LIVE_URL = RAW(BRANCHES.live, "live.json");
@@ -42,7 +42,7 @@ export default function PortfolioCard() {
       if (!alive) return;
       const fresh = isExpectedEgxTradeDate(j?.trade_date);
       const q: Record<string, Quote> = {};
-      (fresh ? j?.quotes || [] : []).forEach((x) => { if (x.ticker && isExpectedEgxTradeDate((x as any).trade_date)) q[x.ticker] = x; });
+      (fresh ? j?.quotes || [] : []).forEach((x) => { if (x.ticker && x.price != null && isExpectedEgxTradeDate(x.trade_date || j?.trade_date)) q[x.ticker] = x; });
       setPrices(q); setPricesFresh(fresh); setLoading(false);
     };
     loadPrices();
