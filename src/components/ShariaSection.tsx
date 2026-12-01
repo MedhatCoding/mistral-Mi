@@ -3,7 +3,8 @@
 /* قسم الشريعة الكامل: جدول أسهم الشريعة بقرارات المحرك + نسب التطهير + حاسبة التطهير + صناديق الشريعة */
 
 import { useEffect, useState } from "react";
-import { analyze, SHARIA } from "@/lib/engine";
+import { analyze } from "@/lib/engine";
+import { SHARIA_CANDIDATES, SHARIA_REGISTRY } from "@/lib/shariaData";
 import { NAMES } from "@/lib/names";
 import { PURIFY, FUNDS_CATALOG } from "@/lib/shariaData";
 import { RAW, BRANCHES } from "@/lib/repo";
@@ -38,7 +39,7 @@ export default function ShariaSection() {
     ((liveFresh && live && live.quotes) || []).forEach(q => { if (q.ticker && q.price && isExpectedEgxTradeDate(q.trade_date)) LQ[q.ticker] = q });
     const out: Record<string, { price: number; chg: number; verdict: V | null }> = {};
     Object.keys(stocks).forEach(sym => {
-      if (!SHARIA.includes(sym)) return;
+      if (!SHARIA_CANDIDATES.includes(sym)) return;
       const arr = (stocks[sym] || []).filter(c => c && c.c > 0);
       if (arr.length < 2) return;
       const last = arr[arr.length - 1];
@@ -73,7 +74,7 @@ export default function ShariaSection() {
     <main style={{ maxWidth: 960, margin: "0 auto", padding: 16, display: "grid", gap: 14 }}>
       <div className="card">
         <div className="row-between">
-          <h3>☪️ قسم الشريعة — EGX33 + المتوافق خارج المؤشر</h3>
+          <h3>☪️ سجل فحص التوافق الشرعي — أسهم مرشحة للمراجعة</h3>
           <span className="muted small">{at ? (stale ? "💾 " : "🛰️ ") + timeAgoAr(at) : ""}</span>
         </div>
         {stale && <p className="warn-box">الأسعار المعروضة إغلاقات تاريخية؛ لم تصل أسعار مؤكدة لجلسة التداول المتوقعة. لا تعتمد عليها كأنها لحظية.</p>}
@@ -84,11 +85,11 @@ export default function ShariaSection() {
       </div>
 
       <div className="card">
-        <h3>أصول الشريعة وقرارات المحرك</h3>
+        <h3>الأسهم التي تحتاج إلى فحص</h3>
         <table style={{ marginTop: 8 }}>
-          <thead><tr><th>الشركة</th><th>الرمز</th><th>السعر</th><th>التغير</th><th>التطهير</th><th>قرار المحرك</th></tr></thead>
+          <thead><tr><th>الشركة</th><th>الرمز</th><th>السعر</th><th>التغير</th><th>نسبة التطهير القديمة</th><th>التحليل الفني</th><th>حالة الفحص الشرعي</th></tr></thead>
           <tbody>
-            {SHARIA.map(sym => {
+            {SHARIA_CANDIDATES.map(sym => {
               const w = rows[sym];
               const pur = PURIFY[sym];
               return (
@@ -98,7 +99,7 @@ export default function ShariaSection() {
                   <td className="num">{w ? NF(w.price) : "—"}</td>
                   <td className="num" style={{ color: w && w.chg >= 0 ? "var(--green)" : "var(--red)" }}>{w ? PCT(w.chg) : "—"}</td>
                   <td>{pur != null ? pur + "%" : <span className="muted small">راجع قوائمك</span>}</td>
-                  <td>{w && w.verdict ? <span className="badge" style={{ color: w.verdict.sc >= 1.5 ? "var(--green)" : w.verdict.sc <= -1.5 ? "var(--red)" : "var(--amber)" }}>{w.verdict.rec}</span> : <span className="muted small">—</span>}</td>
+                  <td>{w && w.verdict ? <span className="badge" style={{ color: w.verdict.sc >= 1.5 ? "var(--green)" : w.verdict.sc <= -1.5 ? "var(--red)" : "var(--amber)" }}>{w.verdict.rec}</span> : <span className="muted small">—</span>}</td>\n                  <td><span className="badge" style={{ color: "var(--amber)" }}>{SHARIA_REGISTRY.find(x => x.symbol === sym)?.status === "pending_review" ? "بانتظار الفحص" : SHARIA_REGISTRY.find(x => x.symbol === sym)?.status}</span></td>
                 </tr>
               );
             })}
@@ -108,7 +109,7 @@ export default function ShariaSection() {
       </div>
 
       <div className="card">
-        <h3>🧮 حاسبة تطهير رأس المال</h3>
+        <h3>🧮 حاسبة تطهير تقديرية</h3>\n        <p className="muted small">النسب القديمة المعروضة لا تحمل داخل المشروع توثيقًا للفترة أو المصدر؛ لا تستخدمها كحكم شرعي أو قيمة واجبة قبل مراجعتها.</p>
         <div className="row" style={{ margin: "10px 0" }}>
           <input placeholder="قيمة المحفظة (ج.م)" type="number" value={amount} onChange={e => setAmount(e.target.value)} style={{ width: 180 }} />
           <input placeholder="نسبة التطهير %" type="number" step="0.01" value={rate} onChange={e => setRate(e.target.value)} style={{ width: 140 }} />
@@ -118,7 +119,7 @@ export default function ShariaSection() {
       </div>
 
       <div className="card">
-        <h3>🕋 صناديق الشريعة (كتالوج مرجعي)</h3>
+        <h3>🕋 كتالوج صناديق يحتاج إلى تحقق مستقل</h3>\n        <p className="muted small">وجود الصندوق في هذا الكتالوج لا يمثل اعتمادًا شرعيًا حديثًا أو تحققًا من أحدث نشرة اكتتاب.</p>
         <table style={{ marginTop: 8 }}>
           <thead><tr><th>الصندوق</th><th>النوع</th><th>آخر NAV مرجعي</th></tr></thead>
           <tbody>
