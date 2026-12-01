@@ -1,10 +1,9 @@
 "use client";
 
-/* قسم الشريعة الكامل: جدول أسهم الشريعة بقرارات المحرك + نسب التطهير + حاسبة التطهير + صناديق الشريعة */
+/* سجل التوافق الشرعي: حالات الفحص، فحص مالي أولي، وحاسبات مرجعية غير معتمدة */
 
 import { useEffect, useState } from "react";
 import { analyze } from "@/lib/engine";
-import { SHARIA_CANDIDATES, SHARIA_REGISTRY } from "@/lib/shariaData";
 import { NAMES } from "@/lib/names";
 import { SHARIA_CANDIDATES, SHARIA_REGISTRY, FUNDS_CATALOG } from "@/lib/shariaData";
 import { screenFinancials, type ScreeningResult } from "@/lib/shariaScreening";
