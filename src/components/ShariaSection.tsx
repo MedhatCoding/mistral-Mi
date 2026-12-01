@@ -16,6 +16,7 @@ type Hist = { stocks?: Record<string, Candle[]> };
 type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null };
 type Live = { t?: number; trade_date?: string; quotes: Quote[] };
 type V = { sc: number; rec: string };
+type DisclosureInbox = { collectedAt?: string; automationState?: string; financialDisclosureCount?: number; records?: Array<{ id: string; title?: string; url: string; companySymbols?: string[]; extractionStatus?: string; screeningStatus?: string }> };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
@@ -34,12 +35,15 @@ export default function ShariaSection() {
   const [revenue, setRevenue] = useState("");
   const [prohibitedActivity, setProhibitedActivity] = useState("");
   const [screenResult, setScreenResult] = useState<ScreeningResult | null>(null);
+  const [inbox, setInbox] = useState<DisclosureInbox | null>(null);
 
   const load = async () => {
-    const [hist, live] = await Promise.all([
+    const [hist, live, inboxData] = await Promise.all([
       fetchJSON<Hist>(RAW(BRANCHES.hist, "hist.json"), 30000),
       fetchJSON<Live>(RAW(BRANCHES.live, "live.json"), 10000),
+      fetchJSON<DisclosureInbox>(RAW(BRANCHES.sharia, "disclosures-inbox.json"), 30000),
     ]);
+    setInbox(inboxData);
     const stocks = (hist && hist.stocks) || {};
     const LQ: Record<string, Quote> = {};
     const liveFresh = isExpectedEgxTradeDate(live?.trade_date);
@@ -99,6 +103,35 @@ export default function ShariaSection() {
         {stale && <p className="warn-box">الأسعار المعروضة إغلاقات تاريخية؛ لم تصل أسعار مؤكدة لجلسة التداول المتوقعة. لا تعتمد عليها كأنها لحظية.</p>}
         <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
           هذا السجل يغطي 111 رمزًا موجودًا في قاعدة أسهم المشروع. الـ47 رمزًا في القائمة القديمة ما زالت غير موثقة، وباقي الرموز لم يُسجل لها فحص. لا يوجد سهم معتمد حاليًا في المحرك الشرعي.
+        </p>
+      </div>
+
+
+      <div className="card">
+        <div className="row-between">
+          <h3>🤖 جمع الإفصاحات المالية تلقائيًا</h3>
+          <span className="muted small">{inbox?.collectedAt ? timeAgoAr(Date.parse(inbox.collectedAt)) : "بانتظار أول تشغيل ناجح"}</span>
+        </div>
+        {inbox ? (
+          <>
+            <p className="small" style={{ lineHeight: 1.8 }}>
+              تم اكتشاف {inbox.financialDisclosureCount ?? 0} إفصاحًا ماليًا من موقع البورصة الرسمي في آخر عملية جمع. حالة المصدر: {inbox.automationState === "discovery_only" ? "تم جمع الإفصاحات" : "المصدر لم يعرض بيانات قابلة للجمع"}.
+            </p>
+            {(inbox.records || []).slice(0, 8).map(item => (
+              <p className="small" key={item.id}>
+                <a href={item.url} target="_blank" rel="noreferrer">{item.title || "إفصاح البورصة #" + item.id}</a>
+                {item.companySymbols?.length ? " — " + item.companySymbols.join(", ") : ""}
+                <span className="muted"> · بانتظار استخراج البنود المالية</span>
+              </p>
+            ))}
+          </>
+        ) : (
+          <p className="small muted" style={{ lineHeight: 1.8 }}>
+            لم تُنشر نتيجة جمع الإفصاحات بعد. يعمل الجامع من GitHub Actions ويقرأ موقع EGX الرسمي؛ لن تُعرض بيانات غير متاحة على أنها مؤكدة.
+          </p>
+        )}
+        <p className="small muted" style={{ lineHeight: 1.8 }}>
+          هذه المرحلة تجمع الإفصاحات وروابط مستنداتها فقط. استخراج الأرقام وحساب نسب AAOIFI واعتماد أي سهم مراحل منفصلة؛ لا يوجد اعتماد آلي حتى اكتمالها.
         </p>
       </div>
 
