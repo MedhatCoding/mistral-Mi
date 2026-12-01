@@ -68,7 +68,7 @@ jobs:
             }).filter(q=>q.ticker&&q.price>0);
             quotes.forEach(function(q){if(!(q.open>0)&&q.change_percent!=null&&q.price>0){q.open=Math.round(q.price/(1+q.change_percent/100)*100)/100}});
             if(quotes.length){fs.writeFileSync('live.json',JSON.stringify({t:Date.now(),src:'mansa',quotes:quotes}));}
-            console.log('Mansa: '+quotes.length+' EGX quotes — sharia coverage '+rep.covered.length+'/'+SHARIA.length+(rep.ok?' OK':' MISSING'));
+            console.log('Mansa: '+quotes.length+' EGX quotes — legacy watchlist quote coverage only (not Sharia approval) '+rep.covered.length+'/'+SHARIA.length+(rep.ok?' OK':' MISSING'));
           }
           fs.writeFileSync('mansa-report.json',JSON.stringify(rep));
           if(!rep.ok){console.log('Mansa report: http='+rep.http+' total='+rep.total+' error='+rep.error+' missing='+rep.missing.join(','));}
