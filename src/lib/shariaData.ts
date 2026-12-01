@@ -35,7 +35,7 @@ const LEGACY_SHARIA_SYMBOLS = ["ACGC","ETEL","OCDI","PHDC","SKPC","TMGH","ETRS",
 const PROJECT_EGX_SYMBOLS = ["ORAS","COMI","CCAP","FWRY","AMOC","BONY","SIPC","MBSC","ETEL","ARAB","EFIH","HRHO","DAPH","TMGH","GBCO","EGAL","ORHD","ABUK","SVCE","MCQE","PHDC","ADIB","BTFH","MPCI","MPCO","MASR","AIHC","ATQA","TAQA","SKPC","SWDY","AMER","EAST","SCEM","EMFD","ZMID","NIPH","VALU","IEEC","PRDC","EGCH","ELSH","HELI","MCRO","CLHO","MFPC","SDTI","PHAR","LCSW","OFH","OIH","ISPH","ACTF","ALCN","ARCC","HDBK","GOUR","JUFO","AMIA","ELEC","POUL","GPIM","EFID","OCDI","ICFC","EXPA","ISMQ","ASPI","RMDA","CNFN","ENGC","ELKA","NCCW","ETRS","UEGC","ORWE","MOED","RAYA","COSG","MTIE","AIDC","GDWA","OBRI","KABO","UNIP","EGTS","EHDR","CIEB","DSCW","AIFI","MEPA","MPRC","CSAG","ATLC","IDRE","ASCM","ZEOT","ISMA","PRCL","VLMR","ACGC","RACC","MNHD","CIRA","EGAS","SAUD","FAIT","FAITA","IFAP","OLFI","EGS69491M015"] as const;
 export const SHARIA_REGISTRY: ShariaRegistryEntry[] = PROJECT_EGX_SYMBOLS.map(symbol => ({
   symbol,
-  status: (LEGACY_SHARIA_SYMBOLS as readonly string[]).includes(symbol) ? "pending_review" : "insufficient_data",
+  status: (LEGACY_SHARIA_SYMBOLS as readonly string[]).includes(symbol) ? "pending_review" : "insufficient_data") as ShariaStatus,
   reason: (LEGACY_SHARIA_SYMBOLS as readonly string[]).includes(symbol)
     ? "تصنيف قديم غير مدعوم داخل المشروع بفحص مالي موثق؛ لا يُعد إثباتًا للتوافق."
     : "لم يُسجل لهذا السهم فحص شرعي موثق داخل المشروع بعد.",
