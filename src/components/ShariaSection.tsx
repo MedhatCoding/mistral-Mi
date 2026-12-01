@@ -98,7 +98,7 @@ export default function ShariaSection() {
                   <td className="num">{sym}</td>
                   <td className="num">{w ? NF(w.price) : "—"}</td>
                   <td className="num" style={{ color: w && w.chg >= 0 ? "var(--green)" : "var(--red)" }}>{w ? PCT(w.chg) : "—"}</td>
-                  <td>{pur != null ? pur + "%" : <span className="muted small">راجع قوائمك</span>}</td>
+                  <td><span className="muted small">غير موثق</span></td>
                   <td>{w && w.verdict ? <span className="badge" style={{ color: w.verdict.sc >= 1.5 ? "var(--green)" : w.verdict.sc <= -1.5 ? "var(--red)" : "var(--amber)" }}>{w.verdict.rec}</span> : <span className="muted small">—</span>}</td>\n                  <td><span className="badge" style={{ color: "var(--amber)" }}>{SHARIA_REGISTRY.find(x => x.symbol === sym)?.status === "pending_review" ? "بانتظار الفحص" : SHARIA_REGISTRY.find(x => x.symbol === sym)?.status}</span></td>
                 </tr>
               );
@@ -121,13 +121,13 @@ export default function ShariaSection() {
       <div className="card">
         <h3>🕋 كتالوج صناديق يحتاج إلى تحقق مستقل</h3>\n        <p className="muted small">وجود الصندوق في هذا الكتالوج لا يمثل اعتمادًا شرعيًا حديثًا أو تحققًا من أحدث نشرة اكتتاب.</p>
         <table style={{ marginTop: 8 }}>
-          <thead><tr><th>الصندوق</th><th>النوع</th><th>آخر NAV مرجعي</th></tr></thead>
+          <thead><tr><th>الصندوق</th><th>النوع</th><th>آخر NAV مرجعي</th><th>حالة التحقق</th></tr></thead>
           <tbody>
-            {FUNDS_CATALOG.filter(f => f.sh).map(f => (
+            {FUNDS_CATALOG.map(f => (
               <tr key={f.name}>
                 <td><b>{f.name}</b></td>
                 <td>{f.type}</td>
-                <td className="num">{f.nav != null ? NF(f.nav) : "—"}</td>
+                <td className="num">{f.nav != null ? NF(f.nav) : "—"}</td>\n                <td><span className="badge" style={{ color: "var(--amber)" }}>غير موثق حاليًا</span></td>
               </tr>
             ))}
           </tbody>
