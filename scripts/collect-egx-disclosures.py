@@ -37,11 +37,24 @@ NEWS_RE = re.compile(r"/(?:ar|en)/news/(\d+)", re.I)
 
 
 def get(url: str) -> str:
-    req = Request(url, headers={"User-Agent": "MeAI-EGX-DisclosureCollector/1.0 (+personal research; contact via repository)"})
-    with urlopen(req, timeout=18) as response:
-        if response.status != 200:
-            raise RuntimeError(f"HTTP {response.status}: {url}")
-        return response.read().decode("utf-8", "replace")
+    headers = {
+        "User-Agent": "Mozilla/5.0 (compatible; MeAI-EGX-DisclosureCollector/1.0)",
+        "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+        "Accept-Language": "ar,en;q=0.8",
+    }
+    last_error = None
+    for attempt in range(3):
+        try:
+            req = Request(url, headers=headers)
+            with urlopen(req, timeout=30) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"HTTP {response.status}: {url}")
+                return response.read().decode("utf-8", "replace")
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError(f"{url}: {last_error}")
 
 
 class PageParser(HTMLParser):
@@ -82,8 +95,14 @@ class PageParser(HTMLParser):
 
 def parse_page(url: str) -> tuple[list[tuple[str, str]], str]:
     parser = PageParser()
-    parser.feed(get(url))
-    return parser.links, " ".join(parser.text)
+    raw = get(url)
+    parser.feed(raw)
+    links = list(parser.links)
+    # The beta EGX site hydrates news cards from embedded JSON. Those URLs
+    # are not always represented by ordinary <a href> elements.
+    for match in NEWS_RE.finditer(raw):
+        links.append((match.group(0), ""))
+    return links, " ".join(parser.text)
 
 
 def is_financial(text: str) -> bool:
@@ -107,7 +126,7 @@ def main():
 
     # EGX pages may render their list client-side. Never invent IDs or use search-engine snippets.
     records = []
-    for item in [x for x in discovered.values() if is_financial(x.get('listing_label', ''))][:MAX_NEWS]:
+    for item in list(discovered.values())[:MAX_NEWS]:
         try:
             links, body = parse_page(item["url"])
             # The first meaningful anchor/title text is retained as a fallback; full body is source evidence.
