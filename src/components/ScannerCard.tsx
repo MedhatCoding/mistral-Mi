@@ -72,7 +72,7 @@ export default function ScannerCard() {
           isExpectedEgxTradeDate(td.trade_date || live?.trade_date) &&
           (td.trade_date || live?.trade_date) !== (last.d || null);
         if (hasLive && td) {
-          price = td.price;
+          price = td.price as number;
           o = td.open ?? price;
           hi = td.high ?? Math.max(price, last.c);
           lo = td.low ?? Math.min(price, last.c);
