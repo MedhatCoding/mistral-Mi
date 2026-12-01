@@ -82,7 +82,7 @@ jobs:
           sed 's/^export //' src/lib/engine.js | sed 's/^const SHARIA=/var SHARIA=/' > engine.js
           sed -n '/^export const S=\[/,/^\];/p' src/lib/names.ts | sed 's/^export //' > names.js
           echo 'const NAMES=Object.fromEntries(S.map(x=>[x.t,x.n]));' >> names.js
-          if ! grep -q "function analyze" engine.js || ! grep -q "const SHARIA_IDX" engine.js || ! grep -q "const S=" names.js; then
+          if ! grep -q "function analyze" engine.js || ! grep -q "var SHARIA=" engine.js || ! grep -q "const S=" names.js; then
             echo "❌ ملفات مصدر المحرك أو الأسماء ناقصة"; exit 1
           fi
           echo "✅ المحرك وقائمة الأسهم والشريعة جاهزة من ملفات المصدر المستقلة"
