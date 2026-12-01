@@ -30,7 +30,7 @@ jobs:
           set -euo pipefail
           sed 's/^export //' src/lib/engine.js | sed 's/^const SHARIA=/var SHARIA=/' > engine.js
           grep -q "function analyze" engine.js || { echo "❌ فشل تحميل المحرك"; exit 1; }
-          grep -q "SHARIA_IDX" engine.js || { echo "❌ فشل تحميل قائمة الشريعة"; exit 1; }
+          grep -q "var SHARIA=" engine.js || { echo "❌ فشل تحميل قائمة الشريعة"; exit 1; }
           echo "✅ المحرك وقائمة الشريعة جاهزان"
       - name: تشغيل الباك تست
         continue-on-error: true
