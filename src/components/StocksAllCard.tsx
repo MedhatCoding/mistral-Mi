@@ -5,7 +5,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { S } from "@/lib/names";
 import { SHARIA } from "@/lib/engine";
-import { PURIFY } from "@/lib/shariaData";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { isExpectedEgxTradeDate } from "@/lib/marketDate";
@@ -81,12 +80,12 @@ export default function StocksAllCard() {
               <td className="num">{x.t}</td>
               <td className="muted small">{x.s}</td>
               <td className="num">{prices[x.t] ? NF(prices[x.t].p) : (x.p != null ? NF(x.p) + ' *' : "—")}</td>
-              <td>{SHARIA.includes(x.t) ? <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>☪️ {PURIFY[x.t] != null ? "تطهير " + PURIFY[x.t] + "%" : "متوافق"}</span> : <span className="muted small">—</span>}</td>
+              <td>{SHARIA.includes(x.t) ? <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>☪️ اجتاز الفحص المعتمد</span> : <span className="muted small">غير معتمد شرعيًا</span>}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="muted small" style={{ marginTop: 8 }}>السعر المميز بعلامة * هو آخر سعر مرجعي — ولو فيه 🛰️ فوق يبقى السعر لحظي أثناء الجلسة. عدد النتائج: {shown.length}</p>
+      <p className="muted small" style={{ marginTop: 8 }}>السعر المميز بعلامة * هو آخر سعر مرجعي — ولو فيه 🛰️ فوق يبقى السعر لحظي أثناء الجلسة. نسب التطهير لا تُعرض قبل توثيق مصدرها وفترتها. عدد النتائج: {shown.length}</p>
     </div>
   );
 }
