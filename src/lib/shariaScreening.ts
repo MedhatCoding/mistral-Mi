@@ -34,7 +34,14 @@ const ratio = (n: number | null, d: number | null): number | null => n == null |
 export function screenFinancials(input: ScreeningInputs, thresholds: ScreeningThresholds = DEFAULT_SCREENING_THRESHOLDS): ScreeningResult {
   const missingFields: string[] = [];
   const required: (keyof ScreeningInputs)[] = ["marketCapitalization", "interestBearingDebt", "interestBearingDepositsAndInvestments", "nonPermissibleIncome", "totalRevenue", "prohibitedCoreActivity"];
-  for (const key of required) if (input[key] == null || (key !== "prohibitedCoreActivity" && !validNonNegative(input[key]))) missingFields.push(key);
+  for (const key of required) {
+    const value = input[key];
+    if (key === "prohibitedCoreActivity") {
+      if (value == null) missingFields.push(key);
+    } else if (!validNonNegative(value) || ((key === "marketCapitalization" || key === "totalRevenue") && value === 0)) {
+      missingFields.push(key);
+    }
+  }
   const debt = validNonNegative(input.interestBearingDebt) ? input.interestBearingDebt : null;
   const mcap = validNonNegative(input.marketCapitalization) && input.marketCapitalization > 0 ? input.marketCapitalization : null;
   const interestAssets = validNonNegative(input.interestBearingDepositsAndInvestments) ? input.interestBearingDepositsAndInvestments : null;
