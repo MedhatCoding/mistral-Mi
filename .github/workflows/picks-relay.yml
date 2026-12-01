@@ -86,30 +86,13 @@ jobs:
             echo "❌ ملفات مصدر المحرك أو الأسماء ناقصة"; exit 1
           fi
           echo "✅ المحرك وقائمة الأسهم والشريعة جاهزة من ملفات المصدر المستقلة"
-      - name: الشريعة التلقائية (10 مصادر فحص)
+      - name: منع التصنيفات الشرعية غير الموثقة من التوصيات
         shell: bash
         run: |
-          set -uo pipefail
-          curl -fsSL --retry 2 --max-time 30 -o sharia_eg.json "https://raw.githubusercontent.com/mhassoun500/mo-stocks/main/app/data/sharia_eg.json" || echo "⚠️ sharia_eg.json مش متاحة"
-          cat > sa_build.js <<'SA_EOF'
-          const fs=require('fs');
-          let auto=[];
-          let mk=[];
-          let sdate=null;
-          try{
-            const j=JSON.parse(fs.readFileSync('sharia_eg.json','utf8'));
-            sdate=j.date||null;
-            if(j&&j.rows){auto=Object.keys(j.rows).filter(function(t){return /-1$/.test((j.rows[t]||{}).v||'')});mk=Object.keys(j.rows).filter(function(t){const vv=(j.rows[t]||{}).v||'';return /-0$/.test(vv)&&/1/.test(vv.replace(/-0$/,''))});}
-          }catch(e){auto=[];}
-          if(auto.length>=30){
-            console.log('Sharia auto: '+auto.length+' متوافق + '+mk.length+' مختلف فيه + مكونات EGX33 دايمًا — '+sdate);
-            fs.writeFileSync('sharia_auto.js','SHARIA=Array.from(new Set([].concat('+JSON.stringify(auto)+',SHARIA_IDX,'+JSON.stringify(mk)+')));var MKTHTF='+JSON.stringify(mk)+';');
-          }else{
-            console.log('Sharia auto FAILED — fallback to static 47');
-            fs.writeFileSync('sharia_auto.js','');
-          }
-          SA_EOF
-          node sa_build.js || true
+          set -euo pipefail
+          # مصدر التصنيف الخارجي السابق لا يثبت المنهجية أو تاريخ المراجعة؛ لا ندمجه في قائمة الاعتماد.
+          printf '%s' '' > sharia_auto.js
+          echo "⛔ لا توجد أسهم معتمدة آليًا: لا تُنشأ توصيات شرعية قبل فحص مالي ومراجعة موثقة."
       - name: بناء توصيات السيرفر
         shell: bash
         run: |
