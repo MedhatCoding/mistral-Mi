@@ -87,7 +87,7 @@ export default function ShariaSection() {
   const calcTahrir = () => {
     const a = +amount, r = +rate;
     if (!a || r < 0) { setTahrir("أدخل مبالغ صحيحة"); return }
-    setTahrir("مبلغ التطهير الواجب إخراجه: " + NF(a * r / 100) + " ج.م — أخرجه للصدقات بنية التخلص من المال الحرام.");
+    setTahrir("الناتج الحسابي حسب النسبة التي أدخلتها: " + NF(a * r / 100) + " ج.م. لا تعتبره مبلغًا واجبًا قبل التحقق من النسبة وطريقة التطهير مع جهة شرعية مختصة.");
   };
 
   return (
@@ -99,7 +99,7 @@ export default function ShariaSection() {
         </div>
         {stale && <p className="warn-box">الأسعار المعروضة إغلاقات تاريخية؛ لم تصل أسعار مؤكدة لجلسة التداول المتوقعة. لا تعتمد عليها كأنها لحظية.</p>}
         <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
-          هذه رموز كانت موجودة في القائمة القديمة فقط. لا يوجد في المشروع حتى الآن توثيق كافٍ يثبت توافقها وفق معيار محدد؛ لذلك تظهر هنا كمرشحة للفحص لا كأسهم معتمدة.
+          هذا السجل يغطي 111 رمزًا موجودًا في قاعدة أسهم المشروع. الـ47 رمزًا في القائمة القديمة ما زالت غير موثقة، وباقي الرموز لم يُسجل لها فحص. لا يوجد سهم معتمد حاليًا في المحرك الشرعي.
         </p>
       </div>
 
@@ -118,7 +118,7 @@ export default function ShariaSection() {
                   <td className="num" style={{ color: w && w.chg >= 0 ? "var(--green)" : "var(--red)" }}>{w ? PCT(w.chg) : "—"}</td>
                   <td><span className="muted small">غير موثق</span></td>
                   <td>{w && w.verdict ? <span className="badge" style={{ color: w.verdict.sc >= 1.5 ? "var(--green)" : w.verdict.sc <= -1.5 ? "var(--red)" : "var(--amber)" }}>{w.verdict.rec}</span> : <span className="muted small">—</span>}</td>
-                  <td><span className="badge" style={{ color: "var(--amber)" }}>{SHARIA_REGISTRY.find(x => x.symbol === sym)?.status === "pending_review" ? "بانتظار الفحص" : SHARIA_REGISTRY.find(x => x.symbol === sym)?.status}</span></td>
+                  <td><span className="badge" style={{ color: "var(--amber)" }}>{SHARIA_REGISTRY.find(x => x.symbol === sym)?.status === "pending_review" ? "تصنيف قديم — يحتاج مراجعة" : SHARIA_REGISTRY.find(x => x.symbol === sym)?.status === "insufficient_data" ? "بيانات غير مكتملة" : SHARIA_REGISTRY.find(x => x.symbol === sym)?.status === "approved" ? "معتمد بعد المراجعة" : SHARIA_REGISTRY.find(x => x.symbol === sym)?.status === "not_compliant" ? "غير متوافق" : "مختلف فيه"}</span></td>
                 </tr>
               );
             })}
