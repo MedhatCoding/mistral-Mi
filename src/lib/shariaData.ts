@@ -14,3 +14,35 @@ export const FUNDS_CATALOG = [
   { name: "صندوق بلتون وفرة — مؤشر الشريعة EGX33", nav: 2.0013, type: "مؤشر شريعة", sh: true },
   { name: "صندوق مصر شريعة إكويتي (CMS) — يتعقب EGX33", nav: null, type: "مؤشر شريعة", sh: true },
 ];
+
+
+/**
+ * سجل فحص مبدئي لكل الرموز الموجودة في قاعدة أسهم المشروع (111 رمزًا).
+ * القائمة القديمة ذات 47 رمزًا ليست إثباتًا شرعيًا؛ جميع الرموز تبدأ دون اعتماد.
+ * لا تغيّر status إلى approved إلا بعد توثيق البيانات والمصادر والفترة ومراجعة بشرية مؤهلة.
+ */
+export type ShariaStatus = "approved" | "not_compliant" | "disputed" | "pending_review" | "insufficient_data";
+export type ShariaRegistryEntry = {
+  symbol: string;
+  status: ShariaStatus;
+  reason: string;
+  reviewedAt: null;
+  financialPeriod: null;
+  sourceUrls: string[];
+  reviewer: null;
+};
+const LEGACY_SHARIA_SYMBOLS = ["ACGC","ETEL","OCDI","PHDC","SKPC","TMGH","ETRS","IFAP","LCSW","MASR","MPCO","ORWE","SAUD","MCQE","AMOC","EGAS","FAIT","ATQA","CIRA","EGAL","FAITA","JUFO","ORHD","ADIB","ARCC","ORAS","EFID","OLFI","MTIE","RACC","ICFC","ISPH","RMDA","EFIH","GOUR","CLHO","ABUK","SWDY","MFPC","FWRY","POUL","EGCH","EGTS","ELKA","EMFD","TAQA","MNHD"] as const;
+const PROJECT_EGX_SYMBOLS = ["ORAS","COMI","CCAP","FWRY","AMOC","BONY","SIPC","MBSC","ETEL","ARAB","EFIH","HRHO","DAPH","TMGH","GBCO","EGAL","ORHD","ABUK","SVCE","MCQE","PHDC","ADIB","BTFH","MPCI","MPCO","MASR","AIHC","ATQA","TAQA","SKPC","SWDY","AMER","EAST","SCEM","EMFD","ZMID","NIPH","VALU","IEEC","PRDC","EGCH","ELSH","HELI","MCRO","CLHO","MFPC","SDTI","PHAR","LCSW","OFH","OIH","ISPH","ACTF","ALCN","ARCC","HDBK","GOUR","JUFO","AMIA","ELEC","POUL","GPIM","EFID","OCDI","ICFC","EXPA","ISMQ","ASPI","RMDA","CNFN","ENGC","ELKA","NCCW","ETRS","UEGC","ORWE","MOED","RAYA","COSG","MTIE","AIDC","GDWA","OBRI","KABO","UNIP","EGTS","EHDR","CIEB","DSCW","AIFI","MEPA","MPRC","CSAG","ATLC","IDRE","ASCM","ZEOT","ISMA","PRCL","VLMR","ACGC","RACC","MNHD","CIRA","EGAS","SAUD","FAIT","FAITA","IFAP","OLFI","EGS69491M015"] as const;
+export const SHARIA_REGISTRY: ShariaRegistryEntry[] = PROJECT_EGX_SYMBOLS.map(symbol => ({
+  symbol,
+  status: ((LEGACY_SHARIA_SYMBOLS as readonly string[]).includes(symbol) ? "pending_review" : "insufficient_data") as ShariaStatus,
+  reason: (LEGACY_SHARIA_SYMBOLS as readonly string[]).includes(symbol)
+    ? "تصنيف قديم غير مدعوم داخل المشروع بفحص مالي موثق؛ لا يُعد إثباتًا للتوافق."
+    : "لم يُسجل لهذا السهم فحص شرعي موثق داخل المشروع بعد.",
+  reviewedAt: null,
+  financialPeriod: null,
+  sourceUrls: [],
+  reviewer: null,
+}));
+export const SHARIA_CANDIDATES = SHARIA_REGISTRY.map(x => x.symbol);
+export const SHARIA_APPROVED = SHARIA_REGISTRY.filter(x => x.status === "approved").map(x => x.symbol);

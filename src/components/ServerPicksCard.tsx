@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
+import { isExpectedEgxTradeDate } from "@/lib/marketDate";
 
 export type SPick = {
   s: string; n: string; p: number; chg?: number; pr?: string;
@@ -11,7 +12,7 @@ export type SPick = {
   stop?: number; t1?: number; sup?: number | null; res?: number | null;
   risk?: string; mk?: boolean; bt?: { d: string; sc: number } | null;
 };
-export type Picks = { t: number; src?: string; buys: SPick[]; sells: SPick[] };
+export type Picks = { t: number; trade_date?: string; src?: string; buys: SPick[]; sells: SPick[] };
 
 const URL = RAW(BRANCHES.picks, "picks.json");
 
@@ -43,18 +44,17 @@ export function PickCard({ x }: { x: SPick }) {
 export default function ServerPicksCard() {
   const [data, setData] = useState<Picks | null>(null);
   const [stale, setStale] = useState(false);
-  const [state, setState] = useState<"loading" | "ok" | "fail">("loading");
+  const [state, setState] = useState<"loading" | "ok" | "fail" | "stale">("loading");
 
   useEffect(() => {
     let alive = true;
     const load = async () => {
       const j = await fetchJSON<Picks>(URL, 15000);
       if (!alive) return;
-      if (j && j.t) { setData(j); setStale(false); setState("ok"); }
+      if (j && j.t && isExpectedEgxTradeDate(j.trade_date)) { setData(j); setStale(false); setState("ok"); }
+      else if (j && j.t) { setData(null); setStale(true); setState("stale"); }
       else {
-        const c = cachedJSON<Picks>(URL);
-        if (c) { setData(c.j); setStale(true); setState("ok"); }
-        else setState("fail");
+        setData(null); setStale(true); setState("stale");
       }
     };
     load();
@@ -69,6 +69,7 @@ export default function ServerPicksCard() {
         {data && <span className="muted small">{stale ? "💾 " : "🛰️ "}{timeAgoAr(data.t)}</span>}
       </div>
       {state === "loading" && <p className="muted small">⏳ جارٍ جلب توصيات السيرفر…</p>}
+      {state === "stale" && <p className="muted small">⚠️ توصيات السيرفر لا تخص جلسة التداول المتوقعة؛ تم إخفاء التوصيات القديمة حتى تصل أسعار مؤكدة.</p>}
       {state === "fail" && (
         <p className="muted small">⚠️ مفيش بيانات من السيرفر ولا نسخة محفوظة — لو الجلسة لسه ما فتحتش، هتظهر أول ما الريليه ينشر.</p>
       )}

@@ -7,11 +7,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchJSON } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
+import { isExpectedEgxTradeDate } from "@/lib/marketDate";
 
 type Holding = { t: string; qty: number; avg: number };
 type Fund = { name: string; units: number; avg: number; nav?: number };
-type Quote = { ticker: string; price?: number; change_percent?: number | null };
-type Live = { t: number; quotes: Quote[] };
+type Quote = { ticker: string; price?: number; change_percent?: number | null; trade_date?: string | null };
+type Live = { t: number; trade_date?: string; quotes: Quote[] };
 
 const LIVE_URL = RAW(BRANCHES.live, "live.json");
 
@@ -25,6 +26,7 @@ export default function PortfolioCard() {
   const [funds, setFunds] = useState<Fund[]>([]);
   const [prices, setPrices] = useState<Record<string, Quote>>({});
   const [loading, setLoading] = useState(true);
+  const [pricesFresh, setPricesFresh] = useState(false);
   const [form, setForm] = useState({ t: "", qty: "", avg: "" });
 
   const refresh = () => {
@@ -38,10 +40,10 @@ export default function PortfolioCard() {
     const loadPrices = async () => {
       const j = await fetchJSON<Live>(LIVE_URL, 10000);
       if (!alive) return;
+      const fresh = isExpectedEgxTradeDate(j?.trade_date);
       const q: Record<string, Quote> = {};
-      (j?.quotes || []).forEach((x) => { if (x.ticker) q[x.ticker] = x; });
-      setPrices(q);
-      setLoading(false);
+      (fresh ? j?.quotes || [] : []).forEach((x) => { if (x.ticker && x.price != null && isExpectedEgxTradeDate(x.trade_date || j?.trade_date)) q[x.ticker] = x; });
+      setPrices(q); setPricesFresh(fresh); setLoading(false);
     };
     loadPrices();
     const id = setInterval(loadPrices, 3 * 60 * 1000);
@@ -80,8 +82,9 @@ export default function PortfolioCard() {
   }), [holdings, prices]);
 
   const totCost = rows.reduce((a, r) => a + r.cost, 0);
-  const totVal = rows.reduce((a, r) => a + (r.value || 0), 0);
-  const totPl = rows.reduce((a, r) => a + (r.pl || 0), 0);
+  const allStockPricesAvailable = rows.every(r => r.price != null);
+  const totVal = allStockPricesAvailable ? rows.reduce((a, r) => a + (r.value || 0), 0) : null;
+  const totPl = allStockPricesAvailable ? rows.reduce((a, r) => a + (r.pl || 0), 0) : null;
   const fundsVal = funds.reduce((a, f) => a + f.units * (f.nav || f.avg), 0);
 
   const NF = (n: number) => n.toLocaleString("ar-EG", { maximumFractionDigits: 0 });
@@ -89,6 +92,7 @@ export default function PortfolioCard() {
   return (
     <div className="card">
       <h3>💼 محفظتي</h3>
+      {!loading && !pricesFresh && <p className="warn-box">أسعار الجلسة الحالية غير مؤكدة؛ تم إخفاء التقييم السعري بدل استخدام أسعار قديمة. بيانات الكميات ومتوسطات الشراء محفوظة.</p>}
       {loading && <p className="muted small">⏳ جارٍ جلب أسعار محفظتك…</p>}
 
       {rows.length > 0 && (
@@ -117,9 +121,9 @@ export default function PortfolioCard() {
       {totCost > 0 && (
         <div className="metrics" style={{ marginTop: 10 }}>
           <div>إجمالي التكلفة: <b className="num">{NF(totCost)}</b> ج.م</div>
-          <div>إجمالي القيمة الحالية: <b className="num">{NF(totVal + fundsVal)}</b> ج.م{fundsVal > 0 ? <span className="muted small"> (فيهم {NF(fundsVal)} صناديق بآخر NAV)</span> : null}</div>
-          <div style={{ color: totPl >= 0 ? "var(--green)" : "var(--red)", fontWeight: 600 }}>
-            ربح/خسارة الأسهم: {totPl >= 0 ? "+" : ""}{NF(totPl)} ج.م ({totCost ? ((totPl / totCost) * 100).toFixed(1) : "0"}%)
+          <div>إجمالي القيمة الحالية: <b className="num">{totVal == null ? "غير متاح" : NF(totVal + fundsVal)}</b> ج.م{fundsVal > 0 ? <span className="muted small"> (فيهم {NF(fundsVal)} صناديق بآخر NAV)</span> : null}</div>
+          <div style={{ color: totPl == null ? "var(--muted)" : totPl >= 0 ? "var(--green)" : "var(--red)", fontWeight: 600 }}>
+            ربح/خسارة الأسهم: {totPl == null ? "غير متاح" : (totPl >= 0 ? "+" : "") + NF(totPl) + " ج.م (" + (totCost ? ((totPl / totCost) * 100).toFixed(1) : "0") + "%"}
           </div>
         </div>
       )}
