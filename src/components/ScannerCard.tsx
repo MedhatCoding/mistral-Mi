@@ -116,13 +116,14 @@ export default function ScannerCard() {
         <>
           <div className="row" style={{ margin: "8px 0" }}>
             <label className="small muted">
-              <input type="checkbox" checked={onlySharia} onChange={(e) => setOnlySharia(e.target.checked)} /> الأسهم المتوافقة مع الشريعة فقط ({rows.filter((r) => r.sharia).length} من {rows.length})
+              <input type="checkbox" checked={onlySharia} onChange={(e) => setOnlySharia(e.target.checked)} /> الأسهم المعتمدة شرعيًا فقط ({rows.filter((r) => r.sharia).length} من {rows.length})
             </label>
             <button className="btn mini" onClick={run} disabled={busy}>{busy ? "⏳…" : "🔄 إعادة الفحص"}</button>
           </div>
           <table>
             <thead><tr><th>السهم</th><th>حالة السعر / القرار</th><th>السعر</th><th>الهدف</th><th>الوقف</th><th>المخاطرة</th></tr></thead>
             <tbody>
+              {shown.length === 0 && <tr><td colSpan={6}><span className="muted small">لا توجد أسهم معتمدة شرعيًا حاليًا داخل سجل الفحص. يمكنك عرض السوق الفني بإلغاء التصفية، دون اعتبار الأسهم الأخرى متوافقة.</span></td></tr>}
               {shown.slice(0, 40).map((r) => (
                 <tr key={r.sym}>
                   <td><b>{r.sym}</b> <span className="muted small">{r.name}</span>{r.sharia && <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>شريعة</span>}</td>
