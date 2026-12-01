@@ -18,7 +18,9 @@ from urllib.request import Request, urlopen
 
 BASE = "https://beta.egx.com.eg"
 LISTING_PAGES = [
+    BASE + "/ar",
     BASE + "/ar/media-center?tab=financials",
+    BASE + "/ar/media-center?tab=disclosures",
     BASE + "/en/media-center?tab=financials",
 ]
 OUT = "disclosures-inbox.json"
