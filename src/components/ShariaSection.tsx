@@ -99,8 +99,7 @@ export default function ShariaSection() {
         </div>
         {stale && <p className="warn-box">الأسعار المعروضة إغلاقات تاريخية؛ لم تصل أسعار مؤكدة لجلسة التداول المتوقعة. لا تعتمد عليها كأنها لحظية.</p>}
         <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
-          مستويان: (١) مكونات مؤشر EGX33 الرسمية (مراجعة سبتمبر ٢٠٢٦) · (٢) أسهم متوافقة خارج المؤشر (EGXTRA) بمنهجية S&amp;P DJI/AAOIFI.
-          نسب التطهير تقديرية وقابلة للمراجعة.
+          هذه رموز كانت موجودة في القائمة القديمة فقط. لا يوجد في المشروع حتى الآن توثيق كافٍ يثبت توافقها وفق معيار محدد؛ لذلك تظهر هنا كمرشحة للفحص لا كأسهم معتمدة.
         </p>
       </div>
 
@@ -118,7 +117,8 @@ export default function ShariaSection() {
                   <td className="num">{w ? NF(w.price) : "—"}</td>
                   <td className="num" style={{ color: w && w.chg >= 0 ? "var(--green)" : "var(--red)" }}>{w ? PCT(w.chg) : "—"}</td>
                   <td><span className="muted small">غير موثق</span></td>
-                  <td>{w && w.verdict ? <span className="badge" style={{ color: w.verdict.sc >= 1.5 ? "var(--green)" : w.verdict.sc <= -1.5 ? "var(--red)" : "var(--amber)" }}>{w.verdict.rec}</span> : <span className="muted small">—</span>}</td>\n                  <td><span className="badge" style={{ color: "var(--amber)" }}>{SHARIA_REGISTRY.find(x => x.symbol === sym)?.status === "pending_review" ? "بانتظار الفحص" : SHARIA_REGISTRY.find(x => x.symbol === sym)?.status}</span></td>
+                  <td>{w && w.verdict ? <span className="badge" style={{ color: w.verdict.sc >= 1.5 ? "var(--green)" : w.verdict.sc <= -1.5 ? "var(--red)" : "var(--amber)" }}>{w.verdict.rec}</span> : <span className="muted small">—</span>}</td>
+                  <td><span className="badge" style={{ color: "var(--amber)" }}>{SHARIA_REGISTRY.find(x => x.symbol === sym)?.status === "pending_review" ? "بانتظار الفحص" : SHARIA_REGISTRY.find(x => x.symbol === sym)?.status}</span></td>
                 </tr>
               );
             })}
@@ -158,7 +158,8 @@ export default function ShariaSection() {
       </div>
 
       <div className="card">
-        <h3>🧮 حاسبة تطهير تقديرية</h3>\n        <p className="muted small">النسب القديمة المعروضة لا تحمل داخل المشروع توثيقًا للفترة أو المصدر؛ لا تستخدمها كحكم شرعي أو قيمة واجبة قبل مراجعتها.</p>
+        <h3>🧮 حاسبة تطهير تقديرية</h3>
+        <p className="muted small">النسب القديمة المعروضة لا تحمل داخل المشروع توثيقًا للفترة أو المصدر؛ لا تستخدمها كحكم شرعي أو قيمة واجبة قبل مراجعتها.</p>
         <div className="row" style={{ margin: "10px 0" }}>
           <input placeholder="قيمة المحفظة (ج.م)" type="number" value={amount} onChange={e => setAmount(e.target.value)} style={{ width: 180 }} />
           <input placeholder="نسبة التطهير %" type="number" step="0.01" value={rate} onChange={e => setRate(e.target.value)} style={{ width: 140 }} />
@@ -168,7 +169,8 @@ export default function ShariaSection() {
       </div>
 
       <div className="card">
-        <h3>🕋 كتالوج صناديق يحتاج إلى تحقق مستقل</h3>\n        <p className="muted small">وجود الصندوق في هذا الكتالوج لا يمثل اعتمادًا شرعيًا حديثًا أو تحققًا من أحدث نشرة اكتتاب.</p>
+        <h3>🕋 كتالوج صناديق يحتاج إلى تحقق مستقل</h3>
+        <p className="muted small">وجود الصندوق في هذا الكتالوج لا يمثل اعتمادًا شرعيًا حديثًا أو تحققًا من أحدث نشرة اكتتاب.</p>
         <table style={{ marginTop: 8 }}>
           <thead><tr><th>الصندوق</th><th>النوع</th><th>آخر NAV مرجعي</th><th>حالة التحقق</th></tr></thead>
           <tbody>
@@ -176,7 +178,8 @@ export default function ShariaSection() {
               <tr key={f.name}>
                 <td><b>{f.name}</b></td>
                 <td>{f.type}</td>
-                <td className="num">{f.nav != null ? NF(f.nav) : "—"}</td>\n                <td><span className="badge" style={{ color: "var(--amber)" }}>غير موثق حاليًا</span></td>
+                <td className="num">{f.nav != null ? NF(f.nav) : "—"}</td>
+                <td><span className="badge" style={{ color: "var(--amber)" }}>غير موثق حاليًا</span></td>
               </tr>
             ))}
           </tbody>
