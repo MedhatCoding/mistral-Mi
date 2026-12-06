@@ -96,7 +96,23 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(locale="ar-EG")
-        api_responses = []\n\n        def capture_api_response(api_response):\n            if api_response.url.split("?")[0] == API_URL.split("?")[0]:\n                try:\n                    body = api_response.json()\n                except Exception as exc:\n                    body = {"parseError": str(exc), "rawBody": api_response.text()[:2000]}\n                api_responses.append({\n                    "status": api_response.status,\n                    "contentType": api_response.headers.get("content-type", ""),\n                    "body": body,\n                })\n\n        # Capture the exact XHR/fetch response initiated by EGX itself.\n        page.on("response", capture_api_response)\n        response = page.goto(PAGE_URL, wait_until="networkidle", timeout=90000)
+        api_responses = []
+
+        def capture_api_response(api_response):
+            if api_response.url.split("?")[0] == API_URL.split("?")[0]:
+                try:
+                    body = api_response.json()
+                except Exception as exc:
+                    body = {"parseError": str(exc), "rawBody": api_response.text()[:2000]}
+                api_responses.append({
+                    "status": api_response.status,
+                    "contentType": api_response.headers.get("content-type", ""),
+                    "body": body,
+                })
+
+        # Capture the exact XHR/fetch response initiated by EGX itself.
+        page.on("response", capture_api_response)
+        response = page.goto(PAGE_URL, wait_until="networkidle", timeout=90000)
         if not response or response.status != 200:
             raise RuntimeError(f"Official EGX page returned {response.status if response else 'no response'}")
         page.wait_for_timeout(2500)
