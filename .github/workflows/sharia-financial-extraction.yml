@@ -18,18 +18,19 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Install PDF text extraction library
+      - name: Install PDF text extractor
         run: |
-          python3 -m venv .venv
-          .venv/bin/pip install --disable-pip-version-check pymupdf
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          pdftotext -v
       - name: Run extraction unit tests
-        run: .venv/bin/python -m unittest discover -s tests -p "test_sharia_extraction.py" -v
+        run: python3 -m unittest discover -s tests -p "test_sharia_extraction.py" -v
       - name: Load latest disclosure inbox
         run: |
           git fetch origin sharia-data
           git show FETCH_HEAD:disclosures-inbox.json > disclosures-inbox.json
       - name: Extract candidate financial statement line items
-        run: .venv/bin/python scripts/extract-egx-financials.py
+        run: python3 scripts/extract-egx-financials.py
       - name: Upload auditable extraction output
         if: always()
         uses: actions/upload-artifact@v4
