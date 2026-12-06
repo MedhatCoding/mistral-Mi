@@ -95,7 +95,7 @@ def pdf_text(url: str) -> tuple[str, str | None]:
             import fitz
             document = fitz.open(stream=data, filetype="pdf")
             pages = [page.get_text("text", sort=True) for page in document]
-            extracted = "\\f".join(pages)
+            extracted = "\f".join(pages)
         except Exception as exc:
             return "", f"pdf_text_extraction_failed:{type(exc).__name__}"
         if len(extracted.strip()) < 80:
