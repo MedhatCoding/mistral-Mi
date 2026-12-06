@@ -32,7 +32,7 @@ def sample_payload(rows=None, total=None):
     }
 
 
-class EGX33PayloadTests(unittest.TestCase):
+class EGX33PayloadTests(unittest.TestCase):\n    """Regression checks for the official 34-security EGX API contract."""
     def test_normalizes_official_rows(self):
         rows = mod.normalize_payload(sample_payload())
         self.assertEqual(len(rows), 34)
