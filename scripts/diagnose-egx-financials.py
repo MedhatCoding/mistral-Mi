@@ -16,6 +16,7 @@ from urllib.request import Request, urlopen
 
 BASE = "https://beta.egx.com.eg"
 PAGE = BASE + "/ar/media-center?tab=financials"
+INDEX_PAGE = BASE + "/ar/market/indices/constituents?index=EGX_SHARIAH"
 MAX_ASSETS = 40
 MAX_BYTES = 8 * 1024 * 1024
 ROUTE_RE = re.compile(
@@ -68,12 +69,16 @@ def fetch(url: str) -> tuple[int, str, str]:
 
 
 def main():
-    status, content_type, html = fetch(PAGE)
-    parser = ScriptParser()
-    parser.feed(html)
+    pages = []
     scripts = []
-    candidates = set(extract_candidates(html))
-    for raw_src in parser.scripts[:MAX_ASSETS]:
+    candidates = set()
+    for page_url in (PAGE, INDEX_PAGE):
+        status, content_type, html = fetch(page_url)
+        parser = ScriptParser()
+        parser.feed(html)
+        candidates.update(extract_candidates(html))
+        pages.append({"url": page_url, "status": status, "contentType": content_type, "bytes": len(html.encode("utf-8")), "scriptCountFound": len(parser.scripts)})
+        for raw_src in parser.scripts[:MAX_ASSETS]:
         asset = urljoin(BASE, raw_src)
         if not allowed_same_origin(asset):
             continue
@@ -89,18 +94,18 @@ def main():
         except Exception as exc:
             scripts.append({"url": asset, "error": str(exc)})
     output = {
-        "source": PAGE,
+        "sources": [PAGE, INDEX_PAGE],
         "officialOriginOnly": True,
         "diagnosticOnly": True,
         "automaticApprovalEnabled": False,
         "collectedAt": datetime.now(timezone.utc).isoformat(),
-        "page": {"status": status, "contentType": content_type, "bytes": len(html.encode("utf-8"))},
-        "scriptCountFound": len(parser.scripts),
+        "pages": pages,
         "scriptsInspected": scripts,
         "candidateRoutesAndUrls": sorted(candidates),
         "notes": [
             "Candidates are unverified strings found in official HTML/JavaScript, not confirmed API contracts.",
             "No filing was downloaded, parsed, or approved by this diagnostic.",
+            "The EGX33 constituent page is inspected alongside the financial disclosures page to locate its official data endpoint.",
             "Only promote a route into the collector after validating its response schema and attached official documents.",
         ],
     }
@@ -111,5 +116,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print(json.dumps({"error": str(exc), "source": PAGE, "diagnosticOnly": True}), file=sys.stderr)
+        print(json.dumps({"error": str(exc), "sources": [PAGE, INDEX_PAGE], "diagnosticOnly": True}), file=sys.stderr)
         raise
