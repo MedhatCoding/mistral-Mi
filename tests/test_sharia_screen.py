@@ -60,6 +60,42 @@ class ScreeningTests(unittest.TestCase):
         r["values"]["interestTakingDeposits"]["evidence"]["humanVerified"] = False
         self.assertEqual(mod.evaluate_record(r)["assessmentStatus"], "incomplete")
 
+    def test_uses_fresh_official_egx_market_cap_automatically(self):
+        previous = mod.STOCK_UNIVERSE_DATA
+        try:
+            mod.STOCK_UNIVERSE_DATA = {"stocks": [{
+                "ticker": "TEST", "isin": "EGS123456789",
+                "marketCapitalization": 100, "marketCapitalizationCurrency": "EGP",
+                "marketCapitalizationFresh": True, "lastTradeDate": "2026-12-06",
+                "reutersCode": "TEST.CA"
+            }]}
+            r = valid_record()
+            r.pop("isin", None)
+            r["values"].pop("marketCapitalization")
+            r.pop("marketCapitalizationDate", None)
+            result = mod.evaluate_record(r)
+            self.assertEqual(result["marketCapitalizationSource"], "official_EGX_stock_info_API")
+            self.assertEqual(result["assessmentStatus"], "screen_passes_numeric_and_documented_activity_review")
+        finally:
+            mod.STOCK_UNIVERSE_DATA = previous
+
+    def test_stale_official_market_cap_is_not_used(self):
+        previous = mod.STOCK_UNIVERSE_DATA
+        try:
+            mod.STOCK_UNIVERSE_DATA = {"stocks": [{
+                "ticker": "TEST", "marketCapitalization": 100,
+                "marketCapitalizationCurrency": "EGP",
+                "marketCapitalizationFresh": False, "lastTradeDate": "2026-04-08"
+            }]}
+            r = valid_record()
+            r["values"].pop("marketCapitalization")
+            r.pop("marketCapitalizationDate", None)
+            result = mod.evaluate_record(r)
+            self.assertEqual(result["assessmentStatus"], "incomplete")
+            self.assertEqual(result["ratios"], {})
+        finally:
+            mod.STOCK_UNIVERSE_DATA = previous
+
     def test_unverified_statement_cannot_produce_a_numeric_fail(self):
         r = valid_record()
         r["statementVerification"] = "unverified"
