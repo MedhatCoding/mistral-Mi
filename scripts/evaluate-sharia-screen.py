@@ -13,7 +13,9 @@ from pathlib import Path
 import sys
 
 INPUT = Path("sharia-data/verified-screening-input.json")
-OUTPUT = Path("sharia-data/ratio-screen-results.json")\nSTOCK_UNIVERSE = Path("public/data/egx-listed-stocks.json")\nSTOCK_UNIVERSE_DATA = None
+OUTPUT = Path("sharia-data/ratio-screen-results.json")
+STOCK_UNIVERSE = Path("public/data/egx-listed-stocks.json")
+STOCK_UNIVERSE_DATA = None
 OFFICIAL_HOSTS = {"beta.egx.com.eg", "www.egx.com.eg", "egx.com.eg"}
 FIELDS = ("interestBearingDebt", "interestTakingDeposits", "prohibitedIncome", "totalIncome", "marketCapitalization")
 THRESHOLDS = {
