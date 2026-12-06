@@ -1,0 +1,40 @@
+name: EGX financial extraction and evidence checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths:
+      - "scripts/extract-egx-financials.py"
+      - "tests/test_sharia_extraction.py"
+      - ".github/workflows/sharia-financial-extraction.yml"
+permissions:
+  contents: read
+concurrency:
+  group: egx-financial-extraction
+  cancel-in-progress: true
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDF text extractor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Run extraction unit tests
+        run: python3 -m unittest discover -s tests -p "test_sharia_extraction.py" -v
+      - name: Load latest disclosure inbox
+        run: |
+          git fetch origin sharia-data
+          git show FETCH_HEAD:disclosures-inbox.json > disclosures-inbox.json
+      - name: Extract candidate financial statement line items
+        run: python3 scripts/extract-egx-financials.py
+      - name: Upload auditable extraction output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: egx-financial-extraction
+          path: financial-extraction.json
+          if-no-files-found: warn
+          retention-days: 30
