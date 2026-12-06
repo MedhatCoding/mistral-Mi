@@ -9,17 +9,21 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 
-def sample_row(isin="EGS123456789", ticker="TEST", flag="Y"):
+def sample_row(index=1, isin=None, ticker=None, flag="Y"):
     return {
-        "isin": isin,
-        "reuters": ticker + ".CA",
+        "isin": isin or f"EGS{index:09d}",
+        "reuters": (ticker or f"T{index:03d}") + ".CA",
         "namE_A": "شركة اختبار",
         "shariah": flag,
     }
 
 
+def valid_rows():
+    return [sample_row(i) for i in range(1, 35)]
+
+
 def sample_payload(rows=None, total=None):
-    rows = rows if rows is not None else [sample_row()]
+    rows = valid_rows() if rows is None else rows
     return {
         "success": True,
         "message": "EGX_SHARIAH constituents retrieved successfully.",
@@ -29,11 +33,12 @@ def sample_payload(rows=None, total=None):
 
 
 class EGX33PayloadTests(unittest.TestCase):
-    def test_normalizes_official_row(self):
+    def test_normalizes_official_rows(self):
         rows = mod.normalize_payload(sample_payload())
-        self.assertEqual(rows[0]["isin"], "EGS123456789")
-        self.assertEqual(rows[0]["ticker"], "TEST")
-        self.assertEqual(rows[0]["reutersCode"], "TEST.CA")
+        self.assertEqual(len(rows), 34)
+        self.assertEqual(rows[0]["isin"], "EGS000000001")
+        self.assertEqual(rows[0]["ticker"], "T001")
+        self.assertEqual(rows[0]["reutersCode"], "T001.CA")
         self.assertEqual(rows[0]["egxShariahFlag"], "Y")
 
     def test_rejects_unsuccessful_response(self):
@@ -44,28 +49,31 @@ class EGX33PayloadTests(unittest.TestCase):
 
     def test_rejects_total_count_mismatch(self):
         with self.assertRaises(ValueError):
-            mod.normalize_payload(sample_payload(total=2))
+            mod.normalize_payload(sample_payload(total=33))
 
     def test_rejects_non_shariah_source_flag(self):
+        rows = valid_rows()
+        rows[0]["shariah"] = "N"
         with self.assertRaises(ValueError):
-            mod.normalize_payload(sample_payload([sample_row(flag="N")]))
+            mod.normalize_payload(sample_payload(rows))
 
     def test_rejects_duplicate_security(self):
-        row = sample_row()
+        rows = valid_rows()
+        rows[1] = dict(rows[0])
         with self.assertRaises(ValueError):
-            mod.normalize_payload(sample_payload([row, row]))
+            mod.normalize_payload(sample_payload(rows))
 
     def test_rejects_duplicate_isin(self):
-        rows = [
-            sample_row(ticker="TEST"),
-            sample_row(ticker="OTHR"),
-        ]
+        rows = valid_rows()
+        rows[1]["isin"] = rows[0]["isin"]
         with self.assertRaises(ValueError):
             mod.normalize_payload(sample_payload(rows))
 
     def test_rejects_invalid_ticker_or_isin(self):
+        rows = valid_rows()
+        rows[0]["isin"] = "BAD"
         with self.assertRaises(ValueError):
-            mod.normalize_payload(sample_payload([sample_row(isin="BAD", ticker="TEST")]))
+            mod.normalize_payload(sample_payload(rows))
 
 
 if __name__ == "__main__":
