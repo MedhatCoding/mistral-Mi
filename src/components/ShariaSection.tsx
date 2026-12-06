@@ -14,8 +14,8 @@ type Hist = { stocks?: Record<string, Candle[]> };
 type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null };
 type Live = { quotes: Quote[] };
 type V = { sc: number; rec: string };
-type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string };
-type OfficialIndexSnapshot = { source: string; collectedAt: string; companyCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; constituents: OfficialConstituent[]; outsideIndexStatus: string };
+type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string; egxShariahFlag: string };
+type OfficialIndexSnapshot = { source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; constituents: OfficialConstituent[]; outsideIndexStatus: string };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
@@ -68,7 +68,7 @@ export default function ShariaSection() {
     fetch("/data/egx33-constituents.json", { cache: "no-store" })
       .then(r => { if (!r.ok) throw new Error("not synced"); return r.json(); })
       .then((data: OfficialIndexSnapshot) => {
-        if (!Array.isArray(data.constituents) || data.securityCount !== data.constituents.length || data.automaticShariahApprovalEnabled !== false) throw new Error("invalid snapshot");
+        if (data.schemaVersion !== 2 || !Array.isArray(data.constituents) || data.securityCount !== data.constituents.length || data.distinctIsinCount !== data.constituents.length || data.automaticShariahApprovalEnabled !== false || data.isFatwa !== false) throw new Error("invalid snapshot");
         setOfficialIndex(data);
       })
       .catch(() => setOfficialIndexError(true));
@@ -98,14 +98,14 @@ export default function ShariaSection() {
           <span className="muted small">{officialIndex ? new Date(officialIndex.collectedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}</span>
         </div>
         {officialIndex ? <>
-          <p className="small muted">الشركات: {officialIndex.companyCount} · الأوراق المالية: {officialIndex.securityCount} · المصدر: EGX</p>
+          <p className="small muted">سجلات الأوراق المالية: {officialIndex.securityCount} · أرقام ISIN المختلفة: {officialIndex.distinctIsinCount} · المصدر: EGX</p>\n          <p className="small muted">تم التحقق من {officialIndex.securityCount} سجلًا في استجابة API، ومطابقة {officialIndex.securityCount > 0 ? "الصفوف الظاهرة" : "الجدول"} مع صفحة البورصة.</p>
           <table style={{ marginTop: 8 }}>
             <thead><tr><th>الشركة</th><th>الرمز</th><th>ISIN</th></tr></thead>
             <tbody>{officialIndex.constituents.map(item => <tr key={item.isin + item.ticker}>
               <td><b>{item.companyName}</b></td><td className="num">{item.ticker}</td><td className="num">{item.isin}</td>
             </tr>)}</tbody>
           </table>
-          <p className="muted small" style={{ marginTop: 8 }}>هذه بيانات عضوية المؤشر فقط وليست فتوى أو توصية شراء أو بيع.</p>
+          <p className="muted small" style={{ marginTop: 8 }}>هذه عضوية وعلامة المصدر الرسمي لدى EGX فقط؛ ليست فتوى مستقلة أو فحصًا للنسب المالية أو توصية شراء أو بيع.</p>\n          <a className="small" href={officialIndex.source} target="_blank" rel="noreferrer">فتح صفحة المكونات الرسمية في البورصة</a>
         </> : <p className="small muted">{officialIndexError ? "لم تُنشر لقطة موثقة بعد. لن نعرض قائمة ثابتة على أنها القائمة الحالية." : "جارٍ تحميل القائمة الرسمية..."}</p>}
         <p className="small muted" style={{ marginTop: 8 }}>الأسهم خارج EGX33: غير مُقيّمة بواسطة هذا المؤشر؛ يلزم فحص مستقل قبل أي تصنيف.</p>
       </div>
