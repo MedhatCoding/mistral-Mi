@@ -19,6 +19,7 @@ type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource:
 type RatioRow = { ticker: string | null; assessmentStatus: string; ratios: Record<string, { value: number; limit: number; passesNumericThreshold: boolean }>; businessActivity: { status: string }; limitations: string[] };
 type RatioSnapshot = { schemaVersion: number; generatedAt: string | null; recordsProcessed: number; records: RatioRow[]; thresholds: Record<string, number>; automaticShariahApprovalEnabled: false; fatwaIssued: false };
 type ReviewQueueSnapshot = { schemaVersion: number; generatedAt: string | null; candidateCount: number; pendingHumanReviewCount: number; items: unknown[]; automaticShariahApprovalEnabled: false };
+type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
@@ -35,6 +36,7 @@ export default function ShariaSection() {
   const [ratioSnapshot, setRatioSnapshot] = useState<RatioSnapshot | null>(null);
   const [ratioSnapshotError, setRatioSnapshotError] = useState(false);
   const [reviewQueue, setReviewQueue] = useState<ReviewQueueSnapshot | null>(null);
+  const [stockUniverse, setStockUniverse] = useState<StockUniverseSnapshot | null>(null);
 
   const load = async () => {
     const [hist, live] = await Promise.all([
@@ -92,6 +94,13 @@ export default function ShariaSection() {
         setReviewQueue(data);
       })
       .catch(() => setReviewQueue(null));
+    fetch("/data/egx-listed-stocks.json", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
+      .then((data: StockUniverseSnapshot) => {
+        if (data.schemaVersion !== 1 || !Array.isArray(data.stocks) || data.automaticShariahApprovalEnabled !== false) throw new Error("invalid stock universe");
+        setStockUniverse(data);
+      })
+      .catch(() => setStockUniverse(null));
   }, []);
 
   const calcTahrir = () => {
@@ -130,6 +139,19 @@ export default function ShariaSection() {
           <a className="small" href={officialIndex.source} target="_blank" rel="noreferrer">فتح صفحة المكونات الرسمية في البورصة</a>
         </> : <p className="small muted">{officialIndexError ? "لم تُنشر لقطة موثقة بعد. لن نعرض قائمة ثابتة على أنها القائمة الحالية." : "جارٍ تحميل القائمة الرسمية..."}</p>}
         <p className="small muted" style={{ marginTop: 8 }}>الأسهم خارج EGX33: غير مُقيّمة بواسطة هذا المؤشر؛ يلزم فحص مستقل قبل أي تصنيف.</p>
+      </div>
+
+      <div className="card">
+        <h3>قاعدة جميع الأسهم المقيدة في البورصة المصرية</h3>
+        {stockUniverse ? <>
+          <div className="grid grid-3">
+            <div><strong className="num">{NF(stockUniverse.stockCount)}</strong><div className="small muted">إجمالي الأسهم المقيدة</div></div>
+            <div><strong className="num">{NF(stockUniverse.egx33SecurityMatches)}</strong><div className="small muted">أوراق مالية ضمن EGX33</div></div>
+            <div><strong className="num">{NF(stockUniverse.outsideEGX33Count)}</strong><div className="small muted">خارج EGX33 — غير مُقيّمة بالمؤشر</div></div>
+          </div>
+          <p className="small muted">بيانات القيمة السوقية حديثة وفق تاريخ آخر تداول لعدد {NF(stockUniverse.stocks.filter(x => x.marketCapitalizationFresh).length)} سهمًا. آخر مزامنة: {stockUniverse.collectedAt ? new Date(stockUniverse.collectedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}.</p>
+        </> : <p className="small muted">لم تُنشر قاعدة الأسهم الرسمية بعد.</p>}
+        <p className="small muted">الخروج من EGX33 لا يعني عدم التوافق الشرعي. هذه قائمة قيد وأرقام سوقية فقط، وليست تصنيفًا شرعيًا. <a href="/data/egx-listed-stocks.json" target="_blank" rel="noreferrer">فتح قاعدة الأسهم كاملة</a></p>
       </div>
 
       <div className="card">
