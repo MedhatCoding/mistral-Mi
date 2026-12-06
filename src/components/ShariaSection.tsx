@@ -14,6 +14,8 @@ type Hist = { stocks?: Record<string, Candle[]> };
 type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null };
 type Live = { quotes: Quote[] };
 type V = { sc: number; rec: string };
+type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string };
+type OfficialIndexSnapshot = { source: string; collectedAt: string; companyCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; constituents: OfficialConstituent[]; outsideIndexStatus: string };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
@@ -25,6 +27,8 @@ export default function ShariaSection() {
   const [amount, setAmount] = useState("");
   const [rate, setRate] = useState("");
   const [tahrir, setTahrir] = useState("");
+  const [officialIndex, setOfficialIndex] = useState<OfficialIndexSnapshot | null>(null);
+  const [officialIndexError, setOfficialIndexError] = useState(false);
 
   const load = async () => {
     const [hist, live] = await Promise.all([
@@ -59,7 +63,16 @@ export default function ShariaSection() {
     setStale(!hist);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    fetch("/data/egx33-constituents.json", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("not synced"); return r.json(); })
+      .then((data: OfficialIndexSnapshot) => {
+        if (!Array.isArray(data.constituents) || data.securityCount !== data.constituents.length || data.automaticShariahApprovalEnabled !== false) throw new Error("invalid snapshot");
+        setOfficialIndex(data);
+      })
+      .catch(() => setOfficialIndexError(true));
+  }, []);
 
   const calcTahrir = () => {
     const a = +amount, r = +rate;
@@ -75,13 +88,31 @@ export default function ShariaSection() {
           <span className="muted small">{at ? (stale ? "💾 " : "🛰️ ") + timeAgoAr(at) : ""}</span>
         </div>
         <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
-          مستويان: (١) مكونات مؤشر EGX33 الرسمية (مراجعة سبتمبر ٢٠٢٦) · (٢) أسهم متوافقة خارج المؤشر (EGXTRA) بمنهجية S&amp;P DJI/AAOIFI.
-          نسب التطهير تقديرية وقابلة للمراجعة.
+          عضوية EGX33 تُعرض من ملف البورصة الرسمي عند نجاح المزامنة. السهم خارج المؤشر لا يُصنّف تلقائيًا بأنه غير متوافق؛ حالته هنا «لم يُقيّم بواسطة المؤشر».
         </p>
       </div>
 
       <div className="card">
-        <h3>أصول الشريعة وقرارات المحرك</h3>
+        <div className="row-between">
+          <h3>مكونات EGX33 الرسمية — البورصة المصرية</h3>
+          <span className="muted small">{officialIndex ? new Date(officialIndex.collectedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}</span>
+        </div>
+        {officialIndex ? <>
+          <p className="small muted">الشركات: {officialIndex.companyCount} · الأوراق المالية: {officialIndex.securityCount} · المصدر: EGX</p>
+          <table style={{ marginTop: 8 }}>
+            <thead><tr><th>الشركة</th><th>الرمز</th><th>ISIN</th></tr></thead>
+            <tbody>{officialIndex.constituents.map(item => <tr key={item.isin + item.ticker}>
+              <td><b>{item.companyName}</b></td><td className="num">{item.ticker}</td><td className="num">{item.isin}</td>
+            </tr>)}</tbody>
+          </table>
+          <p className="muted small" style={{ marginTop: 8 }}>هذه بيانات عضوية المؤشر فقط وليست فتوى أو توصية شراء أو بيع.</p>
+        </> : <p className="small muted">{officialIndexError ? "لم تُنشر لقطة موثقة بعد. لن نعرض قائمة ثابتة على أنها القائمة الحالية." : "جارٍ تحميل القائمة الرسمية..."}</p>}
+        <p className="small muted" style={{ marginTop: 8 }}>الأسهم خارج EGX33: غير مُقيّمة بواسطة هذا المؤشر؛ يلزم فحص مستقل قبل أي تصنيف.</p>
+      </div>
+
+      <div className="card">
+        <h3>أصول الشريعة وقرارات المحرك (السجل التاريخي الحالي)</h3>
+        <p className="small muted">هذا الجدول مبني على بيانات المحرك الموجودة حاليًا، وليس بديلًا عن قائمة عضوية EGX33 الرسمية أعلاه.</p>
         <table style={{ marginTop: 8 }}>
           <thead><tr><th>الشركة</th><th>الرمز</th><th>السعر</th><th>التغير</th><th>التطهير</th><th>قرار المحرك</th></tr></thead>
           <tbody>
