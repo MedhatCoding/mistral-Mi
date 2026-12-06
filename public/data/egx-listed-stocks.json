@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "source": "Egyptian Exchange official All Listed Securities stock-info API",
+  "collectedAt": null,
+  "stockCount": 0,
+  "uniqueIsinCount": 0,
+  "egx33SecurityMatches": 0,
+  "outsideEGX33Count": 0,
+  "stocks": [],
+  "automaticShariahApprovalEnabled": false,
+  "status": "awaiting_official_sync"
+}
