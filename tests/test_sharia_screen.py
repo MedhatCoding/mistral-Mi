@@ -60,6 +60,14 @@ class ScreeningTests(unittest.TestCase):
         r["values"]["interestTakingDeposits"]["evidence"]["humanVerified"] = False
         self.assertEqual(mod.evaluate_record(r)["assessmentStatus"], "incomplete")
 
+    def test_unverified_statement_cannot_produce_a_numeric_fail(self):
+        r = valid_record()
+        r["statementVerification"] = "unverified"
+        r["values"]["interestBearingDebt"] = ev("debt", 90)
+        result = mod.evaluate_record(r)
+        self.assertEqual(result["assessmentStatus"], "incomplete")
+        self.assertEqual(result["ratios"], {})
+
     def test_currency_mismatch_is_incomplete(self):
         r = valid_record()
         r["values"]["totalIncome"]["currency"] = "USD"
