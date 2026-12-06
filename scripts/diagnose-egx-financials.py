@@ -71,6 +71,36 @@ def main():
                 })
             except Exception as exc:
                 reports.append({"url": url, "error": str(exc)[:500], "apiResponses": captured[before:]})
+        # Probe the same official filter endpoint with a one-year window and
+        # a larger page size to learn the complete archive pagination contract.
+        from datetime import date, timedelta
+        probe_start = (date.today() - timedelta(days=365)).isoformat()
+        probe_end = date.today().isoformat()
+        try:
+            probe = page.request.post(
+                BASE + "/api/bff/egx/financial-statements-filter",
+                data={"interval": 50, "pageNumber": 1, "pageSize": 100,
+                      "dateFrom": probe_start, "dateTo": probe_end},
+                headers={"Origin": BASE, "Referer": BASE + "/ar/media-center?tab=financials"},
+                timeout=60000,
+            )
+            probe_body = probe.json()
+            reports.append({
+                "extendedRangeProbe": {
+                    "request": {"interval": 50, "pageNumber": 1, "pageSize": 100,
+                                "dateFrom": probe_start, "dateTo": probe_end},
+                    "status": probe.status,
+                    "success": probe_body.get("success"),
+                    "totalCount": probe_body.get("totalCount"),
+                    "pageNumber": probe_body.get("pageNumber"),
+                    "pageSize": probe_body.get("pageSize"),
+                    "totalPages": probe_body.get("totalPages"),
+                    "recordCount": len(probe_body.get("data", [])),
+                    "sample": probe_body.get("data", [])[:2],
+                }
+            })
+        except Exception as exc:
+            reports.append({"extendedRangeProbe": {"error": str(exc)[:500]}})
         browser.close()
     print(json.dumps({
         "schemaVersion": 1,
