@@ -10,29 +10,21 @@
   "collectedAt": "2026-12-01T08:10:20.088332+00:00",
   "collector": "scripts/collect-egx-disclosures.py",
   "methodology": "AAOIFI Sharia Standard No. 21 is the intended screening reference; this collector only discovers disclosures and does not issue rulings.",
-  "automationState": "discovery_only",
+  "automationState": "no_verified_financial_disclosures",
   "listingPageErrors": [],
   "discoveredCount": 1,
-  "financialDisclosureCount": 1,
-  "records": [
+  "financialDisclosureCount": 0,
+  "records": [],
+  "safety": {
+    "automaticApprovalEnabled": false,
+    "reason": "The previously discovered item was a general EGX news article, not a financial-statement disclosure. No PDF attachment or verified accounting line items are available; no ticker is approved."
+  },
+  "filteredCandidates": [
     {
       "id": "296921",
       "url": "https://beta.egx.com.eg/ar/news/296921",
-      "title": "المزيد arrow_right_alt",
-      "companySymbols": [],
-      "isins": [],
-      "publishedText": null,
-      "attachments": [],
-      "source": "EGX official website",
-      "discoveredAt": "2026-12-01T08:10:19.938196+00:00",
-      "extractionStatus": "awaiting_structured_financial_extraction",
-      "screeningStatus": "insufficient_data",
-      "accountingValues": null,
-      "approval": null
+      "actualTitle": "رئيس الوزراء يفتتح جلسة التداول على أسهم بنك القاهرة",
+      "reason": "The official page is a news article about the bank's trading debut, not a financial-statement filing; it has no financial-statement attachment."
     }
-  ],
-  "safety": {
-    "automaticApprovalEnabled": false,
-    "reason": "Financial statement line items and business activities require verified extraction; no ticker is approved from disclosure discovery alone."
-  }
+  ]
 }
