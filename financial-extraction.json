@@ -1,28 +1,14 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T22:52:24.856594+00:00",
+  "generatedAt": "2026-12-06T22:52:59.035Z",
   "sourceInbox": "disclosures-inbox.json",
-  "method": "pdftotext -layout; label-based candidate extraction with page and line evidence",
-  "recordsProcessed": 1,
-  "records": [
-    {
-      "disclosureId": "296921",
-      "disclosureUrl": "https://beta.egx.com.eg/ar/news/296921",
-      "title": "المزيد arrow_right_alt",
-      "companySymbols": [],
-      "attachments": [],
-      "extractionStatus": "no_verifiable_financial_values",
-      "marketCapitalization": null,
-      "ratios": null,
-      "screeningStatus": "insufficient_data",
-      "approval": null,
-      "reviewRequired": true
-    }
-  ],
+  "method": "PyMuPDF text extraction; label-based candidate extraction with page and line evidence",
+  "recordsProcessed": 0,
+  "records": [],
   "screeningPolicy": {
     "reference": "AAOIFI Sharia Standard No. 21 (methodology reference only)",
     "automaticApprovalEnabled": false,
     "ratiosComputed": false,
-    "reason": "Current-period selection, units, interest-bearing classification, market capitalization, full non-permissible income, and business-activity review are not independently verified."
+    "reason": "No verified financial-statement PDFs are currently present in the official EGX disclosure inbox. Current-period selection, units, interest-bearing classification, market capitalization, full non-permissible income, and business-activity review therefore remain unverified."
   }
 }
