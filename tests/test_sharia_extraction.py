@@ -26,7 +26,7 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual([x["value"] for x in row["numericCandidates"]], [1250.0, 1100.0])
         self.assertEqual(row["selectionStatus"], "requires_period_and_unit_review")
 
-    def test_does_not_treat_cash_as_interest_bearing_deposit(self):
+    def test_page_boundaries_are_preserved(self):\n        text = "Page one\\fPage two\\nTotal revenue 2,500.00 2,000.00\\n"\n        found = mod.collect_candidates(text)\n        row = found["total_revenue"][0]\n        self.assertEqual(row["page"], 2)\n\n    def test_does_not_treat_cash_as_interest_bearing_deposit(self):
         text = "Cash and cash equivalents 5,000.00\n"
         found = mod.collect_candidates(text)
         self.assertNotIn("interest_bearing_deposits", found)
