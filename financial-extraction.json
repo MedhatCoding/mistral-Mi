@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T22:52:59.035Z",
+  "generatedAt": "2026-12-06T22:53:08.045555+00:00",
   "sourceInbox": "disclosures-inbox.json",
   "method": "PyMuPDF text extraction; label-based candidate extraction with page and line evidence",
   "recordsProcessed": 0,
@@ -9,6 +9,6 @@
     "reference": "AAOIFI Sharia Standard No. 21 (methodology reference only)",
     "automaticApprovalEnabled": false,
     "ratiosComputed": false,
-    "reason": "No verified financial-statement PDFs are currently present in the official EGX disclosure inbox. Current-period selection, units, interest-bearing classification, market capitalization, full non-permissible income, and business-activity review therefore remain unverified."
+    "reason": "Current-period selection, units, interest-bearing classification, market capitalization, full non-permissible income, and business-activity review are not independently verified."
   }
 }
