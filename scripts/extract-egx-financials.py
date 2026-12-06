@@ -16,7 +16,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-INBOX = Path(os.getenv("EGX_DISCLOSURE_INBOX", "disclosures-inbox.json"))
+INBOX = Path(os.getenv("EGX_DISCLOSURE_INBOX", "sharia-data/disclosures-inbox.json"))
 OUT = Path(os.getenv("EGX_EXTRACTION_OUT", "financial-extraction.json"))
 MAX_PDF_BYTES = 25 * 1024 * 1024
 
