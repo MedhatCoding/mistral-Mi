@@ -1,0 +1,30 @@
+name: Diagnose official EGX listed securities universe
+on:
+  workflow_dispatch:
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths:
+      - "scripts/diagnose-egx-listed-stocks.py"
+      - ".github/workflows/diagnose-egx-listed-stocks.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Playwright Chromium
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Capture official EGX listed stocks API traffic
+        run: python3 scripts/diagnose-egx-listed-stocks.py > egx-listed-stocks-diagnostic.json
+      - name: Upload diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-egx-listed-stocks-diagnostic
+          path: egx-listed-stocks-diagnostic.json
+          if-no-files-found: warn
+          retention-days: 14
