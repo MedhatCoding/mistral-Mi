@@ -96,26 +96,16 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(locale="ar-EG")
-        response = page.goto(PAGE_URL, wait_until="networkidle", timeout=90000)
+        api_responses = []\n\n        def capture_api_response(api_response):\n            if api_response.url.split("?")[0] == API_URL.split("?")[0]:\n                try:\n                    body = api_response.json()\n                except Exception as exc:\n                    body = {"parseError": str(exc), "rawBody": api_response.text()[:2000]}\n                api_responses.append({\n                    "status": api_response.status,\n                    "contentType": api_response.headers.get("content-type", ""),\n                    "body": body,\n                })\n\n        # Capture the exact XHR/fetch response initiated by EGX itself.\n        page.on("response", capture_api_response)\n        response = page.goto(PAGE_URL, wait_until="networkidle", timeout=90000)
         if not response or response.status != 200:
             raise RuntimeError(f"Official EGX page returned {response.status if response else 'no response'}")
         page.wait_for_timeout(2500)
 
-        # Same-origin fetch is intentional: EGX's edge rejects the bare API
-        # request without browser-origin context, while the page itself uses it.
-        result = page.evaluate("""async (path) => {
-          const response = await fetch(path, {
-            method: 'GET',
-            credentials: 'same-origin',
-            headers: { 'Accept': 'application/json, text/plain, */*' }
-          });
-          const contentType = response.headers.get('content-type') || '';
-          const text = await response.text();
-          let body;
-          try { body = JSON.parse(text); }
-          catch { body = { rawBody: text.slice(0, 2000) }; }
-          return { status: response.status, contentType, body };
-        }""", API_PATH)
+        if not api_responses:
+            page.wait_for_timeout(5000)
+        if not api_responses:
+            raise RuntimeError("EGX page did not issue the official index-constituents API request")
+        result = api_responses[-1]
         if result["status"] != 200 or "application/json" not in result["contentType"]:
             raise RuntimeError(f"Official EGX API failed: HTTP {result['status']} {result['contentType']}: {result['body']!r}")
         constituents = normalize_payload(result["body"])
