@@ -7,7 +7,9 @@ on:
     branches: [sharia-financial-extraction-v2]
     paths:
       - "scripts/sync-egx33-constituents.py"
-      - ".github/workflows/sync-egx33.yml"\n      - "tests/test_egx33_constituents.py"\n      - "src/components/ShariaSection.tsx"
+      - ".github/workflows/sync-egx33.yml"
+      - "tests/test_egx33_constituents.py"
+      - "src/components/ShariaSection.tsx"
 permissions:
   contents: write
 concurrency:
@@ -29,6 +31,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install playwright
           python -m playwright install --with-deps chromium
+      - name: Test EGX33 payload validation
+        run: python tests/test_egx33_constituents.py
       - name: Collect official EGX33 constituents
         run: python scripts/sync-egx33-constituents.py
       - name: Commit updated membership snapshot
