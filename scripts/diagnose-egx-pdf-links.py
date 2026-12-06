@@ -37,14 +37,15 @@ def main():
             import re
             links = re.findall(r'href=["\']([^"\']+\.pdf[^"\']*)', row.get("contentArabic", ""))
         candidates = []
-        for path in PATHS:
+        for path in PATHS[:1]:
             candidates.append(BASE + path)
             candidates.append("https://www.egx.com.eg" + path)
-            candidates.append("https://egx.com.eg" + path)
+            candidates.append("http://www.egx.com.eg" + path)
+            candidates.append("http://egx.com.eg" + path)
         for url in dict.fromkeys(candidates):
             tab = browser.new_page()
             try:
-                response = tab.goto(url, wait_until="domcontentloaded", timeout=30000)
+                response = tab.goto(url, wait_until="commit", timeout=20000)
                 body = response.body() if response else b""
                 captured.append({
                     "url": url,
