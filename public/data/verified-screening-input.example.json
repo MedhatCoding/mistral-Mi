@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "sourcePolicy": "Only manually verified values copied from official EGX financial statements; do not populate from inferred or third-party values.",
+  "records": [],
+  "automaticShariahApprovalEnabled": false
+}
