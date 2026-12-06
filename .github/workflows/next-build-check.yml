@@ -6,6 +6,7 @@ on:
       - "src/**"
       - "public/data/egx33-constituents.json"
       - "public/data/sharia-screening-results.json"
+      - "public/data/sharia-review-queue.json"
       - "package.json"
       - "next.config.ts"
       - "tsconfig.json"
