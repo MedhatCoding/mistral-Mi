@@ -41,7 +41,29 @@ jobs:
           EGX_DISCLOSURE_INBOX: sharia-data/disclosures-inbox.json
         run: .venv/bin/python scripts/extract-egx-financials.py
       - name: Calculate evidence-gated ratio screen
-        run: .venv/bin/python scripts/evaluate-sharia-screen.py
+        run: |
+          .venv/bin/python scripts/evaluate-sharia-screen.py
+          cp sharia-data/ratio-screen-results.json public/data/sharia-screening-results.json
+      - name: Publish public screening snapshot to the triggering branch
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f public/data/sharia-screening-results.json
+          if git diff --cached --quiet; then
+            echo "No public screening snapshot changes."
+            exit 0
+          fi
+          git commit -m "data: update evidence-gated Sharia ratio snapshot"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || {
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          }
       - name: Publish official inbox and audit outputs to sharia-data branch
         if: success()
         env:
