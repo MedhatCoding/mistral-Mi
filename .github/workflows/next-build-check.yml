@@ -5,6 +5,7 @@ on:
     paths:
       - "src/**"
       - "public/data/egx33-constituents.json"
+      - "public/data/egx-listed-stocks.json"
       - "public/data/sharia-screening-results.json"
       - "public/data/sharia-review-queue.json"
       - "package.json"
