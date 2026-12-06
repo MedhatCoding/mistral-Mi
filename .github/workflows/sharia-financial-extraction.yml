@@ -5,7 +5,9 @@ on:
     branches: [sharia-financial-extraction-v2]
     paths:
       - "scripts/extract-egx-financials.py"
+      - "scripts/evaluate-sharia-screen.py"
       - "tests/test_sharia_extraction.py"
+      - "tests/test_sharia_screen.py"
       - ".github/workflows/sharia-financial-extraction.yml"
 permissions:
   contents: write
@@ -15,22 +17,27 @@ concurrency:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Install PDF text extraction library
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --disable-pip-version-check pymupdf
-      - name: Run extraction unit tests
-        run: .venv/bin/python -m unittest discover -s tests -p "test_sharia_extraction.py" -v
-      - name: Load latest disclosure inbox
+      - name: Run extraction and screening unit tests
+        run: |
+          .venv/bin/python -m unittest discover -s tests -p "test_sharia*.py" -v
+      - name: Load official disclosure inbox and verified screening inputs
         run: |
           git fetch origin sharia-data
           git show FETCH_HEAD:disclosures-inbox.json > disclosures-inbox.json
+          mkdir -p sharia-data
+          git show FETCH_HEAD:verified-screening-input.json > sharia-data/verified-screening-input.json
       - name: Extract candidate financial statement line items
         run: .venv/bin/python scripts/extract-egx-financials.py
-      - name: Publish extraction evidence to sharia-data branch
+      - name: Calculate evidence-gated ratio screen
+        run: .venv/bin/python scripts/evaluate-sharia-screen.py
+      - name: Publish extraction and ratio evidence to sharia-data branch
         if: success()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -46,18 +53,22 @@ jobs:
           git fetch -q origin sharia-data
           git checkout -q -B sharia-data FETCH_HEAD
           cp "${GITHUB_WORKSPACE}/financial-extraction.json" ./financial-extraction.json
-          git add financial-extraction.json
+          mkdir -p ratio-screen
+          cp "${GITHUB_WORKSPACE}/sharia-data/ratio-screen-results.json" ./ratio-screen/results.json
+          git add financial-extraction.json ratio-screen/results.json
           if git diff --cached --quiet; then
             echo "No extraction evidence changes."
           else
-            git commit -qm "chore: publish EGX financial extraction evidence"
+            git commit -qm "chore: publish EGX extraction and ratio-screen evidence"
             git push -q origin HEAD:sharia-data
           fi
-      - name: Upload auditable extraction output
+      - name: Upload auditable extraction and ratio output
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: egx-financial-extraction
-          path: financial-extraction.json
+          name: egx-sharia-screen-evidence
+          path: |
+            financial-extraction.json
+            sharia-data/ratio-screen-results.json
           if-no-files-found: warn
           retention-days: 30
