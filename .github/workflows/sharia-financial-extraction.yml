@@ -19,15 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install PDF text extraction library
-        run: python3 -m pip install --disable-pip-version-check pymupdf
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check pymupdf
       - name: Run extraction unit tests
-        run: python3 -m unittest discover -s tests -p "test_sharia_extraction.py" -v
+        run: .venv/bin/python -m unittest discover -s tests -p "test_sharia_extraction.py" -v
       - name: Load latest disclosure inbox
         run: |
           git fetch origin sharia-data
           git show FETCH_HEAD:disclosures-inbox.json > disclosures-inbox.json
       - name: Extract candidate financial statement line items
-        run: python3 scripts/extract-egx-financials.py
+        run: .venv/bin/python scripts/extract-egx-financials.py
       - name: Upload auditable extraction output
         if: always()
         uses: actions/upload-artifact@v4
