@@ -25,6 +25,15 @@ LABELS = {
         r"\btotal revenue\b", r"\brevenue from operations\b", r"\bnet sales\b",
         r"إجمالي الإيرادات", r"إيرادات النشاط", r"إجمالي المبيعات",
     ],
+    "total_income": [
+        r"\btotal income\b", r"\btotal operating income\b",
+        r"إجمالي الدخل", r"إجمالي الإيراد",
+    ],
+    "non_permissible_income": [
+        r"\bnon.?permissible income\b", r"\bnon.?compliant income\b",
+        r"\bincome from prohibited activities\b", r"\bprohibited income\b",
+        r"دخل غير جائز", r"إيرادات غير متوافقة", r"دخل من أنشطة محرمة",
+    ],
     "interest_income": [
         r"\binterest income\b", r"\binterest revenue\b", r"إيرادات الفوائد",
         r"دخل الفوائد", r"عوائد الودائع",
@@ -123,6 +132,13 @@ def collect_candidates(text: str):
                         "numericCandidates": numbers[:8],
                         "candidateCount": len(numbers),
                         "selectionStatus": "requires_period_and_unit_review",
+                        "classificationStatus": (
+                            "requires_interest_bearing_classification_review"
+                            if key in ("interest_bearing_debt", "interest_bearing_deposits")
+                            else "requires_sharia_income_classification_review"
+                            if key in ("interest_income", "non_permissible_income")
+                            else "requires_accounting_line_item_review"
+                        ),
                     })
     return {k: v for k, v in rows.items() if v}
 
