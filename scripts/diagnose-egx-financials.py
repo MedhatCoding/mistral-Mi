@@ -79,20 +79,20 @@ def main():
         candidates.update(extract_candidates(html))
         pages.append({"url": page_url, "status": status, "contentType": content_type, "bytes": len(html.encode("utf-8")), "scriptCountFound": len(parser.scripts)})
         for raw_src in parser.scripts[:MAX_ASSETS]:
-        asset = urljoin(BASE, raw_src)
-        if not allowed_same_origin(asset):
-            continue
-        try:
-            asset_status, asset_type, js = fetch(asset)
-            matches = extract_candidates(js)
-            candidates.update(matches)
-            scripts.append({
-                "url": asset, "status": asset_status, "contentType": asset_type,
-                "bytes": len(js.encode("utf-8")), "candidateCount": len(matches),
-                "candidates": matches[:100],
-            })
-        except Exception as exc:
-            scripts.append({"url": asset, "error": str(exc)})
+            asset = urljoin(page_url, raw_src)
+            if not allowed_same_origin(asset):
+                continue
+            try:
+                asset_status, asset_type, js = fetch(asset)
+                matches = extract_candidates(js)
+                candidates.update(matches)
+                scripts.append({
+                    "url": asset, "status": asset_status, "contentType": asset_type,
+                    "bytes": len(js.encode("utf-8")), "candidateCount": len(matches),
+                    "candidates": matches[:100],
+                })
+            except Exception as exc:
+                scripts.append({"url": asset, "error": str(exc)})
     output = {
         "sources": [PAGE, INDEX_PAGE],
         "officialOriginOnly": True,
