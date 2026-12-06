@@ -42,7 +42,7 @@ LABELS = {
 }
 COMPILED = {k: [re.compile(p, re.I) for p in v] for k, v in LABELS.items()}
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
-NUM_RE = re.compile(r"(?<![A-Za-z])\(?-?\d[\d\s,٬.٫]*(?:\d)?\)?")
+NUM_RE = re.compile(r"(?<![A-Za-z])\(?-?\d[\d,٬.٫]*(?:\d)?\)?")
 
 def normalize_digits(s: str) -> str:
     return s.translate(ARABIC_DIGITS).replace("٬", ",").replace("٫", ".")
