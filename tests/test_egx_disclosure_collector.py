@@ -29,6 +29,15 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(got["statementScope"], "consolidated")
         self.assertEqual(len(got["attachments"]), 1)
 
+    def test_arabic_standalone_scope_is_not_misread_as_consolidated(self):
+        row = {
+            "code": 124, "heading": "Company (TEST.CA)",
+            "headingArabic": "الشركة (TEST.CA) نتائج غير مجمعة",
+            "content": "Company Name: Example<br>ISIN Code: EGS123456789<br>Currency: EGP<br>F/S Standalone Period: From 01/01/2026 To 30/09/2026<br><a href='/downloads/Bulletins/124_1.pdf'>PDF</a>",
+            "contentArabic": "القوائم المالية غير المجمعة"
+        }
+        self.assertEqual(mod.normalize_record(row)["statementScope"], "standalone")
+
     def test_rejects_unsuccessful_api_payload(self):
         with self.assertRaises(ValueError):
             mod.normalize_payload({"success": False, "data": []})
