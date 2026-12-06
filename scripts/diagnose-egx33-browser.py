@@ -50,6 +50,18 @@ def main():
             href = a.get_attribute("href")
             if label or href:
                 link_info.append({"text": label[:100], "href": href})
+        api_url = "https://beta.egx.com.eg/api/bff/egx/market/index-constituents?indexName=EGX_SHARIAH"
+        api_probe = {}
+        try:
+            api_response = page.request.get(api_url, timeout=30000)
+            api_text = api_response.text()
+            try:
+                api_body = json.loads(api_text)
+            except Exception:
+                api_body = api_text[:12000]
+            api_probe = {"url": api_url, "status": api_response.status, "contentType": api_response.headers.get("content-type"), "body": api_body}
+        except Exception as exc:
+            api_probe = {"url": api_url, "error": str(exc)}
         output = {
             "source": URL,
             "collectedAt": datetime.now(timezone.utc).isoformat(),
@@ -60,6 +72,7 @@ def main():
             "buttons": button_info,
             "paginationCandidates": pagination,
             "networkRequests": network[:200],
+            "officialApiProbe": api_probe,
             "links": link_info,
             "pageErrors": errors[:30],
             "automaticApprovalEnabled": False,
