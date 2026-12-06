@@ -13,7 +13,9 @@ def main():
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(locale="ar-EG", accept_downloads=True)
         errors = []
+        network = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda req: network.append({"url": req.url, "method": req.method, "resourceType": req.resource_type}) if req.resource_type in ("xhr", "fetch") else None)
         response = page.goto(URL, wait_until="networkidle", timeout=90000)
         page.wait_for_timeout(12000)
         tables = page.locator("table")
@@ -25,6 +27,14 @@ def main():
                 "headers": table.locator("thead th").all_text_contents(),
                 "rows": table.locator("tbody tr").all_text_contents()[:60],
             })
+        pagination = []
+        exact_two = page.get_by_text("2", exact=True)
+        for i in range(min(exact_two.count(), 10)):
+            el = exact_two.nth(i)
+            try:
+                pagination.append({"text": el.inner_text(timeout=500), "tag": el.evaluate("(e) => e.tagName"), "html": el.evaluate("(e) => e.parentElement.outerHTML.slice(0,1000)")})
+            except Exception:
+                pass
         buttons = page.locator("button")
         button_info = []
         for i in range(min(buttons.count(), 100)):
@@ -48,6 +58,8 @@ def main():
             "bodyText": (page.locator("body").inner_text() or "")[:12000],
             "tables": table_info,
             "buttons": button_info,
+            "paginationCandidates": pagination,
+            "networkRequests": network[:200],
             "links": link_info,
             "pageErrors": errors[:30],
             "automaticApprovalEnabled": False,
