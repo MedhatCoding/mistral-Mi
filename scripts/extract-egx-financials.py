@@ -94,7 +94,7 @@ def pdf_text(url: str) -> tuple[str, str | None]:
         "Accept": "application/pdf,*/*",
     })
     try:
-        with urllib.request.urlopen(request, timeout=45) as response:
+        with urllib.request.urlopen(request, timeout=25) as response:
             data = response.read(MAX_PDF_BYTES + 1)
         if len(data) > MAX_PDF_BYTES:
             return "", "pdf_exceeds_25mb_limit"
