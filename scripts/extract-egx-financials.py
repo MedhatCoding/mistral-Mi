@@ -84,34 +84,49 @@ def extract_numbers(line: str):
             found.append({"raw": match.group(0), "value": value})
     return found
 
-def pdf_text(url: str) -> tuple[str, str | None]:
+def pdf_text(url: str, page) -> tuple[str, str | None]:
     parsed = urllib.parse.urlparse(url)
     host = (parsed.hostname or "").lower()
     if parsed.scheme != "https" or not (host == "egx.com.eg" or host.endswith(".egx.com.eg")):
         return "", "attachment_host_not_official_egx"
-    request = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (compatible; EGX-Financial-Extractor/1.0)",
-        "Accept": "application/pdf,*/*",
-    })
     try:
-        with urllib.request.urlopen(request, timeout=25) as response:
-            data = response.read(MAX_PDF_BYTES + 1)
-        if len(data) > MAX_PDF_BYTES:
+        result = page.evaluate("""async (url) => {
+          try {
+            const response = await fetch(url, {credentials: 'same-origin'});
+            if (!response.ok) return {status: response.status, error: 'http_error'};
+            const contentType = response.headers.get('content-type') || '';
+            const buffer = await response.arrayBuffer();
+            const bytes = new Uint8Array(buffer);
+            let binary = '';
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+              binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+            }
+            return {status: response.status, contentType, byteLength: bytes.length, base64: btoa(binary)};
+          } catch (error) {
+            return {status: 0, error: String(error).slice(0, 250)};
+          }
+        }""", url)
+        if result.get("status") != 200:
+            return "", f"browser_download_failed:{result.get('status')}:{result.get('error', '')}"
+        if result.get("byteLength", 0) > MAX_PDF_BYTES:
             return "", "pdf_exceeds_25mb_limit"
+        import base64
+        data = base64.b64decode(result.get("base64", ""))
         if not data.startswith(b"%PDF"):
-            return "", "attachment_is_not_pdf"
+            return "", f"attachment_is_not_pdf:{result.get('contentType', '')}"
         try:
             import fitz
             document = fitz.open(stream=data, filetype="pdf")
-            pages = [page.get_text("text", sort=True) for page in document]
-            extracted = "\f".join(pages)
+            pages = [page_obj.get_text("text", sort=True) for page_obj in document]
+            extracted = "\\f".join(pages)
         except Exception as exc:
             return "", f"pdf_text_extraction_failed:{type(exc).__name__}"
         if len(extracted.strip()) < 80:
             return "", "pdf_has_no_extractable_text_ocr_required"
         return extracted, None
     except Exception as exc:
-        return "", f"download_or_parse_error:{type(exc).__name__}:{str(exc)[:180]}"
+        return "", f"browser_pdf_extraction_error:{type(exc).__name__}:{str(exc)[:180]}"
 
 def collect_candidates(text: str):
     rows = {key: [] for key in LABELS}
@@ -143,10 +158,17 @@ def collect_candidates(text: str):
     return {k: v for k, v in rows.items() if v}
 
 def main():
+    from playwright.sync_api import sync_playwright
     if not INBOX.exists():
         raise SystemExit(f"Missing disclosure inbox: {INBOX}")
     inbox = json.loads(INBOX.read_text(encoding="utf-8"))
     records_out = []
+    playwright_context = sync_playwright().start()
+    browser = playwright_context.chromium.launch(headless=True)
+    page = browser.new_page(locale="ar-EG")
+    page.set_default_timeout(90000)
+    page.goto("https://beta.egx.com.eg/ar/media-center?tab=financials", wait_until="domcontentloaded", timeout=90000)
+    page.wait_for_timeout(2500)
     for record in inbox.get("records", []):
         attachment_results = []
         available_attachments = list(record.get("attachments", []))
@@ -154,7 +176,7 @@ def main():
         ordered_attachments = english + [a for a in available_attachments if a not in english]
         for attachment in ordered_attachments:
             url = attachment.get("url", "")
-            text, error = pdf_text(url)
+            text, error = pdf_text(url, page)
             if error:
                 attachment_results.append({
                     "url": url, "label": attachment.get("label"),
@@ -202,6 +224,8 @@ def main():
             "approval": None,
             "reviewRequired": True,
         })
+    browser.close()
+    playwright_context.stop()
     result = {
         "schemaVersion": 1,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
