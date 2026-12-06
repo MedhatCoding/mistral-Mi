@@ -53,12 +53,27 @@ def main():
         raise SystemExit(f"Missing extraction evidence: {INPUT}")
     extraction = json.loads(INPUT.read_text(encoding="utf-8"))
     queue = build_queue(extraction)
+    attachments = [
+        attachment
+        for record in extraction.get("records", [])
+        for attachment in record.get("attachments", [])
+    ]
+    errors = {}
+    for attachment in attachments:
+        error = attachment.get("error")
+        if error:
+            errors[error] = errors.get(error, 0) + 1
     result = {
         "schemaVersion": 1,
         "generatedAt": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
         "sourceExtractionGeneratedAt": extraction.get("generatedAt"),
         "candidateCount": len(queue),
         "pendingHumanReviewCount": len(queue),
+        "financialDisclosureCount": len(extraction.get("records", [])),
+        "pdfAttachmentCount": len(attachments),
+        "pdfUnavailableCount": sum(1 for x in attachments if x.get("status") == "unavailable"),
+        "ocrRequiredCount": sum(1 for x in attachments if x.get("error") == "pdf_has_no_extractable_text_ocr_required"),
+        "downloadErrorCounts": errors,
         "items": queue,
         "automaticShariahApprovalEnabled": False,
         "note": "Candidates preserve official PDF page/line evidence. They are not verified accounting values and cannot enter the ratio engine until reviewed and confirmed.",
