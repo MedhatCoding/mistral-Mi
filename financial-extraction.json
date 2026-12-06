@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T22:53:08.045555+00:00",
+  "generatedAt": "2026-12-06T23:30:49.391469+00:00",
   "sourceInbox": "disclosures-inbox.json",
   "method": "PyMuPDF text extraction; label-based candidate extraction with page and line evidence",
   "recordsProcessed": 0,
