@@ -4,7 +4,7 @@ on:
     branches: [sharia-financial-extraction-v2]
     paths:
       - "src/**"
-      - "public/data/egx33-constituents.json"
+      - "public/data/egx33-constituents.json"\n      - "public/data/sharia-screening-results.json"
       - "package.json"
       - "next.config.ts"
       - "tsconfig.json"
