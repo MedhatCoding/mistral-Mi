@@ -33,6 +33,7 @@ def main():
             item = {
                 "url": response.url,
                 "method": response.request.method,
+                "requestBody": response.request.post_data,
                 "status": response.status,
                 "contentType": response.headers.get("content-type", ""),
             }
