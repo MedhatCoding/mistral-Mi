@@ -132,6 +132,19 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(locale="ar-EG")
+        from_date = (date.today() - timedelta(days=365)).isoformat()
+        to_date = date.today().isoformat()
+        def widen_official_query(route):
+            try:
+                original = route.request.post_data_json or {}
+            except Exception:
+                original = {}
+            payload = dict(original)
+            payload.update({"pageNumber": 1, "pageSize": 20, "dateFrom": from_date, "dateTo": to_date})
+            headers = dict(route.request.headers)
+            headers["content-type"] = "application/json"
+            route.continue_(post_data=json.dumps(payload), headers=headers)
+        page.route("**/api/bff/egx/financial-statements-filter", widen_official_query)
         def capture(response):
             if response.url.split("?")[0] != API or response.request.method != "POST":
                 return
