@@ -86,8 +86,8 @@ def normalize_record(row):
     ticker_match = TICKER_RE.search(heading + " " + str(row.get("heading", "")))
     isin_match = ISIN_RE.search(combined)
     attachments = official_pdf_attachments(row.get("contentArabic") or row.get("content") or "")
-    scope = "consolidated" if re.search(r"consolidated|مجمعة", combined, re.I) else (
-        "standalone" if re.search(r"standalone|مستقلة|غير المجمعة", combined, re.I) else "unspecified"
+    scope = "standalone" if re.search(r"standalone|مستقلة|غير المجمعة", combined, re.I) else (
+        "consolidated" if re.search(r"consolidated|مجمعة", combined, re.I) else "unspecified"
     )
     currency_text = re.search(r"(?:Currency|العملة)\s*:?\s*([^<\n]+)", combined, re.I)
     currency_raw = currency_text.group(1).strip() if currency_text else None
