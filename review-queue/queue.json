@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-06T23:43:20.227917+00:00",
+  "sourceExtractionGeneratedAt": "2026-12-06T23:43:20.186478+00:00",
+  "candidateCount": 0,
+  "pendingHumanReviewCount": 0,
+  "items": [],
+  "automaticShariahApprovalEnabled": false,
+  "note": "Candidates preserve official PDF page/line evidence. They are not verified accounting values and cannot enter the ratio engine until reviewed and confirmed."
+}
