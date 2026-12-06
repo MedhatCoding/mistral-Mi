@@ -3,7 +3,7 @@
   "source": "Egyptian Exchange official financial statements filter API",
   "sourceApi": "https://beta.egx.com.eg/api/bff/egx/financial-statements-filter",
   "sourcePage": "https://beta.egx.com.eg/ar/media-center?tab=financials",
-  "collectedAt": "2026-12-06T23:41:28.948351+00:00",
+  "collectedAt": "2026-12-06T23:44:25.747652+00:00",
   "requestDateRange": {
     "from": "2025-12-06",
     "to": "2026-12-06"
