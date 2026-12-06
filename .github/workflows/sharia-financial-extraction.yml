@@ -6,6 +6,7 @@ on:
   push:
     branches: [sharia-financial-extraction-v2]
     paths:
+      - "scripts/sync-egx-listed-stocks.py"
       - "scripts/collect-egx-disclosures.py"
       - "scripts/extract-egx-financials.py"
       - "scripts/evaluate-sharia-screen.py"
@@ -36,6 +37,8 @@ jobs:
           mkdir -p sharia-data
           git show FETCH_HEAD:disclosures-inbox.json > sharia-data/previous-disclosures-inbox.json
           git show FETCH_HEAD:verified-screening-input.json > sharia-data/verified-screening-input.json
+      - name: Sync the full official EGX listed-equity universe
+        run: .venv/bin/python scripts/sync-egx-listed-stocks.py
       - name: Collect latest official EGX financial statements
         run: .venv/bin/python scripts/collect-egx-disclosures.py
       - name: Extract candidate financial statement line items
@@ -59,7 +62,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f public/data/sharia-screening-results.json public/data/sharia-review-queue.json
+          git add -f public/data/sharia-screening-results.json public/data/sharia-review-queue.json public/data/egx-listed-stocks.json
           if git diff --cached --quiet; then
             echo "No public screening snapshot changes."
             exit 0
@@ -68,7 +71,7 @@ jobs:
           if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
             git fetch origin "${GITHUB_REF_NAME}"
             if ! git rebase "origin/${GITHUB_REF_NAME}"; then
-              for generated in public/data/sharia-screening-results.json public/data/sharia-review-queue.json; do
+              for generated in public/data/sharia-screening-results.json public/data/sharia-review-queue.json public/data/egx-listed-stocks.json; do
                 if git ls-files -u -- "$generated" | grep -q .; then
                   git checkout --theirs -- "$generated"
                   git add -- "$generated"
@@ -95,10 +98,11 @@ jobs:
           git checkout -q -B sharia-data FETCH_HEAD
           cp "${GITHUB_WORKSPACE}/sharia-data/disclosures-inbox.json" ./disclosures-inbox.json
           cp "${GITHUB_WORKSPACE}/financial-extraction.json" ./financial-extraction.json
-          mkdir -p ratio-screen review-queue
+          mkdir -p ratio-screen review-queue stock-universe
           cp "${GITHUB_WORKSPACE}/sharia-data/ratio-screen-results.json" ./ratio-screen/results.json
           cp "${GITHUB_WORKSPACE}/sharia-data/screening-review-queue.json" ./review-queue/queue.json
-          git add disclosures-inbox.json financial-extraction.json ratio-screen/results.json review-queue/queue.json
+          cp "${GITHUB_WORKSPACE}/public/data/egx-listed-stocks.json" ./stock-universe/egx-listed-stocks.json
+          git add disclosures-inbox.json financial-extraction.json ratio-screen/results.json review-queue/queue.json stock-universe/egx-listed-stocks.json
           if git diff --cached --quiet; then
             echo "No evidence changes."
           else
@@ -115,5 +119,6 @@ jobs:
             financial-extraction.json
             sharia-data/ratio-screen-results.json
             sharia-data/screening-review-queue.json
+            public/data/egx-listed-stocks.json
           if-no-files-found: warn
           retention-days: 30
