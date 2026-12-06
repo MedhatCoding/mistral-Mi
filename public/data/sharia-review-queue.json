@@ -1,9 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T23:45:40.647779+00:00",
-  "sourceExtractionGeneratedAt": "2026-12-06T23:45:40.584126+00:00",
+  "generatedAt": "2026-12-06T23:48:39.303296+00:00",
+  "sourceExtractionGeneratedAt": "2026-12-06T23:48:39.237688+00:00",
   "candidateCount": 0,
   "pendingHumanReviewCount": 0,
+  "financialDisclosureCount": 15,
+  "pdfAttachmentCount": 20,
+  "pdfUnavailableCount": 20,
+  "ocrRequiredCount": 0,
+  "downloadErrorCounts": {
+    "browser_download_failed:404:http_error": 20
+  },
   "items": [],
   "automaticShariahApprovalEnabled": false,
   "note": "Candidates preserve official PDF page/line evidence. They are not verified accounting values and cannot enter the ratio engine until reviewed and confirmed.",
