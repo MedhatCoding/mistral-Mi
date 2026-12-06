@@ -149,7 +149,10 @@ def main():
     records_out = []
     for record in inbox.get("records", []):
         attachment_results = []
-        for attachment in record.get("attachments", []):
+        available_attachments = list(record.get("attachments", []))
+        english = [a for a in available_attachments if re.search(r"english", str(a.get("label", "")), re.I)]
+        ordered_attachments = english + [a for a in available_attachments if a not in english]
+        for attachment in ordered_attachments:
             url = attachment.get("url", "")
             text, error = pdf_text(url)
             if error:
@@ -177,10 +180,12 @@ def main():
                 "candidateLineItems": candidates,
                 "sourceTextSha256": __import__("hashlib").sha256(text.encode("utf-8")).hexdigest(),
             })
+            if candidates:
+                break
         has_candidates = any(x.get("candidateLineItems") for x in attachment_results)
         records_out.append({
             "disclosureId": record.get("id"),
-            "disclosureUrl": record.get("url"),
+            "disclosureUrl": record.get("disclosureUrl") or record.get("sourceUrl"),
             "title": record.get("title"),
             "companySymbols": record.get("companySymbols", []),
             "isin": record.get("isin"),
