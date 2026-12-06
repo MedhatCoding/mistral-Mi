@@ -13,7 +13,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 URL = "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH"
-OUT = Path("data/egx33-constituents.json")
+OUT = Path("public/data/egx33-constituents.json")
 EXPECTED_SECURITIES = 34
 TICKER_RE = re.compile(r"^([A-Z0-9]+)\.CA$", re.I)
 ISIN_RE = re.compile(r"^EGS[A-Z0-9]{8,}$", re.I)
@@ -110,7 +110,7 @@ def main():
         "outsideIndexStatus": "not_evaluated_by_this_index",
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"output": str(OUT), "companyCount": companies, "securityCount": len(all_rows), "pageEvidence": page_evidence}, ensure_ascii=False))
 
 if __name__ == "__main__":
