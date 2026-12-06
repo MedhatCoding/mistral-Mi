@@ -70,7 +70,7 @@ def read_dom_rows(page) -> list[tuple[str, str]]:
     for i in range(tables.count()):
         table = tables.nth(i)
         headers = [re.sub(r"\s+", " ", x).strip() for x in table.locator("thead th").all_text_contents()]
-        if len(headers) >= 3 and "ISIN" in headers[0] and "Reuters" in headers[1]:
+        if len(headers) >= 3 and "ISIN" in headers[0] and ("Reuters" in headers[1] or "رويترز" in headers[1]):
             matching.append(table)
     if len(matching) != 1:
         raise RuntimeError(f"Expected one official constituents table, found {len(matching)}")
