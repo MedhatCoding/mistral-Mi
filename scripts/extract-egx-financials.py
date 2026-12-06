@@ -143,10 +143,21 @@ def main():
                 })
                 continue
             candidates = collect_candidates(text)
+            pages = text.split("\f")
+            first_page = " ".join(pages[0].split())[:2500] if pages else ""
+            unit_patterns = [
+                r"EGP\\s*(?:'000|thousand|thousands|million|millions)",
+                r"USD\\s*(?:'000|thousand|thousands|million|millions)",
+                r"(?:بالألف|بالآلاف|بالمليون|بالملايين)",
+                r"(?:جنيه مصري|دولار أمريكي|ألف جنيه|مليون جنيه)",
+            ]
+            unit_candidates = [p for p in unit_patterns if re.search(p, first_page, re.I)]
             attachment_results.append({
                 "url": url, "label": attachment.get("label"),
                 "status": "extracted_candidate_lines" if candidates else "no_recognized_line_items",
-                "pageCount": len(text.split("\f")),
+                "pageCount": len(pages),
+                "firstPageContext": first_page,
+                "unitAndCurrencyCandidatePatterns": unit_candidates,
                 "candidateLineItems": candidates,
                 "sourceTextSha256": __import__("hashlib").sha256(text.encode("utf-8")).hexdigest(),
             })
@@ -156,6 +167,12 @@ def main():
             "disclosureUrl": record.get("url"),
             "title": record.get("title"),
             "companySymbols": record.get("companySymbols", []),
+            "isin": record.get("isin"),
+            "currency": record.get("currency"),
+            "period": record.get("period"),
+            "statementScope": record.get("statementScope"),
+            "auditStatus": record.get("auditStatus"),
+            "publishedAt": record.get("publishedAt"),
             "attachments": attachment_results,
             "extractionStatus": "candidate_values_extracted_review_required" if has_candidates else "no_verifiable_financial_values",
             "marketCapitalization": None,
