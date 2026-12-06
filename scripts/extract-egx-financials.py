@@ -168,7 +168,7 @@ def main():
         "schemaVersion": 1,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "sourceInbox": str(INBOX),
-        "method": "pdftotext -layout; label-based candidate extraction with page and line evidence",
+        "method": "PyMuPDF text extraction; label-based candidate extraction with page and line evidence",
         "recordsProcessed": len(records_out),
         "records": records_out,
         "screeningPolicy": {
