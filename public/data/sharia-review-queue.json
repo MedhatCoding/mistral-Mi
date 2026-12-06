@@ -6,5 +6,10 @@
   "pendingHumanReviewCount": 0,
   "items": [],
   "automaticShariahApprovalEnabled": false,
-  "note": "Candidates preserve official PDF page/line evidence. They are not verified accounting values and cannot enter the ratio engine until reviewed and confirmed."
+  "note": "Candidates preserve official PDF page/line evidence. They are not verified accounting values and cannot enter the ratio engine until reviewed and confirmed.",
+  "financialDisclosureCount": 0,
+  "pdfAttachmentCount": 0,
+  "pdfUnavailableCount": 0,
+  "ocrRequiredCount": 0,
+  "downloadErrorCounts": {}
 }
