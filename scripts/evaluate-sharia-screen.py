@@ -75,6 +75,10 @@ def evaluate_record(record):
         base["limitations"].append("invalid_financial_period_end")
     if record.get("statementVerification") not in ("audited", "verified"):
         base["limitations"].append("financial_statement_not_verified")
+    if record.get("statementType") not in ("consolidated", "standalone"):
+        base["limitations"].append("statement_type_missing_or_invalid")
+    if any(x in base["limitations"] for x in ("invalid_financial_period_end", "financial_statement_not_verified", "statement_type_missing_or_invalid")):
+        return base
     values = record.get("values", {})
     missing = [key for key in FIELDS if not valid_value(values.get(key))]
     if missing:
