@@ -17,7 +17,7 @@ type V = { sc: number; rec: string };
 type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string; egxShariahFlag: string };
 type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
 type RatioRow = { ticker: string | null; assessmentStatus: string; ratios: Record<string, { value: number; limit: number; passesNumericThreshold: boolean }>; businessActivity: { status: string }; limitations: string[] };
-type RatioSnapshot = { schemaVersion: number; generatedAt: string; recordsProcessed: number; records: RatioRow[]; thresholds: Record<string, number>; automaticShariahApprovalEnabled: false; fatwaIssued: false };
+type RatioSnapshot = { schemaVersion: number; generatedAt: string | null; recordsProcessed: number; records: RatioRow[]; thresholds: Record<string, number>; automaticShariahApprovalEnabled: false; fatwaIssued: false };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
@@ -126,7 +126,7 @@ export default function ShariaSection() {
       <div className="card">
         <div className="row-between">
           <h3>فحص النسب المالية — معيار AAOIFI 21</h3>
-          <span className="muted small">{ratioSnapshot ? new Date(ratioSnapshot.generatedAt).toLocaleString("ar-EG") : "بانتظار النتائج"}</span>
+          <span className="muted small">{ratioSnapshot?.generatedAt ? new Date(ratioSnapshot.generatedAt).toLocaleString("ar-EG") : "لا توجد نتائج موثقة بعد"}</span>
         </div>
         {ratioSnapshot ? <>
           <p className="small muted">السجلات التي جرى تقييمها: {ratioSnapshot.recordsProcessed} · موافقة شرعية آلية: متوقفة دائمًا.</p>
