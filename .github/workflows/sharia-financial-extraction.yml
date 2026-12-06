@@ -8,7 +8,7 @@ on:
       - "tests/test_sharia_extraction.py"
       - ".github/workflows/sharia-financial-extraction.yml"
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: egx-financial-extraction
   cancel-in-progress: true
@@ -31,6 +31,29 @@ jobs:
           git show FETCH_HEAD:disclosures-inbox.json > disclosures-inbox.json
       - name: Extract candidate financial statement line items
         run: python3 scripts/extract-egx-financials.py
+      - name: Publish extraction evidence to sharia-data branch
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sharia-publish
+          cd /tmp/sharia-publish
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q origin sharia-data
+          git checkout -q -B sharia-data FETCH_HEAD
+          cp "${GITHUB_WORKSPACE}/financial-extraction.json" ./financial-extraction.json
+          git add financial-extraction.json
+          if git diff --cached --quiet; then
+            echo "No extraction evidence changes."
+          else
+            git commit -qm "chore: publish EGX financial extraction evidence"
+            git push -q origin HEAD:sharia-data
+          fi
       - name: Upload auditable extraction output
         if: always()
         uses: actions/upload-artifact@v4
