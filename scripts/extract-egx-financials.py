@@ -13,8 +13,6 @@ import re
 import sys
 import urllib.parse
 import urllib.request
-import subprocess
-import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -93,18 +91,16 @@ def pdf_text(url: str) -> tuple[str, str | None]:
             return "", "pdf_exceeds_25mb_limit"
         if not data.startswith(b"%PDF"):
             return "", "attachment_is_not_pdf"
-        with tempfile.NamedTemporaryFile(suffix=".pdf") as tmp:
-            tmp.write(data)
-            tmp.flush()
-            proc = subprocess.run(
-                ["pdftotext", "-layout", "-enc", "UTF-8", tmp.name, "-"],
-                capture_output=True, text=True, timeout=60,
-            )
-        if proc.returncode != 0:
-            return "", "pdftotext_failed"
-        if len(proc.stdout.strip()) < 80:
+        try:
+            import fitz
+            document = fitz.open(stream=data, filetype="pdf")
+            pages = [page.get_text("text", sort=True) for page in document]
+            extracted = "\\f".join(pages)
+        except Exception as exc:
+            return "", f"pdf_text_extraction_failed:{type(exc).__name__}"
+        if len(extracted.strip()) < 80:
             return "", "pdf_has_no_extractable_text_ocr_required"
-        return proc.stdout, None
+        return extracted, None
     except Exception as exc:
         return "", f"download_or_parse_error:{type(exc).__name__}:{str(exc)[:180]}"
 
