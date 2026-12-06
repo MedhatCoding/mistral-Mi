@@ -1,120 +1,89 @@
 #!/usr/bin/env python3
-"""Inspect the official EGX media-centre frontend for same-origin API routes.
+"""Capture the real official EGX financials-tab API traffic in Chromium.
 
-This is a discovery-only diagnostic: it never writes disclosures into the
-screening inbox and never treats third-party data as official.
+Discovery only: no filing is treated as financial evidence until its schema,
+attachment and company/period metadata have been validated.
 """
 from __future__ import annotations
-
 import json
-import re
-import sys
 from datetime import datetime, timezone
-from html.parser import HTMLParser
-from urllib.parse import urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
 
 BASE = "https://beta.egx.com.eg"
-PAGE = BASE + "/ar/media-center?tab=financials"
-INDEX_PAGE = BASE + "/ar/market/indices/constituents?index=EGX_SHARIAH"
-MAX_ASSETS = 40
-MAX_BYTES = 8 * 1024 * 1024
-ROUTE_RE = re.compile(
-    r"""(?ix)(?:["'\x60])([^"'\x60]{0,180}(?:api/|financial|disclosure|media-center|news|attachment|document|download)[^"'\x60]{0,180})(?:["'\x60])"""
-)
-URL_RE = re.compile(r"""https?://[^\s"'\x60<>]+""", re.I)
-
-
-class ScriptParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.scripts = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag.lower() == "script":
-            src = dict(attrs).get("src")
-            if src:
-                self.scripts.append(src)
-
-
-def allowed_same_origin(url: str) -> bool:
-    p = urlparse(url)
-    return p.scheme == "https" and p.hostname == "beta.egx.com.eg"
-
-
-def extract_candidates(text: str) -> list[str]:
-    found = set()
-    for match in ROUTE_RE.findall(text):
-        value = match.strip()
-        if value and len(value) <= 300:
-            found.add(value)
-    for value in URL_RE.findall(text):
-        if allowed_same_origin(value):
-            found.add(value.rstrip("),;"))
-    return sorted(found)[:500]
-
-
-def fetch(url: str) -> tuple[int, str, str]:
-    if not allowed_same_origin(url):
-        raise ValueError("Refusing non-official or non-HTTPS URL")
-    request = Request(url, headers={"User-Agent": "EGX-Financial-Disclosure-Diagnostic/1.0"})
-    with urlopen(request, timeout=25) as response:
-        final_url = response.geturl()
-        if not allowed_same_origin(final_url):
-            raise ValueError("Redirect left the official EGX origin")
-        raw = response.read(MAX_BYTES + 1)
-        if len(raw) > MAX_BYTES:
-            raise ValueError("Response exceeded diagnostic size limit")
-        return response.status, response.headers.get("Content-Type", ""), raw.decode("utf-8", "replace")
-
+PAGES = [
+    BASE + "/ar/media-center?tab=financials",
+    BASE + "/en/media-center?tab=financials",
+]
+MAX_BODY = 40000
 
 def main():
-    pages = []
-    scripts = []
-    candidates = set()
-    for page_url in (PAGE, INDEX_PAGE):
-        status, content_type, html = fetch(page_url)
-        parser = ScriptParser()
-        parser.feed(html)
-        candidates.update(extract_candidates(html))
-        pages.append({"url": page_url, "status": status, "contentType": content_type, "bytes": len(html.encode("utf-8")), "scriptCountFound": len(parser.scripts)})
-        for raw_src in parser.scripts[:MAX_ASSETS]:
-            asset = urljoin(page_url, raw_src)
-            if not allowed_same_origin(asset):
-                continue
+    reports = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page(locale="ar-EG")
+        captured = []
+
+        def on_response(response):
+            parsed = urlparse(response.url)
+            if parsed.scheme != "https" or parsed.hostname != "beta.egx.com.eg":
+                return
+            if "/api/" not in parsed.path:
+                return
+            item = {
+                "url": response.url,
+                "method": response.request.method,
+                "status": response.status,
+                "contentType": response.headers.get("content-type", ""),
+            }
             try:
-                asset_status, asset_type, js = fetch(asset)
-                matches = extract_candidates(js)
-                candidates.update(matches)
-                scripts.append({
-                    "url": asset, "status": asset_status, "contentType": asset_type,
-                    "bytes": len(js.encode("utf-8")), "candidateCount": len(matches),
-                    "candidates": matches[:100],
+                if "json" in item["contentType"].lower():
+                    payload = response.json()
+                    item["body"] = payload
+                    item["bodyTruncated"] = False
+                    if len(json.dumps(payload, ensure_ascii=False)) > MAX_BODY:
+                        item["body"] = json.loads(json.dumps(payload, ensure_ascii=False)[:MAX_BODY])
+                        item["bodyTruncated"] = True
+                elif "pdf" in item["contentType"].lower():
+                    item["isPdfResponse"] = True
+            except Exception as exc:
+                item["parseError"] = str(exc)[:300]
+            captured.append(item)
+
+        page.on("response", on_response)
+        for url in PAGES:
+            before = len(captured)
+            try:
+                response = page.goto(url, wait_until="domcontentloaded", timeout=90000)
+                page.wait_for_timeout(9000)
+                dom = page.locator("body").inner_text(timeout=15000)
+                links = page.locator("a[href]").evaluate_all(
+                    "(els) => els.map(a => ({text:(a.innerText||a.getAttribute('aria-label')||'').trim(), href:a.href})).filter(x => /pdf|download|attachment|financial|statement|قوائم|تحميل|مرفق/i.test(x.text+' '+x.href)).slice(0,150)"
+                )
+                reports.append({
+                    "url": url,
+                    "pageStatus": response.status if response else None,
+                    "title": page.title(),
+                    "bodyTextExcerpt": dom[:12000],
+                    "candidateLinks": links,
+                    "apiResponses": captured[before:],
                 })
             except Exception as exc:
-                scripts.append({"url": asset, "error": str(exc)})
-    output = {
-        "sources": [PAGE, INDEX_PAGE],
+                reports.append({"url": url, "error": str(exc)[:500], "apiResponses": captured[before:]})
+        browser.close()
+    print(json.dumps({
+        "schemaVersion": 1,
+        "collectedAt": datetime.now(timezone.utc).isoformat(),
         "officialOriginOnly": True,
         "diagnosticOnly": True,
         "automaticApprovalEnabled": False,
-        "collectedAt": datetime.now(timezone.utc).isoformat(),
-        "pages": pages,
-        "scriptsInspected": scripts,
-        "candidateRoutesAndUrls": sorted(candidates),
+        "pages": reports,
         "notes": [
-            "Candidates are unverified strings found in official HTML/JavaScript, not confirmed API contracts.",
-            "No filing was downloaded, parsed, or approved by this diagnostic.",
-            "The EGX33 constituent page is inspected alongside the financial disclosures page to locate its official data endpoint.",
-            "Only promote a route into the collector after validating its response schema and attached official documents.",
+            "This report records the actual requests issued by the official EGX financials page.",
+            "It does not independently approve any company or calculate Sharia ratios.",
+            "Truncated API payloads must not be used as collector inputs.",
         ],
-    }
-    print(json.dumps(output, ensure_ascii=False, indent=2))
-
+    }, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception as exc:
-        print(json.dumps({"error": str(exc), "sources": [PAGE, INDEX_PAGE], "diagnosticOnly": True}), file=sys.stderr)
-        raise
+    main()
