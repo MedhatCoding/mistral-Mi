@@ -7,7 +7,7 @@ on:
     branches: [sharia-financial-extraction-v2]
     paths:
       - "scripts/sync-egx33-constituents.py"
-      - ".github/workflows/sync-egx33.yml"
+      - ".github/workflows/sync-egx33.yml"\n      - "tests/test_egx33_constituents.py"\n      - "src/components/ShariaSection.tsx"
 permissions:
   contents: write
 concurrency:
