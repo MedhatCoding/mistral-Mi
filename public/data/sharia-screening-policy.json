@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "source": "AAOIFI Sharia Standard No. 21, Financial Paper (Shares and Bonds)",
+  "sourceUrl": "https://aaoifi.com/download/24233/",
+  "sourceEdition": "AAOIFI Sharia Standards full text as at November 2017",
+  "clauses": {
+    "businessActivity": {
+      "reference": "3/4/1",
+      "rule": "The corporation's memorandum of association must not state dealing in interest or prohibited goods/materials as an objective.",
+      "evidenceRequired": ["memorandum_or_articles_of_association", "business_activity_review"],
+      "automaticDecision": false
+    },
+    "interestBearingDebt": {
+      "reference": "3/4/2",
+      "formula": "interest-bearing long-term and short-term loans / market capitalization * 100",
+      "maximumPercent": 30,
+      "comparison": "less_than_or_equal",
+      "classificationRequiresEvidence": true
+    },
+    "interestTakingDeposits": {
+      "reference": "3/4/3",
+      "formula": "interest-taking short-, medium- and long-term deposits / market capitalization of total equity * 100",
+      "maximumPercent": 30,
+      "comparison": "less_than_or_equal",
+      "classificationRequiresEvidence": true
+    },
+    "prohibitedIncome": {
+      "reference": "3/4/4",
+      "formula": "income generated from prohibited components / total income * 100",
+      "maximumPercent": 5,
+      "comparison": "less_than_or_equal",
+      "classificationRequiresEvidence": true
+    },
+    "financialPosition": {
+      "reference": "3/4/5",
+      "rule": "Use the last budget or verified financial position.",
+      "automationNote": "Do not silently substitute a rolling 12-quarter average market capitalization methodology."
+    }
+  },
+  "decisionPolicy": {
+    "ratioPassIsNotCertification": true,
+    "missingOrAmbiguousEvidenceStatus": "incomplete",
+    "allChecksPassStatus": "requires_independent_sharia_scholar_review",
+    "automaticFatwaEnabled": false,
+    "automaticShariahApprovalEnabled": false
+  }
+}
