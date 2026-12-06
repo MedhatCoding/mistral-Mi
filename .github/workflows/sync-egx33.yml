@@ -1,0 +1,44 @@
+name: Sync official EGX33 Shariah constituents
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1-5"
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths:
+      - "scripts/sync-egx33-constituents.py"
+      - ".github/workflows/sync-egx33.yml"
+permissions:
+  contents: write
+concurrency:
+  group: egx33-constituents-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sharia-financial-extraction-v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Collect official EGX33 constituents
+        run: python scripts/sync-egx33-constituents.py
+      - name: Commit updated membership snapshot
+        run: |
+          if git diff --quiet -- data/egx33-constituents.json; then
+            echo "No constituent changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/egx33-constituents.json
+          git commit -m "data: sync official EGX33 Shariah constituents"
+          git push origin HEAD:sharia-financial-extraction-v2
