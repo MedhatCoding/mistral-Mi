@@ -8,7 +8,8 @@ on:
     paths:
       - "scripts/collect-egx-disclosures.py"
       - "scripts/extract-egx-financials.py"
-      - "scripts/evaluate-sharia-screen.py"\n      - "scripts/build-sharia-review-queue.py"
+      - "scripts/evaluate-sharia-screen.py"
+      - "scripts/build-sharia-review-queue.py"
       - "tests/test_*.py"
       - ".github/workflows/sharia-financial-extraction.yml"
 permissions:
