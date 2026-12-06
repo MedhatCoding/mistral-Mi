@@ -14,8 +14,17 @@ def main():
         page = browser.new_page(locale="ar-EG", accept_downloads=True)
         errors = []
         network = []
+        api_responses = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("request", lambda req: network.append({"url": req.url, "method": req.method, "resourceType": req.resource_type}) if req.resource_type in ("xhr", "fetch") else None)
+        page.on("request", lambda req: network.append({"url": req.url, "method": req.method, "resourceType": req.resource_type, "postData": req.post_data}) if req.resource_type in ("xhr", "fetch") else None)
+        def capture_response(resp):
+            if "index-constituents" in resp.url:
+                try:
+                    body = resp.text()
+                except Exception as exc:
+                    body = f"<body unavailable: {exc}>"
+                api_responses.append({"url": resp.url, "status": resp.status, "contentType": resp.headers.get("content-type"), "body": body[:30000]})
+        page.on("response", capture_response)
         response = page.goto(URL, wait_until="networkidle", timeout=90000)
         page.wait_for_timeout(12000)
         tables = page.locator("table")
@@ -50,7 +59,7 @@ def main():
             href = a.get_attribute("href")
             if label or href:
                 link_info.append({"text": label[:100], "href": href})
-        api_url = "https://beta.egx.com.eg/api/bff/egx/market/index-constituents?indexName=EGX_SHARIAH"
+        api_url = "https://beta.egx.com.eg/api/bff/egx/index-constituents?indexName=EGX_SHARIAH"
         api_probe = {}
         try:
             api_response = page.request.get(api_url, timeout=30000)
@@ -73,6 +82,7 @@ def main():
             "paginationCandidates": pagination,
             "networkRequests": network[:200],
             "officialApiProbe": api_probe,
+            "capturedApiResponses": api_responses,
             "links": link_info,
             "pageErrors": errors[:30],
             "automaticApprovalEnabled": False,
