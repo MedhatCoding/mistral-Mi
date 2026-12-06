@@ -1,117 +1,162 @@
 #!/usr/bin/env python3
-"""Collect the current EGX33 Shariah constituents from the official EGX page.
+"""Sync EGX33 Shariah constituents from EGX's own JSON endpoint.
 
-Fails closed if the page structure changes or the expected 34 securities cannot
-be collected. This records index membership only; it is not a fatwa and does
-not classify securities outside the index.
+This records index membership and the exchange's source flag only. It is not
+a fatwa, a financial screen, or an automatic Shariah approval.
 """
 from __future__ import annotations
+
 import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from typing import Any
 
-URL = "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH"
+PAGE_URL = "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH"
+API_PATH = "/api/bff/egx/index-constituents?indexName=EGX_SHARIAH"
+API_URL = "https://beta.egx.com.eg" + API_PATH
 OUT = Path("public/data/egx33-constituents.json")
 EXPECTED_SECURITIES = 34
 TICKER_RE = re.compile(r"^([A-Z0-9]+)\.CA$", re.I)
 ISIN_RE = re.compile(r"^EGS[A-Z0-9]{8,}$", re.I)
 
-def read_rows(page):
-    table = page.locator("table").filter(has=page.locator("thead"))
-    if table.count() != 1:
-        raise RuntimeError(f"Expected exactly one constituents table, got {table.count()}")
-    rows = table.locator("tbody tr")
-    result = []
-    for i in range(rows.count()):
-        cells = [x.strip() for x in rows.nth(i).locator("td").all_text_contents()]
-        cells = [re.sub(r"\\s+", " ", x) for x in cells]
-        if len(cells) < 3:
-            raise RuntimeError(f"Unexpected row shape: {cells!r}")
-        isin, reuters, company = cells[:3]
-        match = TICKER_RE.match(reuters)
-        if not ISIN_RE.match(isin) or not match or not company:
-            raise RuntimeError(f"Invalid constituent row: {cells!r}")
-        result.append({
-            "isin": isin,
-            "ticker": match.group(1).upper(),
-            "reutersCode": reuters.upper(),
-            "companyName": company,
-        })
-    return result
 
-def main():
-    all_rows = []
-    page_evidence = []
+def normalize_payload(payload: dict[str, Any]) -> list[dict[str, str]]:
+    """Validate the official response and return stable, display-ready rows."""
+    if payload.get("success") is not True:
+        raise ValueError(f"EGX API did not report success: {payload.get('message')!r}")
+    data = payload.get("data")
+    if not isinstance(data, list):
+        raise ValueError("EGX API data field is not an array")
+    total = payload.get("totalCount")
+    if total != len(data):
+        raise ValueError(f"EGX totalCount mismatch: totalCount={total!r}, data={len(data)}")
+    if len(data) != EXPECTED_SECURITIES:
+        raise ValueError(f"Expected {EXPECTED_SECURITIES} securities, received {len(data)}")
+
+    rows: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for item in data:
+        if not isinstance(item, dict):
+            raise ValueError("EGX API contains a non-object constituent")
+        isin = str(item.get("isin") or "").strip().upper()
+        reuters = str(item.get("reuters") or "").strip().upper()
+        name = str(item.get("namE_A") or item.get("name") or "").strip()
+        ticker_match = TICKER_RE.fullmatch(reuters)
+        if not ISIN_RE.fullmatch(isin) or not ticker_match or not name:
+            raise ValueError(f"Invalid official constituent row: {item!r}")
+        if item.get("shariah") != "Y":
+            raise ValueError(f"Unexpected EGX Shariah source flag for {reuters}: {item.get('shariah')!r}")
+        key = (isin, reuters)
+        if key in seen:
+            raise ValueError(f"Duplicate security in EGX response: {key!r}")
+        seen.add(key)
+        rows.append({
+            "isin": isin,
+            "ticker": ticker_match.group(1),
+            "reutersCode": reuters,
+            "companyName": name,
+            "egxShariahFlag": "Y",
+        })
+
+    if len({row["isin"] for row in rows}) != len(rows):
+        raise ValueError("Duplicate ISIN values found in the official response")
+    return rows
+
+
+def read_dom_rows(page) -> list[tuple[str, str]]:
+    tables = page.locator("table")
+    matching = []
+    for i in range(tables.count()):
+        table = tables.nth(i)
+        headers = [re.sub(r"\s+", " ", x).strip() for x in table.locator("thead th").all_text_contents()]
+        if len(headers) >= 3 and "ISIN" in headers[0] and "Reuters" in headers[1]:
+            matching.append(table)
+    if len(matching) != 1:
+        raise RuntimeError(f"Expected one official constituents table, found {len(matching)}")
+    rows = matching[0].locator("tbody tr")
+    found: list[tuple[str, str]] = []
+    for i in range(rows.count()):
+        cells = [re.sub(r"\s+", " ", x).strip() for x in rows.nth(i).locator("td").all_text_contents()]
+        if len(cells) < 3:
+            raise RuntimeError(f"Unexpected DOM table row: {cells!r}")
+        isin, reuters = cells[0].upper(), cells[1].upper()
+        if not ISIN_RE.fullmatch(isin) or not TICKER_RE.fullmatch(reuters):
+            raise RuntimeError(f"Invalid DOM constituent row: {cells!r}")
+        found.append((isin, reuters))
+    if not found:
+        raise RuntimeError("Official EGX constituents table is empty")
+    return found
+
+
+def main() -> None:
+    # Import lazily so payload validation can be unit-tested without a browser.
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(locale="ar-EG")
-        response = page.goto(URL, wait_until="networkidle", timeout=90000)
+        response = page.goto(PAGE_URL, wait_until="networkidle", timeout=90000)
         if not response or response.status != 200:
             raise RuntimeError(f"Official EGX page returned {response.status if response else 'no response'}")
-        page.wait_for_timeout(6000)
-        for page_no in range(1, 4):
-            rows = read_rows(page)
-            page_evidence.append({"page": page_no, "rows": len(rows), "firstTicker": rows[0]["ticker"] if rows else None})
-            all_rows.extend(rows)
-            if page_no == 1:
-                # The current constituents table is paginated; navigate using its visible page control.
-                candidates = page.get_by_text("2", exact=True)
-                target = None
-                for i in range(candidates.count()):
-                    el = candidates.nth(i)
-                    try:
-                        if el.is_visible() and el.evaluate("(e) => e.closest('nav, [class*=pagination], ul") is not None:
-                            target = el
-                            break
-                    except Exception:
-                        continue
-                if target is None:
-                    # Fall back to the last visible exact "2" only if page 1/2 is shown.
-                    body = page.locator("body").inner_text()
-                    if "1" not in body or "2" not in body:
-                        raise RuntimeError("Pagination control not found; refusing partial constituent list")
-                    visible = [candidates.nth(i) for i in range(candidates.count()) if candidates.nth(i).is_visible()]
-                    if not visible:
-                        raise RuntimeError("Second-page control is not visible")
-                    target = visible[-1]
-                before = rows[0]["isin"]
-                target.click()
-                page.wait_for_function(
-                    "(old) => { const c=document.querySelector('table tbody tr td'); return c && c.textContent.trim() !== old; }",
-                    arg=before, timeout=20000
-                )
-                page.wait_for_timeout(1200)
-                continue
-            break
+        page.wait_for_timeout(2500)
+
+        # Same-origin fetch is intentional: EGX's edge rejects the bare API
+        # request without browser-origin context, while the page itself uses it.
+        result = page.evaluate("""async (path) => {
+          const response = await fetch(path, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json, text/plain, */*' }
+          });
+          const contentType = response.headers.get('content-type') || '';
+          const text = await response.text();
+          let body;
+          try { body = JSON.parse(text); }
+          catch { body = { rawBody: text.slice(0, 2000) }; }
+          return { status: response.status, contentType, body };
+        }""", API_PATH)
+        if result["status"] != 200 or "application/json" not in result["contentType"]:
+            raise RuntimeError(f"Official EGX API failed: HTTP {result['status']} {result['contentType']}: {result['body']!r}")
+        constituents = normalize_payload(result["body"])
+
+        dom_rows = read_dom_rows(page)
+        api_keys = {(row["isin"], row["reutersCode"]) for row in constituents}
+        if not set(dom_rows).issubset(api_keys):
+            missing = sorted(set(dom_rows) - api_keys)
+            raise RuntimeError(f"API response does not cover the visible official EGX table rows: {missing!r}")
         browser.close()
 
-    unique = {(r["isin"], r["ticker"]) for r in all_rows}
-    if len(all_rows) != EXPECTED_SECURITIES or len(unique) != EXPECTED_SECURITIES:
-        raise RuntimeError(
-            f"Expected {EXPECTED_SECURITIES} distinct securities, got {len(all_rows)} rows / {len(unique)} unique"
-        )
-    companies = len({r["isin"] for r in all_rows})
-    if companies != 33:
-        raise RuntimeError(f"Expected 33 issuer ISINs and 34 securities, got {companies} issuers")
     payload = {
-        "schemaVersion": 1,
-        "source": URL,
-        "sourceName": "Egyptian Exchange (EGX) — EGX33 Shariah current constituents",
+        "schemaVersion": 2,
+        "source": PAGE_URL,
+        "apiSource": API_URL,
+        "sourceName": "Egyptian Exchange (EGX) — official EGX_SHARIAH constituents API",
         "collectedAt": datetime.now(timezone.utc).isoformat(),
         "membershipOnly": True,
         "isFatwa": False,
         "automaticShariahApprovalEnabled": False,
-        "companyCount": companies,
-        "securityCount": len(all_rows),
-        "pageEvidence": page_evidence,
-        "constituents": all_rows,
+        "officialEgxShariahFlagMeaning": "Source classification flag from EGX only; not an independent fatwa or financial-ratio review.",
+        "securityCount": len(constituents),
+        "distinctIsinCount": len({row["isin"] for row in constituents}),
+        "pageEvidence": {
+            "apiTotalCount": len(constituents),
+            "apiRows": len(constituents),
+            "visibleDomRowsVerified": len(dom_rows),
+            "domRowsAreSubsetOfApi": True,
+        },
+        "constituents": constituents,
         "outsideIndexStatus": "not_evaluated_by_this_index",
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"output": str(OUT), "companyCount": companies, "securityCount": len(all_rows), "pageEvidence": page_evidence}, ensure_ascii=False))
+    print(json.dumps({
+        "output": str(OUT),
+        "securityCount": payload["securityCount"],
+        "distinctIsinCount": payload["distinctIsinCount"],
+        "visibleDomRowsVerified": len(dom_rows),
+    }, ensure_ascii=False))
+
 
 if __name__ == "__main__":
     main()
