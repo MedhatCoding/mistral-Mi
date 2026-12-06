@@ -17,7 +17,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect official EGX page and same-origin frontend scripts
+      - name: Install Playwright Chromium
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Capture official financials API traffic
         run: python3 scripts/diagnose-egx-financials.py > egx-financials-diagnostic.json
       - name: Upload diagnostic report
         if: always()
