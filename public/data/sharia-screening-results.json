@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": null,
+  "recordsProcessed": 0,
+  "thresholds": {
+    "interestBearingDebtPctOfMarketCap": 30,
+    "interestTakingDepositsPctOfMarketCap": 30,
+    "prohibitedIncomePctOfTotalIncome": 5
+  },
+  "records": [],
+  "automaticShariahApprovalEnabled": false,
+  "fatwaIssued": false,
+  "status": "awaiting_verified_financial_inputs"
+}
