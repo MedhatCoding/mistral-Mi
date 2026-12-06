@@ -27,6 +27,16 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual([x["value"] for x in row["numericCandidates"]], [1250.0, 1100.0])
         self.assertEqual(row["selectionStatus"], "requires_period_and_unit_review")
 
+    def test_extracts_total_income_candidate(self):
+        found = mod.collect_candidates("Total income 1,500.00\\n")
+        self.assertIn("total_income", found)
+        self.assertEqual(found["total_income"][0]["classificationStatus"], "requires_accounting_line_item_review")
+
+    def test_interest_income_requires_sharia_classification(self):
+        found = mod.collect_candidates("Interest income 120.00\\n")
+        self.assertIn("interest_income", found)
+        self.assertEqual(found["interest_income"][0]["classificationStatus"], "requires_sharia_income_classification_review")
+
     def test_page_boundaries_are_preserved(self):
         text = "Page one\fPage two\nTotal revenue 2,500.00 2,000.00\n"
         found = mod.collect_candidates(text)
