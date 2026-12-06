@@ -1,0 +1,35 @@
+name: Next.js build check
+on:
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths:
+      - "src/**"
+      - "public/data/egx33-constituents.json"
+      - "package.json"
+      - "next.config.ts"
+      - "tsconfig.json"
+      - ".github/workflows/next-build-check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/data/egx33-constituents.json"
+      - "package.json"
+      - "next.config.ts"
+      - "tsconfig.json"
+      - ".github/workflows/next-build-check.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Next.js application
+        run: npm run build
