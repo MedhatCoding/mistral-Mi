@@ -3,7 +3,7 @@
   "source": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
   "apiSource": "https://beta.egx.com.eg/api/bff/egx/index-constituents?indexName=EGX_SHARIAH",
   "sourceName": "Egyptian Exchange (EGX) — official EGX_SHARIAH constituents API",
-  "collectedAt": "2026-12-06T23:34:38.885014+00:00",
+  "collectedAt": "2026-12-06T23:36:24.626310+00:00",
   "membershipOnly": true,
   "isFatwa": false,
   "automaticShariahApprovalEnabled": false,
