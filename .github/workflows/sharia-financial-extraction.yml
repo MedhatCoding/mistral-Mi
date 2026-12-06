@@ -1,43 +1,48 @@
 name: EGX financial extraction and evidence checks
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "15 6 * * 1-5"
   push:
     branches: [sharia-financial-extraction-v2]
     paths:
+      - "scripts/collect-egx-disclosures.py"
       - "scripts/extract-egx-financials.py"
       - "scripts/evaluate-sharia-screen.py"
-      - "tests/test_sharia_extraction.py"
-      - "tests/test_sharia_screen.py"
+      - "tests/test_*.py"
       - ".github/workflows/sharia-financial-extraction.yml"
 permissions:
   contents: write
 concurrency:
   group: egx-financial-extraction
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Install PDF text extraction library
+      - name: Install browser and PDF extraction libraries
         run: |
           python3 -m venv .venv
-          .venv/bin/pip install --disable-pip-version-check pymupdf
-      - name: Run extraction and screening unit tests
-        run: |
-          .venv/bin/python -m unittest discover -s tests -p "test_sharia*.py" -v
-      - name: Load official disclosure inbox and verified screening inputs
+          .venv/bin/pip install --disable-pip-version-check pymupdf playwright
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Run collector, extraction and screening unit tests
+        run: .venv/bin/python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Collect latest official EGX financial statements
+        run: .venv/bin/python scripts/collect-egx-disclosures.py
+      - name: Load manually verified screening inputs
         run: |
           git fetch origin sharia-data
-          git show FETCH_HEAD:disclosures-inbox.json > disclosures-inbox.json
           mkdir -p sharia-data
           git show FETCH_HEAD:verified-screening-input.json > sharia-data/verified-screening-input.json
       - name: Extract candidate financial statement line items
+        env:
+          EGX_DISCLOSURE_INBOX: sharia-data/disclosures-inbox.json
         run: .venv/bin/python scripts/extract-egx-financials.py
       - name: Calculate evidence-gated ratio screen
         run: .venv/bin/python scripts/evaluate-sharia-screen.py
-      - name: Publish extraction and ratio evidence to sharia-data branch
+      - name: Publish official inbox and audit outputs to sharia-data branch
         if: success()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -52,22 +57,24 @@ jobs:
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git fetch -q origin sharia-data
           git checkout -q -B sharia-data FETCH_HEAD
+          cp "${GITHUB_WORKSPACE}/sharia-data/disclosures-inbox.json" ./disclosures-inbox.json
           cp "${GITHUB_WORKSPACE}/financial-extraction.json" ./financial-extraction.json
           mkdir -p ratio-screen
           cp "${GITHUB_WORKSPACE}/sharia-data/ratio-screen-results.json" ./ratio-screen/results.json
-          git add financial-extraction.json ratio-screen/results.json
+          git add disclosures-inbox.json financial-extraction.json ratio-screen/results.json
           if git diff --cached --quiet; then
-            echo "No extraction evidence changes."
+            echo "No evidence changes."
           else
-            git commit -qm "chore: publish EGX extraction and ratio-screen evidence"
+            git commit -qm "chore: sync EGX filings and publish screening evidence"
             git push -q origin HEAD:sharia-data
           fi
-      - name: Upload auditable extraction and ratio output
+      - name: Upload auditable EGX evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: egx-sharia-screen-evidence
           path: |
+            sharia-data/disclosures-inbox.json
             financial-extraction.json
             sharia-data/ratio-screen-results.json
           if-no-files-found: warn
