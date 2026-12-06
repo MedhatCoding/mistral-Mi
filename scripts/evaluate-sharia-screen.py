@@ -150,7 +150,7 @@ def evaluate_record(record):
     if len(currencies) != 1 or len(units) != 1:
         base["limitations"].append("currency_or_unit_mismatch")
         return base
-    market_cap_date = record.get("marketCapitalizationDate")
+    market_cap_date = record.get("marketCapitalizationDate") or base.get("marketCapitalizationDate")
     try:
         date.fromisoformat(str(market_cap_date))
     except ValueError:
