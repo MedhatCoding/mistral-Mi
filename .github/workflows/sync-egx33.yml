@@ -37,12 +37,12 @@ jobs:
         run: python scripts/sync-egx33-constituents.py
       - name: Commit updated membership snapshot
         run: |
-          if git diff --quiet -- public/data/egx33-constituents.json; then
+          git add -f public/data/egx33-constituents.json
+          if git diff --cached --quiet -- public/data/egx33-constituents.json; then
             echo "No constituent changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/egx33-constituents.json
           git commit -m "data: sync official EGX33 Shariah constituents"
           git push origin HEAD:sharia-financial-extraction-v2
