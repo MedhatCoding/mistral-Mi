@@ -13,7 +13,7 @@ from pathlib import Path
 import sys
 
 INPUT = Path("sharia-data/verified-screening-input.json")
-OUTPUT = Path("sharia-data/ratio-screen-results.json")
+OUTPUT = Path("sharia-data/ratio-screen-results.json")\nSTOCK_UNIVERSE = Path("public/data/egx-listed-stocks.json")\nSTOCK_UNIVERSE_DATA = None
 OFFICIAL_HOSTS = {"beta.egx.com.eg", "www.egx.com.eg", "egx.com.eg"}
 FIELDS = ("interestBearingDebt", "interestTakingDeposits", "prohibitedIncome", "totalIncome", "marketCapitalization")
 THRESHOLDS = {
@@ -22,7 +22,7 @@ THRESHOLDS = {
     "prohibitedIncomePctOfTotalIncome": 5.0,
 }
 
-def evidence_ok(evidence):
+def evidence_ok(evidence, allow_official_api=False):
     if not isinstance(evidence, dict):
         return False
     from urllib.parse import urlparse
@@ -32,10 +32,13 @@ def evidence_ok(evidence):
         and parsed.hostname in OFFICIAL_HOSTS
         and bool(str(evidence.get("page", "")).strip())
         and bool(str(evidence.get("quote", "")).strip())
-        and evidence.get("humanVerified") is True
+        and (
+            evidence.get("humanVerified") is True
+            or (allow_official_api and evidence.get("officialApiVerified") is True)
+        )
     )
 
-def valid_value(item):
+def valid_value(item, allow_official_api=False):
     if not isinstance(item, dict):
         return False
     value = item.get("value")
@@ -46,8 +49,50 @@ def valid_value(item):
         and value >= 0
         and bool(str(item.get("currency", "")).strip())
         and bool(str(item.get("unit", "")).strip())
-        and evidence_ok(item.get("evidence"))
+        and evidence_ok(item.get("evidence"), allow_official_api=allow_official_api)
     )
+
+def official_market_cap_for(record):
+    global STOCK_UNIVERSE_DATA
+    if STOCK_UNIVERSE_DATA is None:
+        if not STOCK_UNIVERSE.exists():
+            return None, "official_stock_universe_missing"
+        STOCK_UNIVERSE_DATA = json.loads(STOCK_UNIVERSE.read_text(encoding="utf-8"))
+    ticker = str(record.get("ticker", "")).strip().upper().removesuffix(".CA")
+    isin = str(record.get("isin", "")).strip().upper()
+    matches = [
+        row for row in STOCK_UNIVERSE_DATA.get("stocks", [])
+        if (ticker and row.get("ticker") == ticker) or (isin and row.get("isin") == isin)
+    ]
+    if len(matches) != 1:
+        return None, "official_market_cap_match_missing_or_ambiguous"
+    row = matches[0]
+    if row.get("marketCapitalizationFresh") is not True:
+        return None, "official_market_cap_stale_or_missing"
+    value = row.get("marketCapitalization")
+    if not isinstance(value, (int, float)) or value <= 0:
+        return None, "official_market_cap_invalid"
+    currency = row.get("marketCapitalizationCurrency")
+    if currency not in ("EGP", "L.E"):
+        return None, "official_market_cap_currency_not_egp"
+    last_trade = str(row.get("lastTradeDate") or "")
+    quote = (
+        f"ISIN={row.get('isin')}; Reuters={row.get('reutersCode')}; "
+        f"marketCap={value}; currency=EGP; lastTradeDate={last_trade}"
+    )
+    return {
+        "value": value,
+        "currency": "EGP",
+        "unit": "EGP",
+        "evidence": {
+            "sourceUrl": "https://beta.egx.com.eg/api/bff/egx/stock-info",
+            "page": "Official EGX stock-info API row",
+            "quote": quote,
+            "officialApiVerified": True,
+            "humanVerified": False,
+            "lastTradeDate": last_trade,
+        },
+    }, None
 
 def pct(numerator, denominator):
     if denominator <= 0:
@@ -62,6 +107,7 @@ def evaluate_record(record):
         "statementType": record.get("statementType"),
         "assessmentStatus": "incomplete",
         "ratios": {},
+        "marketCapitalizationSource": None,
         "businessActivity": {"status": "pending"},
         "limitations": [],
         "finalShariahApproval": None,
@@ -79,8 +125,21 @@ def evaluate_record(record):
         base["limitations"].append("statement_type_missing_or_invalid")
     if any(x in base["limitations"] for x in ("invalid_financial_period_end", "financial_statement_not_verified", "statement_type_missing_or_invalid")):
         return base
-    values = record.get("values", {})
-    missing = [key for key in FIELDS if not valid_value(values.get(key))]
+    values = dict(record.get("values", {}))
+    market_cap_source = "human_verified_input"
+    if not valid_value(values.get("marketCapitalization"), allow_official_api=True):
+        market_cap, market_cap_error = official_market_cap_for(record)
+        if market_cap:
+            values["marketCapitalization"] = market_cap
+            record_market_cap_date = market_cap["evidence"]["lastTradeDate"]
+            base["marketCapitalizationDate"] = record_market_cap_date
+            market_cap_source = "official_EGX_stock_info_API"
+        elif market_cap_error:
+            base["limitations"].append(market_cap_error)
+    missing = [
+        key for key in FIELDS
+        if not valid_value(values.get(key), allow_official_api=(key == "marketCapitalization"))
+    ]
     if missing:
         base["limitations"].append("missing_or_unverified_values:" + ",".join(missing))
         return base
@@ -108,6 +167,7 @@ def evaluate_record(record):
         "interestTakingDepositsPctOfMarketCap": pct(deposits, market_cap),
         "prohibitedIncomePctOfTotalIncome": pct(prohibited, total_income),
     }
+    base["marketCapitalizationSource"] = market_cap_source
     base["ratios"] = {
         key: {"value": round(value, 6), "limit": THRESHOLDS[key], "passesNumericThreshold": value <= THRESHOLDS[key]}
         for key, value in ratios.items()
