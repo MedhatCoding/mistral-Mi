@@ -28,12 +28,26 @@ def main():
             try:
                 if "json" in item["contentType"].lower():
                     body = response.json()
-                    item["body"] = body
-                    item["bodyTruncated"] = False
-                    if len(json.dumps(body, ensure_ascii=False)) > 50000:
-                        item["body"] = {"keys": list(body) if isinstance(body, dict) else None,
-                                        "excerpt": json.dumps(body, ensure_ascii=False)[:50000]}
+                    if parsed.path.endswith("/stock-info") and isinstance(body.get("data"), list):
+                        rows = body["data"]
+                        item["stockInfoSummary"] = {
+                            "success": body.get("success"),
+                            "message": body.get("message"),
+                            "totalCount": body.get("totalCount"),
+                            "dataCount": len(rows),
+                            "uniqueIsinCount": len({x.get("isin") for x in rows if x.get("isin")}),
+                            "uniqueReutersCount": len({x.get("reuters") for x in rows if x.get("reuters")}),
+                            "rowFields": list(rows[0]) if rows else [],
+                            "sample": rows[:5],
+                        }
                         item["bodyTruncated"] = True
+                    else:
+                        item["body"] = body
+                        item["bodyTruncated"] = False
+                        if len(json.dumps(body, ensure_ascii=False)) > 50000:
+                            item["body"] = {"keys": list(body) if isinstance(body, dict) else None,
+                                            "excerpt": json.dumps(body, ensure_ascii=False)[:50000]}
+                            item["bodyTruncated"] = True
             except Exception as exc:
                 item["parseError"] = str(exc)[:300]
             responses.append(item)
