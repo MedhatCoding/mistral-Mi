@@ -18,6 +18,7 @@ type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; 
 type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
 type RatioRow = { ticker: string | null; assessmentStatus: string; ratios: Record<string, { value: number; limit: number; passesNumericThreshold: boolean }>; businessActivity: { status: string }; limitations: string[] };
 type RatioSnapshot = { schemaVersion: number; generatedAt: string | null; recordsProcessed: number; records: RatioRow[]; thresholds: Record<string, number>; automaticShariahApprovalEnabled: false; fatwaIssued: false };
+type ReviewQueueSnapshot = { schemaVersion: number; generatedAt: string | null; candidateCount: number; pendingHumanReviewCount: number; items: unknown[]; automaticShariahApprovalEnabled: false };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
@@ -33,6 +34,7 @@ export default function ShariaSection() {
   const [officialIndexError, setOfficialIndexError] = useState(false);
   const [ratioSnapshot, setRatioSnapshot] = useState<RatioSnapshot | null>(null);
   const [ratioSnapshotError, setRatioSnapshotError] = useState(false);
+  const [reviewQueue, setReviewQueue] = useState<ReviewQueueSnapshot | null>(null);
 
   const load = async () => {
     const [hist, live] = await Promise.all([
@@ -83,6 +85,13 @@ export default function ShariaSection() {
         setRatioSnapshot(data);
       })
       .catch(() => setRatioSnapshotError(true));
+    fetch("/data/sharia-review-queue.json", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
+      .then((data: ReviewQueueSnapshot) => {
+        if (data.schemaVersion !== 1 || !Array.isArray(data.items) || data.automaticShariahApprovalEnabled !== false) throw new Error("invalid review queue");
+        setReviewQueue(data);
+      })
+      .catch(() => setReviewQueue(null));
   }, []);
 
   const calcTahrir = () => {
@@ -142,7 +151,8 @@ export default function ShariaSection() {
             </tr>)}</tbody>
           </table> : <p className="small muted">لم تُسجل بعد قيم مالية موثقة ومراجعة لأي شركة. لا توجد حاليًا نتيجة توافق مالي يمكن اعتمادها.</p>}
         </> : <p className="small muted">{ratioSnapshotError ? "لم تُنشر لقطة فحص موثقة بعد." : "جارٍ تحميل نتائج الفحص..."}</p>}
-        <p className="small muted" style={{ marginTop: 8 }}>كل نسبة مرتبطة بمصدر وصفحة ودليل تمت مراجعته. اجتياز النسب لا يساوي فتوى أو اعتمادًا شرعيًا نهائيًا. <a href="/data/sharia-screening-policy.json" target="_blank" rel="noreferrer">منهجية الفحص</a></p>
+        <p className="small muted" style={{ marginTop: 8 }}>بنود مالية مستخرجة وتنتظر المراجعة البشرية: {reviewQueue ? reviewQueue.pendingHumanReviewCount : "—"} · <a href="/data/sharia-review-queue.json" target="_blank" rel="noreferrer">فتح قائمة أدلة المراجعة</a></p>
+        <p className="small muted">كل نسبة مرتبطة بمصدر وصفحة ودليل تمت مراجعته. اجتياز النسب لا يساوي فتوى أو اعتمادًا شرعيًا نهائيًا. <a href="/data/sharia-screening-policy.json" target="_blank" rel="noreferrer">منهجية الفحص</a></p>
       </div>
 
       <div className="card">
