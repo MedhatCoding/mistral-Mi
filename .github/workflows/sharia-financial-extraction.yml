@@ -65,11 +65,19 @@ jobs:
             exit 0
           fi
           git commit -m "data: update evidence-gated Sharia ratio snapshot"
-          git push origin "HEAD:${GITHUB_REF_NAME}" || {
+          if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
             git fetch origin "${GITHUB_REF_NAME}"
-            git rebase "origin/${GITHUB_REF_NAME}"
+            if ! git rebase "origin/${GITHUB_REF_NAME}"; then
+              for generated in public/data/sharia-screening-results.json public/data/sharia-review-queue.json; do
+                if git ls-files -u -- "$generated" | grep -q .; then
+                  git checkout --theirs -- "$generated"
+                  git add -- "$generated"
+                fi
+              done
+              GIT_EDITOR=true git rebase --continue
+            fi
             git push origin "HEAD:${GITHUB_REF_NAME}"
-          }
+          fi
       - name: Publish official inbox and audit outputs to sharia-data branch
         if: success()
         env:
