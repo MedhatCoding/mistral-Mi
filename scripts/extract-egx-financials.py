@@ -146,8 +146,8 @@ def main():
             pages = text.split("\f")
             first_page = " ".join(pages[0].split())[:2500] if pages else ""
             unit_patterns = [
-                r"EGP\\s*(?:'000|thousand|thousands|million|millions)",
-                r"USD\\s*(?:'000|thousand|thousands|million|millions)",
+                r"EGP\s*(?:'000|thousand|thousands|million|millions)",
+                r"USD\s*(?:'000|thousand|thousands|million|millions)",
                 r"(?:بالألف|بالآلاف|بالمليون|بالملايين)",
                 r"(?:جنيه مصري|دولار أمريكي|ألف جنيه|مليون جنيه)",
             ]
