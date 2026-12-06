@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Compute a documented AAOIFI SS21-style ratio screen from verified inputs.
+
+This tool never issues a halal/haram ruling. Every numeric input must carry
+human-verified official-source evidence; missing or ambiguous data is incomplete.
+"""
+from __future__ import annotations
+import json
+import math
+import re
+from datetime import date
+from pathlib import Path
+import sys
+
+INPUT = Path("sharia-data/verified-screening-input.json")
+OUTPUT = Path("sharia-data/ratio-screen-results.json")
+OFFICIAL_HOSTS = {"beta.egx.com.eg", "www.egx.com.eg", "egx.com.eg"}
+FIELDS = ("interestBearingDebt", "interestTakingDeposits", "prohibitedIncome", "totalIncome", "marketCapitalization")
+THRESHOLDS = {
+    "interestBearingDebtPctOfMarketCap": 30.0,
+    "interestTakingDepositsPctOfMarketCap": 30.0,
+    "prohibitedIncomePctOfTotalIncome": 5.0,
+}
+
+def evidence_ok(evidence):
+    if not isinstance(evidence, dict):
+        return False
+    from urllib.parse import urlparse
+    parsed = urlparse(str(evidence.get("sourceUrl", "")))
+    return (
+        parsed.scheme == "https"
+        and parsed.hostname in OFFICIAL_HOSTS
+        and bool(str(evidence.get("page", "")).strip())
+        and bool(str(evidence.get("quote", "")).strip())
+        and evidence.get("humanVerified") is True
+    )
+
+def valid_value(item):
+    if not isinstance(item, dict):
+        return False
+    value = item.get("value")
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        and value >= 0
+        and bool(str(item.get("currency", "")).strip())
+        and bool(str(item.get("unit", "")).strip())
+        and evidence_ok(item.get("evidence"))
+    )
+
+def pct(numerator, denominator):
+    if denominator <= 0:
+        return None
+    return numerator / denominator * 100.0
+
+def evaluate_record(record):
+    ticker = str(record.get("ticker", "")).strip().upper()
+    base = {
+        "ticker": ticker or None,
+        "financialPeriodEnd": record.get("financialPeriodEnd"),
+        "statementType": record.get("statementType"),
+        "assessmentStatus": "incomplete",
+        "ratios": {},
+        "businessActivity": {"status": "pending"},
+        "limitations": [],
+        "finalShariahApproval": None,
+    }
+    if not ticker:
+        base["limitations"].append("missing_ticker")
+        return base
+    try:
+        date.fromisoformat(str(record.get("financialPeriodEnd", "")))
+    except ValueError:
+        base["limitations"].append("invalid_financial_period_end")
+    if record.get("statementVerification") not in ("audited", "verified"):
+        base["limitations"].append("financial_statement_not_verified")
+    values = record.get("values", {})
+    missing = [key for key in FIELDS if not valid_value(values.get(key))]
+    if missing:
+        base["limitations"].append("missing_or_unverified_values:" + ",".join(missing))
+        return base
+    currencies = {values[key]["currency"].upper() for key in FIELDS}
+    units = {values[key]["unit"].lower() for key in FIELDS}
+    if len(currencies) != 1 or len(units) != 1:
+        base["limitations"].append("currency_or_unit_mismatch")
+        return base
+    market_cap_date = record.get("marketCapitalizationDate")
+    try:
+        date.fromisoformat(str(market_cap_date))
+    except ValueError:
+        base["limitations"].append("invalid_market_capitalization_date")
+        return base
+    debt = values["interestBearingDebt"]["value"]
+    deposits = values["interestTakingDeposits"]["value"]
+    prohibited = values["prohibitedIncome"]["value"]
+    total_income = values["totalIncome"]["value"]
+    market_cap = values["marketCapitalization"]["value"]
+    if market_cap <= 0 or total_income <= 0:
+        base["limitations"].append("non_positive_denominator")
+        return base
+    ratios = {
+        "interestBearingDebtPctOfMarketCap": pct(debt, market_cap),
+        "interestTakingDepositsPctOfMarketCap": pct(deposits, market_cap),
+        "prohibitedIncomePctOfTotalIncome": pct(prohibited, total_income),
+    }
+    base["ratios"] = {
+        key: {"value": round(value, 6), "limit": THRESHOLDS[key], "passesNumericThreshold": value <= THRESHOLDS[key]}
+        for key, value in ratios.items()
+    }
+    activity = record.get("businessActivity", {})
+    activity_status = activity.get("reviewStatus")
+    if activity_status == "reviewed_permissible" and evidence_ok(activity.get("evidence")):
+        base["businessActivity"] = {"status": "reviewed_permissible", "evidence": activity["evidence"]}
+    elif activity_status == "prohibited" and evidence_ok(activity.get("evidence")):
+        base["businessActivity"] = {"status": "prohibited", "evidence": activity["evidence"]}
+    else:
+        base["businessActivity"] = {"status": "pending"}
+        base["limitations"].append("business_activity_review_missing")
+    all_ratios_pass = all(x["passesNumericThreshold"] for x in base["ratios"].values())
+    any_ratio_fail = any(not x["passesNumericThreshold"] for x in base["ratios"].values())
+    if any_ratio_fail or base["businessActivity"]["status"] == "prohibited":
+        base["assessmentStatus"] = "screen_failed"
+    elif all_ratios_pass and base["businessActivity"]["status"] == "reviewed_permissible" and not base["limitations"]:
+        base["assessmentStatus"] = "screen_passes_numeric_and_documented_activity_review"
+        base["limitations"].append("requires_independent_sharia_scholar_review")
+    else:
+        base["assessmentStatus"] = "incomplete"
+    return base
+
+def main():
+    if not INPUT.exists():
+        raise SystemExit(f"Missing verified screening input: {INPUT}")
+    source = json.loads(INPUT.read_text(encoding="utf-8"))
+    records = [evaluate_record(x) for x in source.get("records", [])]
+    result = {
+        "schemaVersion": 1,
+        "generatedAt": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "methodology": "AAOIFI Sharia Standard No. 21, items 3/4/1-3/4/5; ratio screen only",
+        "thresholds": THRESHOLDS,
+        "recordsProcessed": len(records),
+        "records": records,
+        "automaticShariahApprovalEnabled": False,
+        "fatwaIssued": False,
+        "policyNotes": [
+            "The standard refers to the last budget or verified financial position (item 3/4/5).",
+            "No 12-quarter average market-cap rule is added by this implementation.",
+            "The result is a screening aid, not a fatwa or final Shariah certification.",
+        ],
+    }
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Records evaluated: {len(records)}")
+    print(f"Screen passes requiring scholar review: {sum(x['assessmentStatus'] == 'screen_passes_numeric_and_documented_activity_review' for x in records)}")
+    print(f"Screen failed: {sum(x['assessmentStatus'] == 'screen_failed' for x in records)}")
+    print(f"Incomplete: {sum(x['assessmentStatus'] == 'incomplete' for x in records)}")
+
+if __name__ == "__main__":
+    main()
