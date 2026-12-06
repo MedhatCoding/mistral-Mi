@@ -21,8 +21,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: sharia-financial-extraction-v2
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -45,4 +43,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "data: sync official EGX33 Shariah constituents"
-          git push origin HEAD:sharia-financial-extraction-v2
+          git push origin "HEAD:${GITHUB_REF_NAME}" || {
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          }
