@@ -84,12 +84,10 @@ def main():
                 headers={"Origin": BASE, "Referer": BASE + "/ar/media-center?tab=financials"},
                 timeout=60000,
             )
-            probe_body = probe.json()
-            reports.append({
-                "extendedRangeProbe": {
-                    "request": {"interval": 50, "pageNumber": 1, "pageSize": 100,
-                                "dateFrom": probe_start, "dateTo": probe_end},
-                    "status": probe.status,
+            probe_text = probe.text()
+            try:
+                probe_body = json.loads(probe_text)
+                probe_info = {
                     "success": probe_body.get("success"),
                     "totalCount": probe_body.get("totalCount"),
                     "pageNumber": probe_body.get("pageNumber"),
@@ -97,6 +95,16 @@ def main():
                     "totalPages": probe_body.get("totalPages"),
                     "recordCount": len(probe_body.get("data", [])),
                     "sample": probe_body.get("data", [])[:2],
+                }
+            except Exception:
+                probe_info = {"bodyExcerpt": probe_text[:3000]}
+            reports.append({
+                "extendedRangeProbe": {
+                    "request": {"interval": 50, "pageNumber": 1, "pageSize": 100,
+                                "dateFrom": probe_start, "dateTo": probe_end},
+                    "status": probe.status,
+                    "contentType": probe.headers.get("content-type", ""),
+                    **probe_info,
                 }
             })
         except Exception as exc:
