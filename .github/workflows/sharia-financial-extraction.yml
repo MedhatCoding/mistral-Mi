@@ -8,7 +8,7 @@ on:
     paths:
       - "scripts/collect-egx-disclosures.py"
       - "scripts/extract-egx-financials.py"
-      - "scripts/evaluate-sharia-screen.py"
+      - "scripts/evaluate-sharia-screen.py"\n      - "scripts/build-sharia-review-queue.py"
       - "tests/test_*.py"
       - ".github/workflows/sharia-financial-extraction.yml"
 permissions:
@@ -41,6 +41,10 @@ jobs:
         env:
           EGX_DISCLOSURE_INBOX: sharia-data/disclosures-inbox.json
         run: .venv/bin/python scripts/extract-egx-financials.py
+      - name: Build human-review queue with PDF evidence
+        run: |
+          .venv/bin/python scripts/build-sharia-review-queue.py
+          cp sharia-data/screening-review-queue.json public/data/sharia-review-queue.json
       - name: Calculate evidence-gated ratio screen
         run: |
           .venv/bin/python scripts/evaluate-sharia-screen.py
@@ -54,7 +58,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f public/data/sharia-screening-results.json
+          git add -f public/data/sharia-screening-results.json public/data/sharia-review-queue.json
           if git diff --cached --quiet; then
             echo "No public screening snapshot changes."
             exit 0
@@ -82,9 +86,10 @@ jobs:
           git checkout -q -B sharia-data FETCH_HEAD
           cp "${GITHUB_WORKSPACE}/sharia-data/disclosures-inbox.json" ./disclosures-inbox.json
           cp "${GITHUB_WORKSPACE}/financial-extraction.json" ./financial-extraction.json
-          mkdir -p ratio-screen
+          mkdir -p ratio-screen review-queue
           cp "${GITHUB_WORKSPACE}/sharia-data/ratio-screen-results.json" ./ratio-screen/results.json
-          git add disclosures-inbox.json financial-extraction.json ratio-screen/results.json
+          cp "${GITHUB_WORKSPACE}/sharia-data/screening-review-queue.json" ./review-queue/queue.json
+          git add disclosures-inbox.json financial-extraction.json ratio-screen/results.json review-queue/queue.json
           if git diff --cached --quiet; then
             echo "No evidence changes."
           else
@@ -100,5 +105,6 @@ jobs:
             sharia-data/disclosures-inbox.json
             financial-extraction.json
             sharia-data/ratio-screen-results.json
+            sharia-data/screening-review-queue.json
           if-no-files-found: warn
           retention-days: 30
