@@ -29,13 +29,14 @@ jobs:
           .venv/bin/python -m playwright install --with-deps chromium
       - name: Run collector, extraction and screening unit tests
         run: .venv/bin/python -m unittest discover -s tests -p "test_*.py" -v
-      - name: Collect latest official EGX financial statements
-        run: .venv/bin/python scripts/collect-egx-disclosures.py
-      - name: Load manually verified screening inputs
+      - name: Load previous official filings and manually verified screening inputs
         run: |
           git fetch origin sharia-data
           mkdir -p sharia-data
+          git show FETCH_HEAD:disclosures-inbox.json > sharia-data/previous-disclosures-inbox.json
           git show FETCH_HEAD:verified-screening-input.json > sharia-data/verified-screening-input.json
+      - name: Collect latest official EGX financial statements
+        run: .venv/bin/python scripts/collect-egx-disclosures.py
       - name: Extract candidate financial statement line items
         env:
           EGX_DISCLOSURE_INBOX: sharia-data/disclosures-inbox.json
