@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Extract auditable candidate line items from official EGX PDF attachments.
+
+This is an evidence-extraction stage, not a Sharia approval engine. It keeps
+all numeric candidates with page/line evidence and refuses to choose a period,
+unit, or ratio when the source is ambiguous.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+INBOX = Path(os.getenv("EGX_DISCLOSURE_INBOX", "disclosures-inbox.json"))
+OUT = Path(os.getenv("EGX_EXTRACTION_OUT", "financial-extraction.json"))
+MAX_PDF_BYTES = 25 * 1024 * 1024
+
+LABELS = {
+    "total_revenue": [
+        r"\btotal revenue\b", r"\brevenue from operations\b", r"\bnet sales\b",
+        r"إجمالي الإيرادات", r"إيرادات النشاط", r"إجمالي المبيعات",
+    ],
+    "interest_income": [
+        r"\binterest income\b", r"\binterest revenue\b", r"إيرادات الفوائد",
+        r"دخل الفوائد", r"عوائد الودائع",
+    ],
+    "interest_bearing_debt": [
+        r"\bshort.?term borrowings\b", r"\blong.?term borrowings\b",
+        r"\bbank loans\b", r"\bbank overdrafts\b", r"\binterest.?bearing loans\b",
+        r"قروض بنكية", r"تسهيلات ائتمانية", r"قروض وتسهيلات",
+        r"سحب على المكشوف",
+    ],
+    "interest_bearing_deposits": [
+        r"\binterest.?bearing deposits\b", r"\btime deposits\b",
+        r"\bdeposits at banks\b", r"ودائع لأجل", r"ودائع بفائدة",
+    ],
+}
+COMPILED = {k: [re.compile(p, re.I) for p in v] for k, v in LABELS.items()}
+ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+NUM_RE = re.compile(r"(?<![A-Za-z])\(?-?\d[\d\s,٬.٫]*(?:\d)?\)?")
+
+def normalize_digits(s: str) -> str:
+    return s.translate(ARABIC_DIGITS).replace("٬", ",").replace("٫", ".")
+
+def parse_number(token: str):
+    raw = normalize_digits(token).strip().replace(" ", "")
+    negative = raw.startswith("(") and raw.endswith(")")
+    raw = raw.strip("()")
+    if not raw:
+        return None
+    if "," in raw and "." in raw:
+        if raw.rfind(".") > raw.rfind(","):
+            raw = raw.replace(",", "")
+        else:
+            raw = raw.replace(".", "").replace(",", ".")
+    elif "," in raw:
+        tail = raw.rsplit(",", 1)[-1]
+        raw = raw.replace(",", ".") if len(tail) in (1, 2) else raw.replace(",", "")
+    try:
+        value = float(raw)
+        return -value if negative else value
+    except ValueError:
+        return None
+
+def extract_numbers(line: str):
+    found = []
+    for match in NUM_RE.finditer(normalize_digits(line)):
+        value = parse_number(match.group(0))
+        if value is not None:
+            found.append({"raw": match.group(0), "value": value})
+    return found
+
+def pdf_text(url: str) -> tuple[str, str | None]:
+    parsed = urllib.parse.urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or not (host == "egx.com.eg" or host.endswith(".egx.com.eg")):
+        return "", "attachment_host_not_official_egx"
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; EGX-Financial-Extractor/1.0)",
+        "Accept": "application/pdf,*/*",
+    })
+    try:
+        with urllib.request.urlopen(request, timeout=45) as response:
+            data = response.read(MAX_PDF_BYTES + 1)
+        if len(data) > MAX_PDF_BYTES:
+            return "", "pdf_exceeds_25mb_limit"
+        if not data.startswith(b"%PDF"):
+            return "", "attachment_is_not_pdf"
+        with tempfile.NamedTemporaryFile(suffix=".pdf") as tmp:
+            tmp.write(data)
+            tmp.flush()
+            proc = subprocess.run(
+                ["pdftotext", "-layout", "-enc", "UTF-8", tmp.name, "-"],
+                capture_output=True, text=True, timeout=60,
+            )
+        if proc.returncode != 0:
+            return "", "pdftotext_failed"
+        if len(proc.stdout.strip()) < 80:
+            return "", "pdf_has_no_extractable_text_ocr_required"
+        return proc.stdout, None
+    except Exception as exc:
+        return "", f"download_or_parse_error:{type(exc).__name__}:{str(exc)[:180]}"
+
+def collect_candidates(text: str):
+    rows = {key: [] for key in LABELS}
+    for page_no, page in enumerate(text.split("\f"), start=1):
+        for line_no, line in enumerate(page.splitlines(), start=1):
+            clean = " ".join(line.split())
+            if len(clean) < 4:
+                continue
+            numbers = extract_numbers(clean)
+            if not numbers:
+                continue
+            for key, patterns in COMPILED.items():
+                if any(p.search(clean) for p in patterns):
+                    rows[key].append({
+                        "page": page_no,
+                        "line": line_no,
+                        "rawText": clean[:500],
+                        "numericCandidates": numbers[:8],
+                        "candidateCount": len(numbers),
+                        "selectionStatus": "requires_period_and_unit_review",
+                    })
+    return {k: v for k, v in rows.items() if v}
+
+def main():
+    if not INBOX.exists():
+        raise SystemExit(f"Missing disclosure inbox: {INBOX}")
+    inbox = json.loads(INBOX.read_text(encoding="utf-8"))
+    records_out = []
+    for record in inbox.get("records", []):
+        attachment_results = []
+        for attachment in record.get("attachments", []):
+            url = attachment.get("url", "")
+            text, error = pdf_text(url)
+            if error:
+                attachment_results.append({
+                    "url": url, "label": attachment.get("label"),
+                    "status": "unavailable", "error": error,
+                })
+                continue
+            candidates = collect_candidates(text)
+            attachment_results.append({
+                "url": url, "label": attachment.get("label"),
+                "status": "extracted_candidate_lines" if candidates else "no_recognized_line_items",
+                "pageCount": len(text.split("\f")),
+                "candidateLineItems": candidates,
+                "sourceTextSha256": __import__("hashlib").sha256(text.encode("utf-8")).hexdigest(),
+            })
+        has_candidates = any(x.get("candidateLineItems") for x in attachment_results)
+        records_out.append({
+            "disclosureId": record.get("id"),
+            "disclosureUrl": record.get("url"),
+            "title": record.get("title"),
+            "companySymbols": record.get("companySymbols", []),
+            "attachments": attachment_results,
+            "extractionStatus": "candidate_values_extracted_review_required" if has_candidates else "no_verifiable_financial_values",
+            "marketCapitalization": None,
+            "ratios": None,
+            "screeningStatus": "insufficient_data",
+            "approval": None,
+            "reviewRequired": True,
+        })
+    result = {
+        "schemaVersion": 1,
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "sourceInbox": str(INBOX),
+        "method": "pdftotext -layout; label-based candidate extraction with page and line evidence",
+        "recordsProcessed": len(records_out),
+        "records": records_out,
+        "screeningPolicy": {
+            "reference": "AAOIFI Sharia Standard No. 21 (methodology reference only)",
+            "automaticApprovalEnabled": False,
+            "ratiosComputed": False,
+            "reason": "Current-period selection, units, interest-bearing classification, market capitalization, full non-permissible income, and business-activity review are not independently verified.",
+        },
+    }
+    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Financial extraction records: {len(records_out)}")
+    print(f"Records with candidate line items: {sum(r['extractionStatus'] == 'candidate_values_extracted_review_required' for r in records_out)}")
+    print(f"Output: {OUT}")
+
+if __name__ == "__main__":
+    main()
