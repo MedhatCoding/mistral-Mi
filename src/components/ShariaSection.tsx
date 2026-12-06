@@ -15,7 +15,9 @@ type Quote = { ticker: string; price?: number; open?: number; high?: number; low
 type Live = { quotes: Quote[] };
 type V = { sc: number; rec: string };
 type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string; egxShariahFlag: string };
-type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };\ntype RatioRow = { ticker: string | null; assessmentStatus: string; ratios: Record<string, { value: number; limit: number; passesNumericThreshold: boolean }>; businessActivity: { status: string }; limitations: string[] };\ntype RatioSnapshot = { schemaVersion: number; generatedAt: string; recordsProcessed: number; records: RatioRow[]; thresholds: Record<string, number>; automaticShariahApprovalEnabled: false; fatwaIssued: false };
+type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
+type RatioRow = { ticker: string | null; assessmentStatus: string; ratios: Record<string, { value: number; limit: number; passesNumericThreshold: boolean }>; businessActivity: { status: string }; limitations: string[] };
+type RatioSnapshot = { schemaVersion: number; generatedAt: string; recordsProcessed: number; records: RatioRow[]; thresholds: Record<string, number>; automaticShariahApprovalEnabled: false; fatwaIssued: false };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
@@ -28,7 +30,9 @@ export default function ShariaSection() {
   const [rate, setRate] = useState("");
   const [tahrir, setTahrir] = useState("");
   const [officialIndex, setOfficialIndex] = useState<OfficialIndexSnapshot | null>(null);
-  const [officialIndexError, setOfficialIndexError] = useState(false);\n  const [ratioSnapshot, setRatioSnapshot] = useState<RatioSnapshot | null>(null);\n  const [ratioSnapshotError, setRatioSnapshotError] = useState(false);
+  const [officialIndexError, setOfficialIndexError] = useState(false);
+  const [ratioSnapshot, setRatioSnapshot] = useState<RatioSnapshot | null>(null);
+  const [ratioSnapshotError, setRatioSnapshotError] = useState(false);
 
   const load = async () => {
     const [hist, live] = await Promise.all([
@@ -71,7 +75,14 @@ export default function ShariaSection() {
         if (data.schemaVersion !== 2 || !Array.isArray(data.constituents) || data.securityCount !== data.constituents.length || data.distinctIsinCount !== data.constituents.length || data.automaticShariahApprovalEnabled !== false || data.isFatwa !== false) throw new Error("invalid snapshot");
         setOfficialIndex(data);
       })
-      .catch(() => setOfficialIndexError(true));\n    fetch("/data/sharia-screening-results.json", { cache: "no-store" })\n      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })\n      .then((data: RatioSnapshot) => {\n        if (data.schemaVersion !== 1 || !Array.isArray(data.records) || data.automaticShariahApprovalEnabled !== false || data.fatwaIssued !== false) throw new Error("invalid ratio snapshot");\n        setRatioSnapshot(data);\n      })\n      .catch(() => setRatioSnapshotError(true));
+      .catch(() => setOfficialIndexError(true));
+    fetch("/data/sharia-screening-results.json", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
+      .then((data: RatioSnapshot) => {
+        if (data.schemaVersion !== 1 || !Array.isArray(data.records) || data.automaticShariahApprovalEnabled !== false || data.fatwaIssued !== false) throw new Error("invalid ratio snapshot");
+        setRatioSnapshot(data);
+      })
+      .catch(() => setRatioSnapshotError(true));
   }, []);
 
   const calcTahrir = () => {
@@ -98,14 +109,16 @@ export default function ShariaSection() {
           <span className="muted small">{officialIndex ? new Date(officialIndex.collectedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}</span>
         </div>
         {officialIndex ? <>
-          <p className="small muted">سجلات الأوراق المالية: {officialIndex.securityCount} · أرقام ISIN المختلفة: {officialIndex.distinctIsinCount} · المصدر: EGX</p>\n          <p className="small muted">تم التحقق من {officialIndex.securityCount} سجلًا في استجابة API، ومطابقة {officialIndex.pageEvidence.visibleDomRowsVerified} صفًا ظاهرًا مع جدول البورصة.</p>
+          <p className="small muted">سجلات الأوراق المالية: {officialIndex.securityCount} · أرقام ISIN المختلفة: {officialIndex.distinctIsinCount} · المصدر: EGX</p>
+          <p className="small muted">تم التحقق من {officialIndex.securityCount} سجلًا في استجابة API، ومطابقة {officialIndex.pageEvidence.visibleDomRowsVerified} صفًا ظاهرًا مع جدول البورصة.</p>
           <table style={{ marginTop: 8 }}>
             <thead><tr><th>الشركة</th><th>الرمز</th><th>ISIN</th></tr></thead>
             <tbody>{officialIndex.constituents.map(item => <tr key={item.isin + item.ticker}>
               <td><b>{item.companyName}</b></td><td className="num">{item.ticker}</td><td className="num">{item.isin}</td>
             </tr>)}</tbody>
           </table>
-          <p className="muted small" style={{ marginTop: 8 }}>هذه عضوية وعلامة المصدر الرسمي لدى EGX فقط؛ ليست فتوى مستقلة أو فحصًا للنسب المالية أو توصية شراء أو بيع.</p>\n          <a className="small" href={officialIndex.source} target="_blank" rel="noreferrer">فتح صفحة المكونات الرسمية في البورصة</a>
+          <p className="muted small" style={{ marginTop: 8 }}>هذه عضوية وعلامة المصدر الرسمي لدى EGX فقط؛ ليست فتوى مستقلة أو فحصًا للنسب المالية أو توصية شراء أو بيع.</p>
+          <a className="small" href={officialIndex.source} target="_blank" rel="noreferrer">فتح صفحة المكونات الرسمية في البورصة</a>
         </> : <p className="small muted">{officialIndexError ? "لم تُنشر لقطة موثقة بعد. لن نعرض قائمة ثابتة على أنها القائمة الحالية." : "جارٍ تحميل القائمة الرسمية..."}</p>}
         <p className="small muted" style={{ marginTop: 8 }}>الأسهم خارج EGX33: غير مُقيّمة بواسطة هذا المؤشر؛ يلزم فحص مستقل قبل أي تصنيف.</p>
       </div>
