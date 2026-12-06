@@ -18,7 +18,7 @@ type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; 
 type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
 type RatioRow = { ticker: string | null; assessmentStatus: string; ratios: Record<string, { value: number; limit: number; passesNumericThreshold: boolean }>; businessActivity: { status: string }; limitations: string[] };
 type RatioSnapshot = { schemaVersion: number; generatedAt: string | null; recordsProcessed: number; records: RatioRow[]; thresholds: Record<string, number>; automaticShariahApprovalEnabled: false; fatwaIssued: false };
-type ReviewQueueSnapshot = { schemaVersion: number; generatedAt: string | null; candidateCount: number; pendingHumanReviewCount: number; items: unknown[]; automaticShariahApprovalEnabled: false };
+type ReviewQueueSnapshot = { schemaVersion: number; generatedAt: string | null; candidateCount: number; pendingHumanReviewCount: number; financialDisclosureCount: number; pdfAttachmentCount: number; pdfUnavailableCount: number; ocrRequiredCount: number; downloadErrorCounts: Record<string, number>; items: unknown[]; automaticShariahApprovalEnabled: false };
 type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
@@ -173,7 +173,7 @@ export default function ShariaSection() {
             </tr>)}</tbody>
           </table> : <p className="small muted">لم تُسجل بعد قيم مالية موثقة ومراجعة لأي شركة. لا توجد حاليًا نتيجة توافق مالي يمكن اعتمادها.</p>}
         </> : <p className="small muted">{ratioSnapshotError ? "لم تُنشر لقطة فحص موثقة بعد." : "جارٍ تحميل نتائج الفحص..."}</p>}
-        <p className="small muted" style={{ marginTop: 8 }}>بنود مالية مستخرجة وتنتظر المراجعة البشرية: {reviewQueue ? reviewQueue.pendingHumanReviewCount : "—"} · <a href="/data/sharia-review-queue.json" target="_blank" rel="noreferrer">فتح قائمة أدلة المراجعة</a></p>
+        <p className="small muted" style={{ marginTop: 8 }}>إفصاحات مالية مجمعة: {reviewQueue ? reviewQueue.financialDisclosureCount : "—"} · ملفات PDF غير متاحة حاليًا: {reviewQueue ? reviewQueue.pdfUnavailableCount : "—"} · بنود مرشحة للمراجعة: {reviewQueue ? reviewQueue.pendingHumanReviewCount : "—"} · <a href="/data/sharia-review-queue.json" target="_blank" rel="noreferrer">فتح قائمة أدلة المراجعة</a></p>
         <p className="small muted">كل نسبة مرتبطة بمصدر وصفحة ودليل تمت مراجعته. اجتياز النسب لا يساوي فتوى أو اعتمادًا شرعيًا نهائيًا. <a href="/data/sharia-screening-policy.json" target="_blank" rel="noreferrer">منهجية الفحص</a></p>
       </div>
 
