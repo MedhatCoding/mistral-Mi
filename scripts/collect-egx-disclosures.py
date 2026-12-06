@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect official EGX financial-statement filings and PDF attachment links."""
+"""Collect official EGX financial-statement filings from the page's real API call."""
 from __future__ import annotations
 import hashlib
 import json
@@ -13,8 +13,7 @@ BASE = "https://beta.egx.com.eg"
 PAGE = BASE + "/ar/media-center?tab=financials"
 API = BASE + "/api/bff/egx/financial-statements-filter"
 OUT = Path("sharia-data/disclosures-inbox.json")
-WINDOW_DAYS = 365
-PAGE_SIZE = 100
+PREVIOUS = Path("sharia-data/previous-disclosures-inbox.json")
 MAX_PAGES = 100
 ISIN_RE = re.compile(r"\b(EGS[A-Z0-9]{9})\b", re.I)
 TICKER_RE = re.compile(r"\b([A-Z0-9]{2,8})\.CA\b", re.I)
@@ -25,16 +24,13 @@ class AnchorParser(HTMLParser):
         self.links = []
         self._href = None
         self._text = []
-
     def handle_starttag(self, tag, attrs):
         if tag.lower() == "a":
             self._href = dict(attrs).get("href")
             self._text = []
-
     def handle_data(self, data):
         if self._href is not None:
             self._text.append(data)
-
     def handle_endtag(self, tag):
         if tag.lower() == "a" and self._href is not None:
             self.links.append({"href": self._href, "label": " ".join(" ".join(self._text).split())})
@@ -44,8 +40,7 @@ class AnchorParser(HTMLParser):
 def official_pdf_attachments(html: str):
     parser = AnchorParser()
     parser.feed(html or "")
-    out = []
-    seen = set()
+    out, seen = [], set()
     for link in parser.links:
         url = urljoin(BASE, link["href"] or "")
         parsed = urlparse(url)
@@ -53,17 +48,15 @@ def official_pdf_attachments(html: str):
             continue
         if not parsed.path.lower().startswith("/downloads/bulletins/") or not parsed.path.lower().endswith(".pdf"):
             continue
-        if url in seen:
-            continue
-        seen.add(url)
-        out.append({"url": url, "label": link["label"]})
+        if url not in seen:
+            seen.add(url)
+            out.append({"url": url, "label": link["label"]})
     return out
 
 def parse_date(value: str):
-    value = (value or "").strip()
     for fmt in ("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y"):
         try:
-            return datetime.strptime(value, fmt).date().isoformat()
+            return datetime.strptime((value or "").strip(), fmt).date().isoformat()
         except ValueError:
             pass
     return None
@@ -135,78 +128,98 @@ def normalize_payload(payload):
 
 def main():
     from playwright.sync_api import sync_playwright
-    end_date = date.today()
-    start_date = end_date - timedelta(days=WINDOW_DAYS)
-    payload = {"interval": 50, "pageNumber": 1, "pageSize": PAGE_SIZE,
-               "dateFrom": start_date.isoformat(), "dateTo": end_date.isoformat()}
-    collected = []
+    captured = []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(locale="ar-EG")
+        def capture(response):
+            if response.url.split("?")[0] != API or response.request.method != "POST":
+                return
+            try:
+                body = response.json()
+                request_payload = response.request.post_data_json
+                captured.append({"status": response.status, "payload": body, "request": request_payload})
+            except Exception:
+                return
+        page.on("response", capture)
         response = page.goto(PAGE, wait_until="domcontentloaded", timeout=90000)
         if not response or response.status != 200:
             raise RuntimeError("Official EGX financial statements page did not load")
-        page.wait_for_timeout(2500)
-        page_response = page.request.post(
-            API, data=payload,
-            headers={"Origin": BASE, "Referer": PAGE},
-            timeout=60000,
-        )
-        if page_response.status != 200:
-            raise RuntimeError(f"Official EGX financial statements API returned HTTP {page_response.status}")
-        first = page_response.json()
-        if first.get("success") is not True:
-            raise RuntimeError(f"Official EGX financial statements API error: {first.get('message')}")
-        total_pages = first.get("totalPages")
-        if not isinstance(total_pages, int) or total_pages < 1 or total_pages > MAX_PAGES:
-            raise RuntimeError(f"Unexpected EGX totalPages: {total_pages!r}")
-        if first.get("pageNumber") not in (1, None):
-            raise RuntimeError("EGX first page response pageNumber mismatch")
-        collected.extend(normalize_payload(first))
+        page.wait_for_timeout(7000)
+        if not captured:
+            raise RuntimeError("The official EGX page did not produce its financial-statements API response")
+        first = captured[-1]
+        if first["status"] != 200:
+            raise RuntimeError(f"Official EGX financial-statements API returned HTTP {first['status']}")
+        request_payload = first["request"]
+        if not isinstance(request_payload, dict) or not all(k in request_payload for k in ("pageNumber", "pageSize", "dateFrom", "dateTo")):
+            raise RuntimeError("EGX financial API request schema was not captured")
+        payload = first["payload"]
+        total_pages = payload.get("totalPages")
+        if payload.get("success") is not True or not isinstance(total_pages, int) or not 1 <= total_pages <= MAX_PAGES:
+            raise RuntimeError(f"Unexpected EGX financial API pagination metadata: {payload!r}")
+        raw_rows = list(payload.get("data", []))
         for page_no in range(2, total_pages + 1):
-            next_payload = dict(payload, pageNumber=page_no)
-            result = page.request.post(API, data=next_payload,
-                headers={"Origin": BASE, "Referer": PAGE}, timeout=60000)
-            if result.status != 200:
-                raise RuntimeError(f"EGX page {page_no} returned HTTP {result.status}")
-            body = result.json()
-            if body.get("success") is not True or body.get("pageNumber") != page_no:
-                raise RuntimeError(f"EGX page {page_no} response failed validation")
-            collected.extend(normalize_payload(body))
+            next_payload = dict(request_payload, pageNumber=page_no)
+            result = page.evaluate("""async ({api, body}) => {
+              const response = await fetch(api, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'same-origin',
+                body: JSON.stringify(body)
+              });
+              const text = await response.text();
+              let json = null;
+              try { json = JSON.parse(text); } catch {}
+              return {status: response.status, json, text: text.slice(0, 1000)};
+            }""", {"api": API, "body": next_payload})
+            body = result.get("json")
+            if result.get("status") != 200 or not isinstance(body, dict) or body.get("success") is not True or body.get("pageNumber") != page_no:
+                raise RuntimeError(f"EGX pagination request {page_no} failed: {result!r}")
+            raw_rows.extend(body.get("data", []))
         browser.close()
-    ids = [x["id"] for x in collected]
-    if len(ids) != len(set(ids)):
-        raise RuntimeError("Duplicate official filing IDs found across EGX pages")
-    api_total = first["totalCount"]
-    if len(collected) != api_total:
-        raise RuntimeError(f"Incomplete EGX archive: collected {len(collected)} of {api_total}")
-    records = [x for x in collected if x["attachments"]]
+    expected = payload.get("totalCount")
+    if not isinstance(expected, int) or len(raw_rows) != expected:
+        raise RuntimeError(f"Incomplete EGX result: collected {len(raw_rows)} of {expected}")
+    fresh = [normalize_record(row) for row in raw_rows]
+    previous = []
+    if PREVIOUS.exists():
+        try:
+            previous = json.loads(PREVIOUS.read_text(encoding="utf-8")).get("records", [])
+        except Exception as exc:
+            raise RuntimeError(f"Existing official inbox could not be read safely: {exc}")
+    by_id = {str(row.get("id")): row for row in previous if row.get("id")}
+    for row in fresh:
+        if row["attachments"]:
+            by_id[row["id"]] = row
+    records = sorted(by_id.values(), key=lambda x: x.get("publishedAt") or "", reverse=True)
     output = {
         "schemaVersion": 2,
         "source": "Egyptian Exchange official financial statements filter API",
         "sourceApi": API,
         "sourcePage": PAGE,
         "collectedAt": datetime.now(timezone.utc).isoformat(),
-        "dateRange": {"from": start_date.isoformat(), "to": end_date.isoformat()},
+        "requestDateRange": {"from": request_payload.get("dateFrom"), "to": request_payload.get("dateTo")},
         "collector": "scripts/collect-egx-disclosures.py",
-        "methodology": "Official EGX financial statements API; PDF attachment links are retained with metadata and not treated as approved financial values.",
-        "discoveredCount": len(collected),
+        "methodology": "Captured the actual official EGX financial-statements API response; preserved official PDF attachment URLs and filing metadata. No financial values are approved by collection.",
+        "discoveredThisRun": len(raw_rows),
+        "discoveredCount": len(records),
         "financialDisclosureCount": len(records),
         "records": records,
         "filteredCandidates": [
-            {"id": x["id"], "title": x["title"], "reason": "No official EGX PDF attachment link found in the API record."}
-            for x in collected if not x["attachments"]
+            {"id": row["id"], "title": row["title"], "reason": "No official EGX PDF attachment link found in the API record."}
+            for row in fresh if not row["attachments"]
         ],
         "safety": {
             "automaticApprovalEnabled": False,
-            "reason": "Collection only. Financial statement extraction, classification of interest-bearing items, market-cap denominators, activity review and independent Sharia review remain separate.",
+            "reason": "Collection only. Financial statement extraction, interest-bearing classification, market-cap denominators, business-activity review and independent Sharia review remain separate.",
         },
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"EGX official financial statement records: {len(collected)}")
-    print(f"Records with official PDF attachments: {len(records)}")
-    print(f"Date range: {start_date.isoformat()} to {end_date.isoformat()}")
+    print(f"EGX financial statements received this run: {len(raw_rows)}")
+    print(f"Historical official filings retained: {len(records)}")
+    print(f"Current EGX date filter: {request_payload.get('dateFrom')} to {request_payload.get('dateTo')}")
 
 if __name__ == "__main__":
     main()
