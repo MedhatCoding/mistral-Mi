@@ -174,6 +174,7 @@ export default function ShariaSection() {
           <span className="muted small">{combinedUniverse ? new Date(combinedUniverse.generatedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}</span>
         </div>
         {combinedUniverse ? <>
+          {combinedUniverse.publicationStatus !== "complete" && <p className="small muted" style={{ lineHeight: 1.8 }}>حالة اللقطة: تحتاج استكمال مطابقة ({combinedUniverse.sourceReconciliationIssues.length} مرجعًا غير مربوط بسجل EGX). القائمة أدناه تعرض هذه المراجع منفصلة ولا تضيفها إلى عدد الأوراق المقيدة.</p>}
           <p className="small muted" style={{ lineHeight: 1.8 }}>نعتمد EGX33 وقائمة بويبيان كمرجعين خارجيين موثوقين للتوافق الشرعي. يحتفظ التطبيق بعضوية كل مصدر منفصلة حتى لا ينسب اعتماد أحدهما للآخر. السهم الموجود في أي منهما يظهر كمدرج في ذلك المرجع؛ وعدم وجوده في الاثنين لا يعني تلقائيًا أنه غير متوافق.</p>
           <div className="grid grid-3">
             <div><strong className="num">{NF(combinedUniverse.counts.boubyanReferenceEntries)}</strong><div className="small muted">قائمة بويبيان</div></div>
