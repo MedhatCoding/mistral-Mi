@@ -1,4 +1,4 @@
-start 2026-11-30T00:32:00.723065+00:00
+start 2026-12-07T00:25:56.839389+00:00
 ACGC samples: 1130
 ETEL samples: 1130
 OCDI samples: 1130
@@ -49,11 +49,11 @@ TAQA fetch failed: <HTTPError 404: 'Not Found'>
 TAQA samples: 0
 MNHD fetch failed: <HTTPError 404: 'Not Found'>
 MNHD samples: 0
-total: 49720 (relative-median label, kept 49720/49729) symbols: 44 span: 2022-02-22 -> 2026-10-28
-walk-forward fold 1: auc=0.501 train_n=9944 test_n=9944
-walk-forward fold 2: auc=0.526 train_n=19888 test_n=9944
-walk-forward fold 3: auc=0.517 train_n=29832 test_n=9944
-walk-forward fold 4: auc=0.527 train_n=39776 test_n=9944
-walk-forward mean auc: 0.518
-platt calibration: {"a": 0.5577, "b": -0.0409}
-model v8 written - trees: 12 nodes: 732 acc: 51.0 auc: 0.516 wf_auc: 0.518 platt: {"a": 0.5577, "b": -0.0409} cal buckets: 2
+total: 49720 (relative-median label, kept 49720/49729) symbols: 44 span: 2022-03-01 -> 2026-11-04
+walk-forward fold 1: auc=0.498 train_n=9944 test_n=9944
+walk-forward fold 2: auc=0.536 train_n=19888 test_n=9944
+walk-forward fold 3: auc=0.525 train_n=29832 test_n=9944
+walk-forward fold 4: auc=0.534 train_n=39776 test_n=9944
+walk-forward mean auc: 0.523
+platt calibration: {"a": 0.412, "b": -0.0499}
+model v8 written - trees: 14 nodes: 854 acc: 51.3 auc: 0.528 wf_auc: 0.523 platt: {"a": 0.412, "b": -0.0499} cal buckets: 2
