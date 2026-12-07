@@ -82,6 +82,7 @@ export default function SyncCard() {
     try {
       const r = await fetch("/api/sync", { headers: { "Authorization": "Bearer " + accessToken }, cache: "no-store" });
       const j = await r.json();
+      if (!r.ok) throw new Error((j && j.error) || "HTTP " + r.status);
       if (!j || !j.blob) throw new Error("مفيش نسخة على السحابة لسه — ارفع واحدة الأول.");
       const data = await decryptBackup(pass, j.blob);
       let n = 0;
