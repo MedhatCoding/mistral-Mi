@@ -126,7 +126,7 @@ export default function ShariaSection() {
     <main style={{ maxWidth: 960, margin: "0 auto", padding: 16, display: "grid", gap: 14 }}>
       <div className="card">
         <div className="row-between">
-          <h3>☪️ قسم الشريعة — EGX33 + المتوافق خارج المؤشر</h3>
+          <h3>☪️ قسم الشريعة — مرجعا EGX33 وبويبيان</h3>
           <span className="muted small">{at ? (stale ? "💾 " : "🛰️ ") + timeAgoAr(at) : ""}</span>
         </div>
         <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
