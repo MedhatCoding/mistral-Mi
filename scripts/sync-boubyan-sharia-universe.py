@@ -6,17 +6,58 @@ parsed, unique, and within a plausible list size.
 """
 from __future__ import annotations
 import hashlib, json, re, urllib.request
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlparse
 from datetime import datetime, timezone
 from pathlib import Path
 import fitz
 
-SOURCE_URL = "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf"
+SOURCE_PAGE = "https://boubyancapital.com/brokerage/"
+SOURCE_URL = "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf"  # Last verified fallback.
 OUTPUT = Path("public/data/boubyan-sharia-universe.json")
 TRIANGLE_TICKERS = {"ADIB", "AITG", "AMIA", "ASHC", "BTFH", "FAIT", "FAITA", "GIHD"}
 NEW_ENTRANTS = {"ABUK", "ADCI"}
 ROW_RE = re.compile(r"(?<!\d)(\d{1,3})\s+(.{3,220}?)\s+([A-Z]{3,5})\s+(.{0,220}?)\s+\1(?!\d)", re.S)
 
-def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None):
+
+class BoubyanLinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+        self.href = None
+        self.text = []
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "a":
+            self.href = dict(attrs).get("href")
+            self.text = []
+    def handle_data(self, data):
+        if self.href is not None:
+            self.text.append(data)
+    def handle_endtag(self, tag):
+        if tag.lower() == "a" and self.href is not None:
+            self.links.append((self.href, " ".join(" ".join(self.text).split())))
+            self.href, self.text = None, []
+
+def discover_source_pdf():
+    request = urllib.request.Request(SOURCE_PAGE, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(request, timeout=45) as response:
+        if response.status != 200:
+            raise RuntimeError(f"Boubyan brokerage page returned HTTP {response.status}")
+        html = response.read().decode("utf-8", errors="replace")
+    parser = BoubyanLinkParser()
+    parser.feed(html)
+    candidates = []
+    for href, label in parser.links:
+        url = urljoin(SOURCE_PAGE, href or "")
+        parsed = urlparse(url)
+        label_l = label.casefold()
+        if parsed.scheme == "https" and parsed.hostname in {"boubyancapital.com", "www.boubyancapital.com"} and parsed.path.lower().endswith(".pdf") and ("egypt" in label_l or "مصر" in label):
+            candidates.append(url)
+    if not candidates:
+        raise RuntimeError("Could not find the Egypt Sharia-compliant stocks PDF link on Boubyan's official brokerage page")
+    return candidates[0]
+
+def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None, source_url: str = SOURCE_URL):
     document = fitz.open(stream=pdf_bytes, filetype="pdf")
     text = " ".join(page.get_text("text", sort=True) for page in document)
     text = re.sub(r"\s+", " ", text)
@@ -54,7 +95,7 @@ def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None):
     return {
         "schemaVersion": 1,
         "source": "Boubyan Capital — List of Sharia Compliant Companies available for trading on the Egyptian Exchange",
-        "sourceUrl": SOURCE_URL,
+        "sourceUrl": source_url,
         "sourceName": "Boubyan Capital Sharia Advisory Board",
         "issueDate": issue_date,
         "period": quarter.group(1).upper(),
@@ -92,12 +133,13 @@ def reconcile(snapshot, egx_universe):
     return snapshot
 
 def main():
-    request = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; ShariaScreenBot/1.0)"})
+    source_url = discover_source_pdf()
+    request = urllib.request.Request(source_url, headers={"User-Agent": "Mozilla/5.0 (compatible; ShariaScreenBot/1.0)"})
     with urllib.request.urlopen(request, timeout=45) as response:
         if response.status != 200 or "pdf" not in response.headers.get("Content-Type", "").lower():
             raise RuntimeError(f"Boubyan source did not return a PDF: HTTP {response.status}")
         pdf_bytes = response.read()
-    snapshot = parse_boubyan_pdf(pdf_bytes)
+    snapshot = parse_boubyan_pdf(pdf_bytes, source_url=source_url)
     egx_path = Path("public/data/egx-listed-stocks.json")
     if not egx_path.exists():
         raise RuntimeError("Official EGX listed-equity snapshot is required for reconciliation")
