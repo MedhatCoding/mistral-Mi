@@ -69,6 +69,18 @@ class FinancialFilingsTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "repeated cursor URL"):
             mod.collect("secret", self.egx, Fake())
 
+    def test_quota_exhaustion_becomes_optional_source_status(self):
+        result = mod.quota_fallback(RuntimeError(
+            'FinancialFilings returned HTTP 429: {"type":"quota_limit_exceeded"}'
+        ))
+        self.assertEqual(result["status"], "quota_exceeded")
+        self.assertEqual(result["recordsFetched"], 0)
+        self.assertFalse(result["safety"]["eligibleForRatioExtraction"])
+
+    def test_non_quota_errors_are_not_suppressed(self):
+        result = mod.quota_fallback(RuntimeError("FinancialFilings returned HTTP 500"))
+        self.assertIsNone(result)
+
     def test_paginated_list_payload(self):
         rows, next_url = mod.rows_from_payload({"results": [[{"id": 1}], [{"id": 2}]], "next": None})
         self.assertEqual([x["id"] for x in rows], [1, 2])
