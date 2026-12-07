@@ -7,14 +7,15 @@ before a record can be queued for further source verification.
 """
 from __future__ import annotations
 import json, os, urllib.parse, urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 BASE = "https://api.financialreports.eu"
 OUTPUT = Path("sharia-data/financialfilings-secondary-inbox.json")
+PREVIOUS = Path("sharia-data/previous-financialfilings-secondary-inbox.json")
 EGX_FILE = Path("public/data/egx-listed-stocks.json")
 PAGE_SIZE = 100  # Conservative per-request batch; continue via opaque cursor.
-MAX_PAGES = 1000
+MAX_PAGES = 5  # Hard budget: at most 5 metadata-list credits per workflow run.
 
 def request_json(url, api_key):
     req = urllib.request.Request(url, headers={
@@ -102,6 +103,7 @@ def collect(api_key, egx_universe, fetch=request_json):
     url = BASE + "/filings/?" + query
     all_rows = []
     visited_urls = set()
+    next_url = None
     for page_number in range(1, MAX_PAGES + 1):
         # Follow the provider's opaque cursor URL unchanged. Never synthesize
         # page numbers: offset pagination can repeat/overflow on large datasets.
@@ -121,8 +123,7 @@ def collect(api_key, egx_universe, fetch=request_json):
         ):
             raise ValueError("Provider pagination returned an unexpected URL")
         url = next_url
-    else:
-        raise RuntimeError(f"FinancialFilings pagination exceeded safety limit of {MAX_PAGES} cursor pages")
+    pagination_truncated = bool(next_url)
     records = [normalize_filing(row, egx_by_isin) for row in all_rows if isinstance(row, dict)]
     # Retain only Egypt issuer records; the endpoint filter is checked rather than trusted.
     records = [x for x in records if x["companyCountryCode"] == "EG"]
@@ -134,6 +135,8 @@ def collect(api_key, egx_universe, fetch=request_json):
         "providerDocumentation": "https://financialfilings.com/developers/reference/",
         "coverageFilter": {"countries": "EG"},
         "recordsFetched": len(records),
+        "paginationTruncated": pagination_truncated,
+        "maxListRequestsPerRun": MAX_PAGES,
         "matchedCurrentEgxCount": sum(x["egxMatchStatus"] == "matched_by_isin" for x in records),
         "unmatchedProviderCount": sum(x["egxMatchStatus"] != "matched_by_isin" for x in records),
         "records": records,
@@ -171,6 +174,29 @@ def quota_fallback(exc):
         "retryAfter": "2027-01-01"
     }
 
+
+def quota_cooldown(previous, today=None):
+    """Skip billed metadata calls until the provider's published monthly reset."""
+    if not isinstance(previous, dict) or previous.get("status") != "quota_exceeded":
+        return None
+    retry_after = previous.get("retryAfter")
+    try:
+        reset_date = date.fromisoformat(str(retry_after))
+    except (TypeError, ValueError):
+        return None
+    today = today or datetime.now(timezone.utc).date()
+    if today >= reset_date:
+        return None
+    result = dict(previous)
+    result["generatedAt"] = datetime.now(timezone.utc).isoformat()
+    result["requestSkippedDueToQuotaCooldown"] = True
+    result["safety"] = dict(result.get("safety") or {})
+    result["safety"]["note"] = (
+        "No FinancialFilings request was made: the previous quota response says "
+        f"the monthly allowance resets on {retry_after}. Official EGX collection continues."
+    )
+    return result
+
 def main():
     api_key = os.environ.get("FINANCIALFILINGS_API_KEY", "").strip()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -189,14 +215,24 @@ def main():
         if not EGX_FILE.exists():
             raise RuntimeError("Official EGX universe missing; refusing to collect without ISIN reconciliation")
         egx = json.loads(EGX_FILE.read_text(encoding="utf-8"))
-        try:
-            result = collect(api_key, egx)
-            result["status"] = "connected"
-        except RuntimeError as exc:
-            result = quota_fallback(exc)
-            if result is None:
-                raise
-            print("WARNING: FinancialFilings monthly quota exhausted; continuing with official EGX sources.")
+        previous = {}
+        if PREVIOUS.exists():
+            try:
+                previous = json.loads(PREVIOUS.read_text(encoding="utf-8"))
+            except Exception as exc:
+                raise RuntimeError(f"Previous FinancialFilings quota state could not be read safely: {exc}")
+        result = quota_cooldown(previous)
+        if result is not None:
+            print(f"FinancialFilings quota cooldown active until {result['retryAfter']}; no provider request made.")
+        else:
+            try:
+                result = collect(api_key, egx)
+                result["status"] = "connected"
+            except RuntimeError as exc:
+                result = quota_fallback(exc)
+                if result is None:
+                    raise
+                print("WARNING: FinancialFilings monthly quota exhausted; continuing with official EGX sources.")
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"FinancialFilings status: {result['status']}; filings: {result.get('recordsFetched', 0)}; EGX ISIN matches: {result.get('matchedCurrentEgxCount', 0)}")
 
