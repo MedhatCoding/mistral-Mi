@@ -49,7 +49,7 @@ export default function StocksAllCard() {
     (!shOnly || shariaSet.has(x.t)) &&
     (sector === "all" || x.s === sector) &&
     (!q || x.t.includes(q) || x.n.indexOf(q) > -1)
-  ), [q, sector, shOnly]);
+  ), [q, sector, shOnly, shariaSet]);
 
   return (
     <div className="card">
@@ -78,7 +78,7 @@ export default function StocksAllCard() {
               <td className="num">{x.t}</td>
               <td className="muted small">{x.s}</td>
               <td className="num">{prices[x.t] ? NF(prices[x.t].p) : (x.p != null ? NF(x.p) + ' *' : "—")}</td>
-              <td>{SHARIA.includes(x.t) ? <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>☪️ {PURIFY[x.t] != null ? "تطهير " + PURIFY[x.t] + "%" : "متوافق"}</span> : <span className="muted small">—</span>}</td>
+              <td>{shariaSet.has(x.t) ? <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>☪️ {[boubyanSet.has(x.t) ? "بويبيان" : "", egx33Set.has(x.t) ? "EGX33" : ""].filter(Boolean).join(" + ")}</span> : <span className="muted small">—</span>}</td>
             </tr>
           ))}
         </tbody>
