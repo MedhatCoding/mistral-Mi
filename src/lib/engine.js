@@ -52,4 +52,3 @@ export function analyze(hist){
     risk:(ag/p*100)>4?"عالية":((ag/p*100)>2.5?"متوسطة":"منخفضة"),
     stop:Math.round((p-2*ag)*1000)/1000,t1:Math.round((p+3*ag)*1000)/1000,t2:Math.max(res,p+5*ag),sma20:s20,sma50:s50,rsiArr:r,macdArr:m,closes:c};
 }
-\n
