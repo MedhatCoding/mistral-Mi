@@ -28,7 +28,10 @@
     "inBothSources": 25,
     "boubyanOnly": 86,
     "egx33Only": 9,
-    "unmatchedSourceIdentities": 22
+    "unmatchedSourceIdentities": 22,
+    "egxFeedMatchedSecurities": 265,
+    "boubyanEntriesUnmatchedInEgxStockInfoFeed": 22,
+    "boubyanEntriesListedAsAvailableForTradingBySource": 22
   },
   "changeDetection": {
     "baselineAvailable": true,
@@ -80,7 +83,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38191C010",
@@ -101,7 +105,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": true,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS72AQ1C016",
@@ -115,7 +120,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS697S1C015",
@@ -129,7 +135,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3E2F1C011",
@@ -143,7 +150,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS32221C011",
@@ -167,7 +175,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:ACRO",
@@ -188,7 +197,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Acrowmisr for Metallic Scaffoldings and Frameworks SAE",
+      "boubyanCompanyNameArabic": "اكرو مصر للسقالات والسقالات المعدنية",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS7D5P1C019",
@@ -202,7 +217,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38321C013",
@@ -223,7 +239,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": true,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60111C019",
@@ -247,7 +264,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30221C013",
@@ -261,7 +279,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69021C011",
@@ -275,7 +294,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30471C014",
@@ -296,7 +316,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65R01C015",
@@ -310,7 +331,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS071L1C018",
@@ -324,7 +346,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS21351C019",
@@ -338,7 +361,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:AITG",
@@ -359,7 +383,13 @@
       "boubyanOperatingAccordingToShariahProvisions": true,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Assiut Islamic National Trade and Development SAE",
+      "boubyanCompanyNameArabic": "اسيوط الاسلامية الوطنية للتجارة والتنمية",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "TICKER:AIVCB",
@@ -380,7 +410,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Al Arafa for Investment and Consultancies SAE",
+      "boubyanCompanyNameArabic": "شركة العرفة للاستثمارات والاستشارات ش.م.م",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS30211C014",
@@ -394,7 +430,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS42111C012",
@@ -408,7 +445,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3D031C018",
@@ -429,7 +467,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS66DU1C015",
@@ -443,7 +482,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS675S1C011",
@@ -464,7 +504,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS72081C010",
@@ -485,7 +526,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS67221C019",
@@ -506,7 +548,8 @@
       "boubyanOperatingAccordingToShariahProvisions": true,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3E1E1C013",
@@ -520,7 +563,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS380P1C010",
@@ -544,7 +588,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C6P1C019",
@@ -558,7 +603,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:APPC",
@@ -579,7 +625,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Advanced Pharmaceutical Packaging Company SAE",
+      "boubyanCompanyNameArabic": "العبوات الدوائية المتطورة",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS3A0Y1C018",
@@ -593,7 +645,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS32331C018",
@@ -614,7 +667,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS694A1C018",
@@ -628,7 +682,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C0O1C016",
@@ -652,7 +707,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65211C012",
@@ -666,7 +722,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:ARPI",
@@ -687,7 +744,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Arabian Rocks Plastic Industries SAE",
+      "boubyanCompanyNameArabic": "شركة الصخور العربية للصناعات البلاستيكية",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "TICKER:ARVA",
@@ -708,7 +771,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Arab Valves Co SAE",
+      "boubyanCompanyNameArabic": "العربية للمحابس",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS10001C013",
@@ -722,7 +791,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:ASHC",
@@ -743,7 +813,13 @@
       "boubyanOperatingAccordingToShariahProvisions": true,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "EDRs of Al Salam Holding Co",
+      "boubyanCompanyNameArabic": "شركة مجموعة السلام القابضة ش.م.ك.ع",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS691L1C018",
@@ -757,7 +833,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS676N1C015",
@@ -778,7 +855,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3D0C1C018",
@@ -802,7 +880,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38341C011",
@@ -823,7 +902,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS691T1C010",
@@ -837,7 +917,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38171C012",
@@ -858,7 +939,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS656M1C010",
@@ -872,7 +954,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS600K1C019",
@@ -886,7 +969,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS691G1C015",
@@ -907,7 +991,8 @@
       "boubyanOperatingAccordingToShariahProvisions": true,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS72201C014",
@@ -928,7 +1013,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60231C015",
@@ -942,7 +1028,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS73541C012",
@@ -956,7 +1043,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS73541P048",
@@ -970,7 +1058,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS651B1C018",
@@ -984,7 +1073,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30401C011",
@@ -998,7 +1088,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C151C015",
@@ -1012,7 +1103,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS672I2C014",
@@ -1026,7 +1118,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS691D1C018",
@@ -1040,7 +1133,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60041C018",
@@ -1054,7 +1148,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65541C012",
@@ -1075,7 +1170,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS729J1C018",
@@ -1099,7 +1195,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS738I1C018",
@@ -1113,7 +1210,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60121C018",
@@ -1127,7 +1225,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65511C015",
@@ -1141,7 +1240,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30581C010",
@@ -1162,7 +1262,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38391C016",
@@ -1183,7 +1284,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS698X1C017",
@@ -1197,7 +1299,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS23141C012",
@@ -1218,7 +1321,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS44031C010",
@@ -1232,7 +1336,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65081C019",
@@ -1253,7 +1358,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS42121C011",
@@ -1267,7 +1373,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:DCRC",
@@ -1288,7 +1395,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Delta Co for Construction and Rebuilding SAE",
+      "boubyanCompanyNameArabic": "دلتا للانشاء والتعمير",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS63031C016",
@@ -1302,7 +1415,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS74F71C015",
@@ -1323,7 +1437,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30031C016",
@@ -1337,7 +1452,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:DPKP",
@@ -1358,7 +1474,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "DBK Pharmaceutical SAE",
+      "boubyanCompanyNameArabic": "شركة دي بي كي للصناعات الدوائية ش.م.م",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS33321C018",
@@ -1372,7 +1494,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS370W1C013",
@@ -1386,7 +1509,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65771C015",
@@ -1407,7 +1531,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS681D1C010",
@@ -1421,7 +1546,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS37091C013",
@@ -1435,7 +1561,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS68181C014",
@@ -1449,7 +1576,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C071C015",
@@ -1463,7 +1591,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30351C018",
@@ -1484,7 +1613,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3G111C015",
@@ -1498,7 +1628,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS72FL1C016",
@@ -1512,7 +1643,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3D0A1C010",
@@ -1526,7 +1658,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38381C017",
@@ -1547,7 +1680,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS305I1C011",
@@ -1571,7 +1705,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS743O1C013",
@@ -1589,7 +1724,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3E181C010",
@@ -1613,7 +1749,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS39011C019",
@@ -1637,7 +1774,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60182C010",
@@ -1651,7 +1789,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38201C017",
@@ -1665,7 +1804,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65861C014",
@@ -1679,7 +1819,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70311C013",
@@ -1693,7 +1834,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS694B1C017",
@@ -1707,7 +1849,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS48022C015",
@@ -1721,7 +1864,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70431C019",
@@ -1735,7 +1879,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69491M015",
@@ -1749,7 +1894,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65341C017",
@@ -1763,7 +1909,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3E1Z2C016",
@@ -1777,7 +1924,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3G231C011",
@@ -1791,7 +1939,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65071C010",
@@ -1812,7 +1961,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS300L1C011",
@@ -1833,7 +1983,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65091C018",
@@ -1847,7 +1998,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70R91C016",
@@ -1861,7 +2013,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS673Y1C015",
@@ -1875,7 +2028,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:EMRI",
@@ -1896,7 +2050,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Emerald for Real Estate Investments",
+      "boubyanCompanyNameArabic": "Emerald for Real Estate Investments",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS3F021C017",
@@ -1917,7 +2077,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65621C012",
@@ -1931,7 +2092,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS39022C016",
@@ -1945,7 +2107,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS681I1C015",
@@ -1959,7 +2122,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS02211C018",
@@ -1980,7 +2144,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS360A1C011",
@@ -2001,7 +2166,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS48031C016",
@@ -2019,7 +2185,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS42051C010",
@@ -2043,7 +2210,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60241C014",
@@ -2057,7 +2225,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60321C014",
@@ -2081,7 +2250,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60322C012",
@@ -2105,7 +2275,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3I0S1C019",
@@ -2119,7 +2290,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS385S1C012",
@@ -2133,7 +2305,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS745L1C014",
@@ -2147,7 +2320,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS673T1C012",
@@ -2161,7 +2335,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3JM11C012",
@@ -2175,7 +2350,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS51LQ1C018",
@@ -2189,7 +2365,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS21541C015",
@@ -2210,7 +2387,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS07DR1C012",
@@ -2231,7 +2409,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65461C013",
@@ -2252,7 +2431,8 @@
       "boubyanOperatingAccordingToShariahProvisions": true,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS46051C016",
@@ -2273,7 +2453,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS540S1C014",
@@ -2291,7 +2472,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS213S1C010",
@@ -2305,7 +2487,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70342C018",
@@ -2319,7 +2502,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69261C013",
@@ -2333,7 +2517,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69921C012",
@@ -2347,7 +2532,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30441C017",
@@ -2368,7 +2554,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS59U92C011",
@@ -2382,7 +2569,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:GTHE",
@@ -2403,7 +2591,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Global Telecom Holding SAE",
+      "boubyanCompanyNameArabic": "جلوبال تيلكوم القابضة",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS32161C019",
@@ -2417,7 +2611,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS924Q1C012",
@@ -2431,7 +2626,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS59231C018",
@@ -2445,7 +2641,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60301C016",
@@ -2459,7 +2656,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65591C017",
@@ -2473,7 +2671,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69101C011",
@@ -2487,7 +2686,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS520D1C015",
@@ -2505,7 +2705,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS67191C014",
@@ -2519,7 +2720,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS67001C015",
@@ -2533,7 +2735,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:IDHC",
@@ -2554,7 +2757,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Integrated Diagnostics Holdings PLC",
+      "boubyanCompanyNameArabic": "Integrated Diagnostics Holdings PLC",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS214Q1C011",
@@ -2568,7 +2777,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS22171C010",
@@ -2589,7 +2799,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS07061C012",
@@ -2613,7 +2824,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS01041C010",
@@ -2634,7 +2846,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3D061C015",
@@ -2655,7 +2868,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS02021C011",
@@ -2676,7 +2890,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS102S1C014",
@@ -2697,7 +2912,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS512O1C012",
@@ -2715,7 +2931,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30901C010",
@@ -2739,7 +2956,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS33061C010",
@@ -2760,7 +2978,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS696Z1C017",
@@ -2774,7 +2993,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C6Q1C018",
@@ -2788,7 +3008,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS07911C018",
@@ -2802,7 +3023,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS924O1C014",
@@ -2816,7 +3038,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS02291C010",
@@ -2830,7 +3053,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69011C012",
@@ -2844,7 +3068,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38411C012",
@@ -2858,7 +3083,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C161C014",
@@ -2882,7 +3108,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS07661C019",
@@ -2896,7 +3123,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS739Z1C016",
@@ -2917,7 +3145,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65571C019",
@@ -2941,7 +3170,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS221V1C015",
@@ -2962,7 +3192,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C371C019",
@@ -2983,7 +3214,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C391C017",
@@ -3007,7 +3239,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS7D971C011",
@@ -3028,7 +3261,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C001C012",
@@ -3042,7 +3276,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65441C015",
@@ -3056,7 +3291,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C4L1C015",
@@ -3077,7 +3313,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS39061C014",
@@ -3098,7 +3335,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS53051C016",
@@ -3112,7 +3350,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70081C012",
@@ -3126,7 +3365,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38211C016",
@@ -3147,7 +3387,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30361C017",
@@ -3168,7 +3409,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS380G1C011",
@@ -3182,7 +3424,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS79031C018",
@@ -3196,7 +3439,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS632D1C010",
@@ -3210,7 +3454,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70P91C010",
@@ -3224,7 +3469,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS651F1C014",
@@ -3238,7 +3484,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS729F1C012",
@@ -3259,7 +3506,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS44012C010",
@@ -3280,7 +3528,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS63041C015",
@@ -3294,7 +3543,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38421C011",
@@ -3308,7 +3558,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38351C010",
@@ -3322,7 +3573,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS02091C014",
@@ -3346,7 +3598,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS78021C010",
@@ -3360,7 +3613,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS75011C014",
@@ -3384,7 +3638,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69182C011",
@@ -3398,7 +3653,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS370O1C013",
@@ -3412,7 +3668,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69191C012",
@@ -3426,7 +3683,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS220N1C016",
@@ -3440,7 +3698,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS23111C015",
@@ -3454,7 +3713,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:NCEM",
@@ -3475,7 +3735,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "National Cement Co SAE",
+      "boubyanCompanyNameArabic": "National Cement Co SAE",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "TICKER:NCGC",
@@ -3496,7 +3762,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Nile Cotton Ginning SAE",
+      "boubyanCompanyNameArabic": "شركة النيل لحليج الاقطان",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "TICKER:NDRL",
@@ -3517,7 +3789,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "National Drilling Co SAE",
+      "boubyanCompanyNameArabic": "الحفر الوطنية",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS735N2C012",
@@ -3531,7 +3809,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS52041C018",
@@ -3552,7 +3831,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS5ACC1C014",
@@ -3566,7 +3846,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65131C012",
@@ -3580,7 +3861,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS72011C017",
@@ -3594,7 +3876,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38331C012",
@@ -3615,7 +3898,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS14041C015",
@@ -3629,7 +3913,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:NOAF",
@@ -3650,7 +3935,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "North Africa Company for Real Estate Investment SAE",
+      "boubyanCompanyNameArabic": "North Africa Company for Real Estate Investment SAE",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS65551C011",
@@ -3664,7 +3955,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS699Z1C014",
@@ -3678,7 +3970,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65851C015",
@@ -3696,7 +3989,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS380R1C018",
@@ -3710,7 +4004,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS67181C015",
@@ -3724,7 +4019,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS696S1C016",
@@ -3738,7 +4034,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS693V1C014",
@@ -3752,7 +4049,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30AL1C012",
@@ -3766,7 +4064,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS95001C011",
@@ -3790,7 +4089,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70321C012",
@@ -3808,7 +4108,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS33041C012",
@@ -3826,7 +4127,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:PACH",
@@ -3847,7 +4149,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Paints and Chemical Industries Co SAE",
+      "boubyanCompanyNameArabic": "البويات والصناعات الكيماوية - باكين",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS38081C013",
@@ -3861,7 +4169,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS655L1C012",
@@ -3885,7 +4194,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS72XL1C014",
@@ -3899,7 +4209,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70331C011",
@@ -3913,7 +4224,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3J7D2C015",
@@ -3927,7 +4239,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS42101C013",
@@ -3941,7 +4254,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS02051C018",
@@ -3955,7 +4269,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C111C019",
@@ -3969,7 +4284,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS21FW1C015",
@@ -3990,7 +4306,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS691A1C011",
@@ -4004,7 +4321,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60081C014",
@@ -4018,7 +4336,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS74191C015",
@@ -4042,7 +4361,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS36021C011",
@@ -4056,7 +4376,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS690C1C010",
@@ -4070,7 +4391,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS381B1C015",
@@ -4094,7 +4416,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70281C018",
@@ -4108,7 +4431,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65011C016",
@@ -4129,7 +4453,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70271C019",
@@ -4143,7 +4468,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3A221C018",
@@ -4164,7 +4490,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60142C014",
@@ -4178,7 +4505,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS60101C010",
@@ -4202,7 +4530,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C401C014",
@@ -4223,7 +4552,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30411C010",
@@ -4237,7 +4567,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS740C1C010",
@@ -4251,7 +4582,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70571C012",
@@ -4265,7 +4597,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS67031C012",
@@ -4279,7 +4612,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS67032C010",
@@ -4293,7 +4627,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38361C019",
@@ -4307,7 +4642,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C9X1C016",
@@ -4321,7 +4657,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS36091C014",
@@ -4335,7 +4672,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS103V1C018",
@@ -4349,7 +4687,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS382M1C011",
@@ -4370,7 +4709,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS380S1C017",
@@ -4394,7 +4734,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:SMCS",
@@ -4415,7 +4756,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Samcrete Egypt Engineers and Constructors SAE",
+      "boubyanCompanyNameArabic": "سامكريت مصر - مهندسون ومقاولون اسهم ممتازة",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS51191C012",
@@ -4436,7 +4783,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30291C016",
@@ -4450,7 +4798,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS70H02C014",
@@ -4464,7 +4813,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS32041C013",
@@ -4485,7 +4835,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS73BR1C013",
@@ -4506,7 +4857,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69AC1C017",
@@ -4520,7 +4872,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:SUCE",
@@ -4541,7 +4894,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Suez Cement Company SAE",
+      "boubyanCompanyNameArabic": "السويس للاسمنت",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS30201C015",
@@ -4562,7 +4921,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3C351C011",
@@ -4583,7 +4943,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3G0Z1C014",
@@ -4604,7 +4965,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS597R1C017",
@@ -4625,7 +4987,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS21EB1C011",
@@ -4639,7 +5002,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS490S1C014",
@@ -4653,7 +5017,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS691S1C011",
@@ -4671,7 +5036,8 @@
       "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:TRSI",
@@ -4692,7 +5058,12 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Tenth of Ramadan Spinning Industries",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS79072C012",
@@ -4706,7 +5077,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS7D231C010",
@@ -4720,7 +5092,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS67331C016",
@@ -4734,7 +5107,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS600M1C017",
@@ -4748,7 +5122,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS30451C016",
@@ -4762,7 +5137,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS21531C016",
@@ -4776,7 +5152,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38161C013",
@@ -4790,7 +5167,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS65061C011",
@@ -4804,7 +5182,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS505Z1C018",
@@ -4818,7 +5197,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69082C013",
@@ -4832,7 +5212,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS69081C023",
@@ -4846,7 +5227,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "TICKER:VODE",
@@ -4867,7 +5249,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Vodafone Egypt Telecommunications Co SAE",
+      "boubyanCompanyNameArabic": "شركة فودافون مصر للاتصالات ش.م.م",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "TICKER:WATP",
@@ -4888,7 +5276,13 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": true
+      "requiresIdentityReview": true,
+      "egxStockInfoFeedMatched": false,
+      "boubyanCompanyName": "Modern Waterproofing Co SAE",
+      "boubyanCompanyNameArabic": "الحديثة للمواد العازلة-مودرن (بيتومود)",
+      "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026",
+      "egxFeedMatchStatus": "not_found_in_current_egx_stock_info_feed",
+      "identityReviewReason": "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
     },
     {
       "identity": "ISIN:EGS30421C019",
@@ -4902,7 +5296,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS01071C017",
@@ -4916,7 +5311,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS3E7F1C016",
@@ -4930,7 +5326,8 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS38251C012",
@@ -4951,7 +5348,8 @@
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
       "referenceStatus": "boubyan_only",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     },
     {
       "identity": "ISIN:EGS21171C011",
@@ -4965,7 +5363,15 @@
       "egx33Member": false,
       "sourceMembership": [],
       "referenceStatus": "neither_reference",
-      "requiresIdentityReview": false
+      "requiresIdentityReview": false,
+      "egxStockInfoFeedMatched": true
     }
+  ],
+  "egxListedFieldDefinition": "egxListed means matched in the current EGX stock-info API snapshot only. False means feed-unmatched; it does not mean unlisted or delisted. Boubyan Q3 2026 separately identifies its listed companies as available for trading on EGX.",
+  "notes": [
+    "The 22 Boubyan Q3 2026 entries not matched by the EGX stock-info API must not be described as unlisted or delisted.",
+    "Boubyan's source title explicitly says its list contains companies available for trading on EGX as of Q3 2026. The original English and Arabic company names are preserved per ticker.",
+    "An unresolved EGX feed identity is tracked separately and still requires reconciliation against EGX's official listing records / security identifiers.",
+    "egxListed is retained for compatibility but means matched in the current EGX stock-info feed, not an authoritative determination of legal listing status."
   ]
 }
