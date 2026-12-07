@@ -17,7 +17,7 @@ SOURCE_URL = "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-
 OUTPUT = Path("public/data/boubyan-sharia-universe.json")
 TRIANGLE_TICKERS = {"ADIB", "AITG", "AMIA", "ASHC", "BTFH", "FAIT", "FAITA", "GIHD"}
 NEW_ENTRANTS = {"ABUK", "ADCI"}
-ROW_RE = re.compile(r"^\\s*(\\d{1,3})\\s+(.{3,220}?)\\s+([A-Z]{3,5})\\s+(.{0,220}?)\\s+\\1\\s*$")
+ROW_RE = re.compile(r"^\s*(\d{1,3})\s+(.{3,220}?)\s+([A-Z]{3,5})\s+(.{0,220}?)\s+\\1\s*$")
 
 
 class BoubyanLinkParser(HTMLParser):
@@ -60,7 +60,7 @@ def discover_source_pdf():
 def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None, source_url: str = SOURCE_URL):
     document = fitz.open(stream=pdf_bytes, filetype="pdf")
     page_texts = [page.get_text("text", sort=True) for page in document]
-    text = re.sub(r"\\s+", " ", " ".join(page_texts))
+    text = re.sub(r"\s+", " ", " ".join(page_texts))
     matches = []
     seen = set()
     for page_text in page_texts:
