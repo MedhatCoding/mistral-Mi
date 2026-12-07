@@ -1,0 +1,1135 @@
+{
+  "schemaVersion": 1,
+  "source": "Boubyan Capital — List of Sharia Compliant Companies available for trading on the Egyptian Exchange",
+  "sourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
+  "sourceName": "Boubyan Capital Sharia Advisory Board",
+  "issueDate": "2026-11-22",
+  "period": "Q3 2026",
+  "collectedAt": "2026-12-07T00:08:45.725000+00:00",
+  "pdfSha256": "4b77af2b30064f945b2bcba1586e1bb2765c3c4c99d932a97dcce452ec87872f",
+  "totalCompanies": 111,
+  "entries": [
+    {
+      "number": 1,
+      "ticker": "AALR",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS01081C016",
+      "egxCompanyName": "General Company For Land Reclamation,Development & Reconstru",
+      "isEGX33Member": false
+    },
+    {
+      "number": 2,
+      "ticker": "ABUK",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": true,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS38191C010",
+      "egxCompanyName": "Abou Kir Fertilizers",
+      "isEGX33Member": false
+    },
+    {
+      "number": 3,
+      "ticker": "ACGC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS32221C011",
+      "egxCompanyName": "Arab Cotton Ginning",
+      "isEGX33Member": true
+    },
+    {
+      "number": 4,
+      "ticker": "ACRO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 5,
+      "ticker": "ADCI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": true,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS38321C013",
+      "egxCompanyName": "Arab Pharmaceuticals",
+      "isEGX33Member": false
+    },
+    {
+      "number": 6,
+      "ticker": "ADIB",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS60111C019",
+      "egxCompanyName": "Abu Dhabi Islamic Bank- Egypt",
+      "isEGX33Member": true
+    },
+    {
+      "number": 7,
+      "ticker": "AFMC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS30471C014",
+      "egxCompanyName": "Alexandria Flour Mills",
+      "isEGX33Member": false
+    },
+    {
+      "number": 8,
+      "ticker": "AITG",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 9,
+      "ticker": "AIVCB",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 10,
+      "ticker": "ALUM",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3D031C018",
+      "egxCompanyName": "Arab Aluminum",
+      "isEGX33Member": false
+    },
+    {
+      "number": 11,
+      "ticker": "AMER",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS675S1C011",
+      "egxCompanyName": "Amer Group Holding",
+      "isEGX33Member": false
+    },
+    {
+      "number": 12,
+      "ticker": "AMES",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS72081C010",
+      "egxCompanyName": "Alexandria New Medical Center",
+      "isEGX33Member": false
+    },
+    {
+      "number": 13,
+      "ticker": "AMIA",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS67221C019",
+      "egxCompanyName": "Arab Moltaka Investments Co",
+      "isEGX33Member": false
+    },
+    {
+      "number": 14,
+      "ticker": "AMOC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS380P1C010",
+      "egxCompanyName": "Alexandria Mineral Oils Company",
+      "isEGX33Member": true
+    },
+    {
+      "number": 15,
+      "ticker": "APPC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 16,
+      "ticker": "APSW",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS32331C018",
+      "egxCompanyName": "ARAB POLVARA SPINNING & WEAVING CO.",
+      "isEGX33Member": false
+    },
+    {
+      "number": 17,
+      "ticker": "ARCC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3C0O1C016",
+      "egxCompanyName": "Arabian Cement Company",
+      "isEGX33Member": true
+    },
+    {
+      "number": 18,
+      "ticker": "ARPI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 19,
+      "ticker": "ARVA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 20,
+      "ticker": "ASHC",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 21,
+      "ticker": "ATLC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS676N1C015",
+      "egxCompanyName": "Al Tawfeek Leasing Company-A.T.LEASE",
+      "isEGX33Member": false
+    },
+    {
+      "number": 22,
+      "ticker": "ATQA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3D0C1C018",
+      "egxCompanyName": "Misr National Steel - Ataqa",
+      "isEGX33Member": true
+    },
+    {
+      "number": 23,
+      "ticker": "AXPH",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS38341C011",
+      "egxCompanyName": "Alexandria Pharmaceuticals",
+      "isEGX33Member": false
+    },
+    {
+      "number": 24,
+      "ticker": "BIOC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS38171C012",
+      "egxCompanyName": "Glaxo Smith Kline",
+      "isEGX33Member": false
+    },
+    {
+      "number": 25,
+      "ticker": "BTFH",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS691G1C015",
+      "egxCompanyName": "Beltone Holding",
+      "isEGX33Member": false
+    },
+    {
+      "number": 26,
+      "ticker": "CAED",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS72201C014",
+      "egxCompanyName": "Cairo Educational Services",
+      "isEGX33Member": false
+    },
+    {
+      "number": 27,
+      "ticker": "CIRA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS65541C012",
+      "egxCompanyName": "Cairo For Investment And Real Estate Developments-CIRA Edu",
+      "isEGX33Member": false
+    },
+    {
+      "number": 28,
+      "ticker": "CLHO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS729J1C018",
+      "egxCompanyName": "Cleopatra Hospital Company",
+      "isEGX33Member": true
+    },
+    {
+      "number": 29,
+      "ticker": "COSG",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS30581C010",
+      "egxCompanyName": "Cairo Oils & Soap",
+      "isEGX33Member": false
+    },
+    {
+      "number": 30,
+      "ticker": "CPCI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS38391C016",
+      "egxCompanyName": "Cairo Pharmaceuticals",
+      "isEGX33Member": false
+    },
+    {
+      "number": 31,
+      "ticker": "CRST",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS23141C012",
+      "egxCompanyName": "Creast Mark For Contracting And Real Estate Development",
+      "isEGX33Member": false
+    },
+    {
+      "number": 32,
+      "ticker": "DAPH",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS65081C019",
+      "egxCompanyName": "Development & Engineering Consultants",
+      "isEGX33Member": false
+    },
+    {
+      "number": 33,
+      "ticker": "DCRC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 34,
+      "ticker": "DGTZ",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS74F71C015",
+      "egxCompanyName": "Digitize for Investment And Technology",
+      "isEGX33Member": false
+    },
+    {
+      "number": 35,
+      "ticker": "DPKP",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 36,
+      "ticker": "EALR",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS65771C015",
+      "egxCompanyName": "El Arabia for Land Reclamation",
+      "isEGX33Member": false
+    },
+    {
+      "number": 37,
+      "ticker": "EDFM",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS30351C018",
+      "egxCompanyName": "East Delta Flour Mills",
+      "isEGX33Member": false
+    },
+    {
+      "number": 38,
+      "ticker": "EFIC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS38381C017",
+      "egxCompanyName": "Egyptian Financial & Industrial",
+      "isEGX33Member": false
+    },
+    {
+      "number": 39,
+      "ticker": "EFID",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS305I1C011",
+      "egxCompanyName": "Edita Food Industries S.A.E",
+      "isEGX33Member": true
+    },
+    {
+      "number": 40,
+      "ticker": "EGAL",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3E181C010",
+      "egxCompanyName": "Egypt Aluminum",
+      "isEGX33Member": true
+    },
+    {
+      "number": 41,
+      "ticker": "EGAS",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS39011C019",
+      "egxCompanyName": "Natural Gas & Mining Project (Egypt Gas)",
+      "isEGX33Member": true
+    },
+    {
+      "number": 42,
+      "ticker": "ELKA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS65071C010",
+      "egxCompanyName": "El Kahera Housing",
+      "isEGX33Member": false
+    },
+    {
+      "number": 43,
+      "ticker": "ELNA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS300L1C011",
+      "egxCompanyName": "El Nasr For Manufacturing Agricultural Crops",
+      "isEGX33Member": false
+    },
+    {
+      "number": 44,
+      "ticker": "EMRI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 45,
+      "ticker": "ENGC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3F021C017",
+      "egxCompanyName": "Engineering Industries (ICON)",
+      "isEGX33Member": false
+    },
+    {
+      "number": 46,
+      "ticker": "EPCO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS02211C018",
+      "egxCompanyName": "Egypt for Poultry",
+      "isEGX33Member": false
+    },
+    {
+      "number": 47,
+      "ticker": "EPPK",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS360A1C011",
+      "egxCompanyName": "El Ahram Co. For Printing And Packing",
+      "isEGX33Member": false
+    },
+    {
+      "number": 48,
+      "ticker": "ETRS",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS42051C010",
+      "egxCompanyName": "Egyptian Transport & Commercial Services Co. -EGYTRANS NOSCO",
+      "isEGX33Member": true
+    },
+    {
+      "number": 49,
+      "ticker": "FAIT",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS60321C014",
+      "egxCompanyName": "Faisal Islamic Bank of Egypt - In EGP",
+      "isEGX33Member": true
+    },
+    {
+      "number": 50,
+      "ticker": "FAITA",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS60322C012",
+      "egxCompanyName": "Faisal Islamic Bank of Egypt - In US Dollars",
+      "isEGX33Member": true
+    },
+    {
+      "number": 51,
+      "ticker": "GGCC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS21541C015",
+      "egxCompanyName": "Giza General Contracting",
+      "isEGX33Member": false
+    },
+    {
+      "number": 52,
+      "ticker": "GGRN",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS07DR1C012",
+      "egxCompanyName": "Gogreen for Agricultural Investment",
+      "isEGX33Member": false
+    },
+    {
+      "number": 53,
+      "ticker": "GIHD",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS65461C013",
+      "egxCompanyName": "Gharbia Islamic Housing Development",
+      "isEGX33Member": false
+    },
+    {
+      "number": 54,
+      "ticker": "GMCI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS46051C016",
+      "egxCompanyName": "GMC GROUP FOR INDUSTRIAL COMMERCIAL & FINANCIAL INVESTMENTS",
+      "isEGX33Member": false
+    },
+    {
+      "number": 55,
+      "ticker": "GSSC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS30441C017",
+      "egxCompanyName": "General Silos & Storage",
+      "isEGX33Member": false
+    },
+    {
+      "number": 56,
+      "ticker": "GTHE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 57,
+      "ticker": "IDHC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 58,
+      "ticker": "IEEC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS22171C010",
+      "egxCompanyName": "Industrial & Engineering Projects",
+      "isEGX33Member": false
+    },
+    {
+      "number": 59,
+      "ticker": "IFAP",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS07061C012",
+      "egxCompanyName": "International Agricultural Products",
+      "isEGX33Member": true
+    },
+    {
+      "number": 60,
+      "ticker": "INFI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS01041C010",
+      "egxCompanyName": "Ismailia National Food Industries",
+      "isEGX33Member": false
+    },
+    {
+      "number": 61,
+      "ticker": "IRON",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3D061C015",
+      "egxCompanyName": "Egyptian Iron & Steel",
+      "isEGX33Member": false
+    },
+    {
+      "number": 62,
+      "ticker": "ISMA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS02021C011",
+      "egxCompanyName": "Ismailia Misr Poultry",
+      "isEGX33Member": false
+    },
+    {
+      "number": 63,
+      "ticker": "ISMQ",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS102S1C014",
+      "egxCompanyName": "Iron And Steel for Mines and Quarries",
+      "isEGX33Member": false
+    },
+    {
+      "number": 64,
+      "ticker": "JUFO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS30901C010",
+      "egxCompanyName": "Juhayna Food Industries",
+      "isEGX33Member": true
+    },
+    {
+      "number": 65,
+      "ticker": "KABO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS33061C010",
+      "egxCompanyName": "El Nasr Clothes & Textiles (Kabo)",
+      "isEGX33Member": false
+    },
+    {
+      "number": 66,
+      "ticker": "LCSW",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3C161C014",
+      "egxCompanyName": "Lecico Egypt",
+      "isEGX33Member": true
+    },
+    {
+      "number": 67,
+      "ticker": "MAAL",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS739Z1C016",
+      "egxCompanyName": "Egyptian Gulf Marseilia For Real Estate Investment",
+      "isEGX33Member": false
+    },
+    {
+      "number": 68,
+      "ticker": "MBEG",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS221V1C015",
+      "egxCompanyName": "M.B Engineering",
+      "isEGX33Member": false
+    },
+    {
+      "number": 69,
+      "ticker": "MASR",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS65571C019",
+      "egxCompanyName": "Madinet Masr For Housing and Development",
+      "isEGX33Member": true
+    },
+    {
+      "number": 70,
+      "ticker": "MBSC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3C371C019",
+      "egxCompanyName": "Misr Beni Suef Cement",
+      "isEGX33Member": false
+    },
+    {
+      "number": 71,
+      "ticker": "MCQE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3C391C017",
+      "egxCompanyName": "Misr Cement (Qena)",
+      "isEGX33Member": true
+    },
+    {
+      "number": 72,
+      "ticker": "MCRO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS7D971C011",
+      "egxCompanyName": "Macro Group Pharmaceuticals -Macro Capital",
+      "isEGX33Member": false
+    },
+    {
+      "number": 73,
+      "ticker": "MEPA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3C4L1C015",
+      "egxCompanyName": "Medical Packaging Company",
+      "isEGX33Member": false
+    },
+    {
+      "number": 74,
+      "ticker": "MFPC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS39061C014",
+      "egxCompanyName": "Misr Fertilizers Production Company - Mopco",
+      "isEGX33Member": false
+    },
+    {
+      "number": 75,
+      "ticker": "MICH",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS38211C016",
+      "egxCompanyName": "Misr Chemical Industries",
+      "isEGX33Member": false
+    },
+    {
+      "number": 76,
+      "ticker": "MILS",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS30361C017",
+      "egxCompanyName": "North Cairo Mills",
+      "isEGX33Member": false
+    },
+    {
+      "number": 77,
+      "ticker": "MOED",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS729F1C012",
+      "egxCompanyName": "The Egyptian Modern Education Systems",
+      "isEGX33Member": false
+    },
+    {
+      "number": 78,
+      "ticker": "MOIL",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS44012C010",
+      "egxCompanyName": "Maridive & oil services",
+      "isEGX33Member": false
+    },
+    {
+      "number": 79,
+      "ticker": "MPCO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS02091C014",
+      "egxCompanyName": "Mansourah Poultry",
+      "isEGX33Member": true
+    },
+    {
+      "number": 80,
+      "ticker": "MTIE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS75011C014",
+      "egxCompanyName": "MM Group For Industry And International Trade",
+      "isEGX33Member": true
+    },
+    {
+      "number": 81,
+      "ticker": "NCEM",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 82,
+      "ticker": "NCGC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 83,
+      "ticker": "NDRL",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 84,
+      "ticker": "NEDA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS52041C018",
+      "egxCompanyName": "Northern Upper Egypt Development & Agricultural Production",
+      "isEGX33Member": false
+    },
+    {
+      "number": 85,
+      "ticker": "NIPH",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS38331C012",
+      "egxCompanyName": "El-Nile Co. For Pharmaceuticals And Chemical Industries",
+      "isEGX33Member": false
+    },
+    {
+      "number": 86,
+      "ticker": "NOAF",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 87,
+      "ticker": "ORAS",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS95001C011",
+      "egxCompanyName": "Orascom Construction PLC",
+      "isEGX33Member": true
+    },
+    {
+      "number": 88,
+      "ticker": "PACH",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 89,
+      "ticker": "PHDC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS655L1C012",
+      "egxCompanyName": "Palm Hills Development Company",
+      "isEGX33Member": true
+    },
+    {
+      "number": 90,
+      "ticker": "PRDC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS21FW1C015",
+      "egxCompanyName": "Pioneers Properties For Urban Development - PRE Group",
+      "isEGX33Member": false
+    },
+    {
+      "number": 91,
+      "ticker": "RACC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS74191C015",
+      "egxCompanyName": "Raya Customer Experience",
+      "isEGX33Member": true
+    },
+    {
+      "number": 92,
+      "ticker": "RMDA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS381B1C015",
+      "egxCompanyName": "Tenth Of Ramadan Pharmaceutical Industries&Diagnostic-Rameda",
+      "isEGX33Member": true
+    },
+    {
+      "number": 93,
+      "ticker": "RREI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS65011C016",
+      "egxCompanyName": "Arab Real Estate Investment CO.-ALICO",
+      "isEGX33Member": false
+    },
+    {
+      "number": 94,
+      "ticker": "RUBX",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3A221C018",
+      "egxCompanyName": "Rubex International for Plastic and Acrylic Manufacturing",
+      "isEGX33Member": false
+    },
+    {
+      "number": 95,
+      "ticker": "SAUD",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS60101C010",
+      "egxCompanyName": "Al Baraka Bank Egypt",
+      "isEGX33Member": true
+    },
+    {
+      "number": 96,
+      "ticker": "SCEM",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3C401C014",
+      "egxCompanyName": "Sinai Cement",
+      "isEGX33Member": false
+    },
+    {
+      "number": 97,
+      "ticker": "SIPC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS382M1C011",
+      "egxCompanyName": "Sabaa International Company for Pharmaceutical and Chemical",
+      "isEGX33Member": false
+    },
+    {
+      "number": 98,
+      "ticker": "SKPC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS380S1C017",
+      "egxCompanyName": "Sidi Kerir Petrochemicals - SIDPEC",
+      "isEGX33Member": true
+    },
+    {
+      "number": 99,
+      "ticker": "SMCS",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 100,
+      "ticker": "SMFR",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS51191C012",
+      "egxCompanyName": "Samad Misr -EGYFERT",
+      "isEGX33Member": false
+    },
+    {
+      "number": 101,
+      "ticker": "SPIN",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS32041C013",
+      "egxCompanyName": "Alexandria Spinning & Weaving (SPINALEX)",
+      "isEGX33Member": false
+    },
+    {
+      "number": 102,
+      "ticker": "SPMD",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS73BR1C013",
+      "egxCompanyName": "Speed Medical",
+      "isEGX33Member": false
+    },
+    {
+      "number": 103,
+      "ticker": "SUCE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 104,
+      "ticker": "SUGR",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS30201C015",
+      "egxCompanyName": "Delta Sugar",
+      "isEGX33Member": false
+    },
+    {
+      "number": 105,
+      "ticker": "SVCE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3C351C011",
+      "egxCompanyName": "South Valley Cement",
+      "isEGX33Member": false
+    },
+    {
+      "number": 106,
+      "ticker": "SWDY",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS3G0Z1C014",
+      "egxCompanyName": "ELSWEDY ELECTRIC",
+      "isEGX33Member": false
+    },
+    {
+      "number": 107,
+      "ticker": "TALM",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS597R1C017",
+      "egxCompanyName": "Taaleem Management Services",
+      "isEGX33Member": false
+    },
+    {
+      "number": 108,
+      "ticker": "TRSI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 109,
+      "ticker": "VODE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 110,
+      "ticker": "WATP",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "not_matched_to_current_egx_universe",
+      "egxIsin": null,
+      "egxCompanyName": null,
+      "isEGX33Member": false
+    },
+    {
+      "number": 111,
+      "ticker": "ZEOT",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false,
+      "egxListingStatus": "matched_current_egx_listing",
+      "egxIsin": "EGS38251C012",
+      "egxCompanyName": "Extracted Oils",
+      "isEGX33Member": false
+    }
+  ],
+  "legend": {
+    "triangle": "Company operates in accordance with the provisions of Islamic law, as marked in the source PDF.",
+    "green": "New entrant in the source quarter. Color is not a separate Sharia ruling."
+  },
+  "matchingPolicy": "Match against EGX listed universe by ticker, then ISIN where available. Unmatched records require reconciliation.",
+  "automaticFatwaEnabled": false,
+  "automaticShariahApprovalEnabled": false,
+  "matchedCurrentEgxCount": 89,
+  "unmatchedEgxCount": 22,
+  "egx33MatchedCount": 25,
+  "egxUniverseCollectedAt": "2026-12-07T00:08:43.495624+00:00",
+  "reconciliationNote": "An unmatched ticker is flagged for manual reconciliation; it is not automatically labelled non-compliant or delisted."
+}
