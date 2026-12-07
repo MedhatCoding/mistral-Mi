@@ -4,7 +4,8 @@
    البيانات: hist.json (تاريخ كامل) + live.json (دمج سعر الجلسة) + الشريعة */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { analyze, SHARIA } from "@/lib/engine";
+import { analyze } from "@/lib/engine";
+import { useShariaReferences } from "@/lib/useShariaReferences";
 import { NAMES } from "@/lib/names";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
@@ -30,6 +31,7 @@ type Row = {
 };
 
 export default function ScannerCard() {
+  const { shariaSet } = useShariaReferences();
   const [rows, setRows] = useState<Row[]>([]);
   const [state, setState] = useState<"loading" | "ok" | "fail">("loading");
   const [at, setAt] = useState(0);
@@ -75,7 +77,7 @@ export default function ScannerCard() {
           out.push({
             sym, name: NAMES[sym] || sym, price, chg,
             rec: v.rec, cls: v.cls, sc: v.sc, stop: v.stop, t1: v.t1, risk: v.risk,
-            sharia: SHARIA.includes(sym), stale: !!td,
+            sharia: shariaSet.has(sym), stale: !!td,
           });
         } catch {}
       }
