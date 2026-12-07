@@ -42,17 +42,19 @@ export function PickCard({ x }: { x: SPick }) {
 export default function ServerPicksCard() {
   const [data, setData] = useState<Picks | null>(null);
   const [stale, setStale] = useState(false);
-  const [state, setState] = useState<"loading" | "ok" | "fail">("loading");
+  const [state, setState] = useState<"loading" | "ok" | "fail" | "stale">("loading");
 
   useEffect(() => {
     let alive = true;
     const load = async () => {
       const j = await fetchJSON<Picks>(URL, 15000);
       if (!alive) return;
-      if (j && j.t) { setData(j); setStale(false); setState("ok"); }
+      if (j && j.t && Date.now() - j.t <= 30 * 60 * 1000) { setData(j); setStale(false); setState("ok"); }
+      else if (j && j.t) { setData(null); setStale(true); setState("stale"); }
       else {
         const c = cachedJSON<Picks>(URL);
-        if (c) { setData(c.j); setStale(true); setState("ok"); }
+        if (c && c.j?.t && Date.now() - c.j.t <= 30 * 60 * 1000) { setData(c.j); setStale(true); setState("ok"); }
+        else if (c) { setData(null); setStale(true); setState("stale"); }
         else setState("fail");
       }
     };
@@ -69,7 +71,10 @@ export default function ServerPicksCard() {
       </div>
       {state === "loading" && <p className="muted small">⏳ جارٍ جلب توصيات السيرفر…</p>}
       {state === "fail" && (
-        <p className="muted small">⚠️ مفيش بيانات من السيرفر ولا نسخة محفوظة — لو الجلسة لسه ما فتحتش، هتظهر أول ما الريليه ينشر.</p>
+        <p className="muted small">⚠️ لا توجد توصيات من السيرفر حاليًا.</p>
+      )}
+      {state === "stale" && (
+        <p className="muted small">⚠️ آخر توصيات السيرفر أقدم من 30 دقيقة؛ أخفيناها حتى لا تظهر كفرص قابلة للتنفيذ.</p>
       )}
       {state === "ok" && data && (
         <>
