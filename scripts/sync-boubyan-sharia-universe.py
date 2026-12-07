@@ -173,11 +173,17 @@ def parse_boubyan_pdf(
                 if MARKER_RE.search(prefix):
                     marked_tickers.add(ticker)
 
-    marker_extraction_verified = bool(marked_tickers)
-    if not marker_extraction_verified and any(
+    previous_marked_count = sum(
         bool(row.get("operatesAccordingToShariahProvisions")) for row in previous_entries
-    ):
+    )
+    marker_extraction_verified = bool(marked_tickers)
+    if previous_marked_count and not marker_extraction_verified:
         raise ValueError("Could not verify Sharia triangle markers in the new PDF; preserving the last good snapshot")
+    if previous_marked_count >= 3 and len(marked_tickers) < max(1, previous_marked_count // 2):
+        raise ValueError(
+            "Too few Sharia triangle markers were extracted compared with the prior reviewed PDF; "
+            "manual review required before replacing source flags"
+        )
 
     entries = []
     for number, ticker in enumerate(found, start=1):
