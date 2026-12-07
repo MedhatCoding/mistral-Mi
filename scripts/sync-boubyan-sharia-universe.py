@@ -24,7 +24,7 @@ OUTPUT = Path("public/data/boubyan-sharia-universe.json")
 TICKER_TOKEN_RE = re.compile(r"\b[A-Z]{4,5}\b")
 ISSUE_DATE_RE = re.compile(r"Issue Date\s*:?\s*(\d{2}/\d{2}/\d{4})", re.I)
 QUARTER_RE = re.compile(r"as of\s+(Q[1-4]\s+\d{4})", re.I)
-NEW_ENTRANTS_RE = re.compile(r"New Entrants\s+([A-Z]{4,5}(?:\s*-\s*[A-Z]{4,5})*)", re.I)
+NEW_ENTRANTS_RE = re.compile(r"New Entrants\b\s*([A-Z]{4,5}(?:\s*-\s*[A-Z]{4,5})*)?", re.I)
 MARKER_RE = re.compile(r"[▶◀►◄>]")
 
 class BoubyanLinkParser(HTMLParser):
@@ -160,7 +160,15 @@ def parse_boubyan_pdf(
 
     old_by_ticker = {str(row.get("ticker", "")).upper(): row for row in previous_entries}
     new_entrant_match = NEW_ENTRANTS_RE.search(normalized_text)
-    new_entrants = set(re.findall(r"[A-Z]{4,5}", new_entrant_match.group(1))) if new_entrant_match else set()
+    previous_new_entrant_count = sum(bool(row.get("newEntrant")) for row in previous_entries)
+    if previous_new_entrant_count and not new_entrant_match:
+        raise ValueError("Could not verify the New Entrants legend in the new PDF; preserving the last good snapshot")
+    new_entrants = (
+        set(re.findall(r"[A-Z]{4,5}", new_entrant_match.group(1) or ""))
+        if new_entrant_match else set()
+    )
+    if not new_entrants.issubset(set(found)):
+        raise ValueError("The New Entrants legend contains a ticker not found in the company table")
 
     marked_tickers = set()
     for page_text in page_texts:
@@ -179,7 +187,7 @@ def parse_boubyan_pdf(
     marker_extraction_verified = bool(marked_tickers)
     if previous_marked_count and not marker_extraction_verified:
         raise ValueError("Could not verify Sharia triangle markers in the new PDF; preserving the last good snapshot")
-    if previous_marked_count >= 3 and len(marked_tickers) < max(1, previous_marked_count // 2):
+    if previous_marked_count >= 3 and len(marked_tickers) < max(1, int(previous_marked_count * 0.75)):
         raise ValueError(
             "Too few Sharia triangle markers were extracted compared with the prior reviewed PDF; "
             "manual review required before replacing source flags"
@@ -218,6 +226,12 @@ def parse_boubyan_pdf(
             "removedTickers": removed,
             "changesDetected": bool(added or removed),
             "previousTickerCount": len(known),
+        },
+        "legendExtraction": {
+            "triangleMarkersVerified": marker_extraction_verified,
+            "newEntrantsLegendVerified": bool(new_entrant_match),
+            "triangleMarkerCount": len(marked_tickers),
+            "newEntrantCount": len(new_entrants),
         },
         "legend": {
             "triangle": "Company operates in accordance with the provisions of Islamic law, as marked in the source PDF.",
