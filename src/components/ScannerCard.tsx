@@ -47,12 +47,15 @@ export default function ScannerCard() {
         fetchJSON<Live>(LIVE_URL, 10000),
       ]);
       let h = hist;
+      let historyStale = false;
       if (!h || !h.stocks) {
         const c = cachedJSON<Hist>(HIST_URL);
-        if (c) { h = c.j; setStale(true); }
-      } else setStale(false);
+        if (c) { h = c.j; historyStale = true; }
+      }
+      const freshLive = !!live?.t && Date.now() - live.t <= 30 * 60 * 1000;
+      setStale(historyStale || !freshLive);
       const Q: Record<string, Quote> = {};
-      (live?.quotes || []).forEach((q) => { if (q.ticker && q.price) Q[q.ticker] = q; });
+      (freshLive ? (live?.quotes || []) : []).forEach((q) => { if (q.ticker && q.price) Q[q.ticker] = q; });
 
       const out: Row[] = [];
       const stocks = h?.stocks || {};
@@ -77,13 +80,13 @@ export default function ScannerCard() {
           out.push({
             sym, name: NAMES[sym] || sym, price, chg,
             rec: v.rec, cls: v.cls, sc: v.sc, stop: v.stop, t1: v.t1, risk: v.risk,
-            sharia: shariaSet.has(sym), stale: !!td,
+            sharia: shariaSet.has(sym), stale: !freshLive,
           });
         } catch {}
       }
       out.sort((a, b) => (b.sc || 0) - (a.sc || 0));
       setRows(out);
-      setAt(Date.now());
+      setAt(freshLive ? live!.t : (h?.t || Date.now()));
       setState("ok");
     } catch {
       setState("fail");
