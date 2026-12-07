@@ -11,6 +11,7 @@ on:
       - "scripts/collect-financialfilings.py"
       - "scripts/collect-egx-disclosures.py"
       - "scripts/extract-egx-financials.py"
+      - "scripts/extract-egx-summary-evidence.py"
       - "scripts/evaluate-sharia-screen.py"
       - "scripts/build-sharia-review-queue.py"
       - "tests/test_*.py"
