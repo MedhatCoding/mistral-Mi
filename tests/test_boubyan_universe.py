@@ -25,8 +25,7 @@ class BoubyanUniverseTests(unittest.TestCase):
         page = doc.new_page()
         page.insert_text((40, 40), "List of Sharia Compliant Companies available for trading on the Egyptian Exchange as of Q3 2026")
         page.insert_text((40, 60), "Issue Date: 22/11/2026")
-        page.insert_text((40, 80), "New Entrants " + " - ".join(new_entrants))
-        page.insert_text((40, 100), "Approved by Boubyan Capital’s Sharia Advisory Board")
+        page.insert_text((40, 80), "Approved by Boubyan Capital’s Sharia Advisory Board")
         for start in range(0, len(tickers), 24):
             page = doc.new_page()
             for offset, ticker in enumerate(tickers[start:start + 24]):
@@ -34,6 +33,8 @@ class BoubyanUniverseTests(unittest.TestCase):
                 y = 35 + offset * 28
                 marker = "▶ " if ticker in marked else ""
                 page.insert_text((35, y), f"{row} Example Listed Company {row} {marker}{ticker} شركة اختبار {row} {row}")
+        if new_entrants:
+            page.insert_text((35, 760), "New Entrants " + " - ".join(new_entrants))
         return doc.tobytes()
 
     def test_parses_all_reviewed_tickers_and_source_metadata(self):
