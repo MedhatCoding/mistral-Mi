@@ -22,6 +22,9 @@ type ReviewQueueSnapshot = { schemaVersion: number; generatedAt: string | null; 
 type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { ticker?: string; companyName?: string; isin?: string; isEGX33Member?: boolean; marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
 type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxListingStatus?: string; egxIsin?: string | null; egxCompanyName?: string | null; isEGX33Member?: boolean };
 type BoubyanSnapshot = { schemaVersion: number; source: string; sourceUrl: string; issueDate: string; period: string; totalCompanies: number; entries: BoubyanEntry[]; automaticShariahApprovalEnabled?: false };
+type CombinedStock = { identity: string; isin?: string | null; ticker?: string | null; companyName?: string | null; egxListed: boolean; boubyanListed: boolean; egx33Member: boolean; referenceStatus: string; requiresIdentityReview: boolean };
+type CombinedSnapshot = { schemaVersion: number; generatedAt: string; counts: { totalUniqueSecurities: number; egxListed: number; boubyanListed: number; egx33Members: number; inBothSources: number; boubyanOnly: number; egx33Only: number; unmatchedSourceIdentities: number }; changeDetection: { baselineAvailable: boolean; changes: { boubyan: { added: string[]; removed: string[] }; egx33: { added: string[]; removed: string[] }; egx_market: { added: string[]; removed: string[] }; newly_in_combined_reference: string[]; no_longer_in_combined_reference: string[] } }; classificationPolicy: { automaticShariahApprovalEnabled: boolean }; stocks: CombinedStock[] };
+
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
@@ -42,6 +45,8 @@ export default function ShariaSection() {
   const [boubyan, setBoubyan] = useState<BoubyanSnapshot | null>(null);
   const [boubyanError, setBoubyanError] = useState(false);
   const [boubyanQuery, setBoubyanQuery] = useState("");
+  const [combinedUniverse, setCombinedUniverse] = useState<CombinedSnapshot | null>(null);
+  const [combinedQuery, setCombinedQuery] = useState("");
 
   const load = async () => {
     const [hist, live] = await Promise.all([
@@ -106,6 +111,13 @@ export default function ShariaSection() {
         setStockUniverse(data);
       })
       .catch(() => setStockUniverse(null));
+    fetch("/data/egx-sharia-universe.json", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
+      .then((data: CombinedSnapshot) => {
+        if (data.schemaVersion !== 1 || !Array.isArray(data.stocks) || data.counts.totalUniqueSecurities !== data.stocks.length || data.classificationPolicy?.automaticShariahApprovalEnabled !== false) throw new Error("invalid combined universe");
+        setCombinedUniverse(data);
+      })
+      .catch(() => setCombinedUniverse(null));
     fetch("/data/boubyan-sharia-universe.json", { cache: "no-store" })
       .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
       .then((data: BoubyanSnapshot) => {
@@ -115,6 +127,12 @@ export default function ShariaSection() {
       })
       .catch(() => setBoubyanError(true));
   }, []);
+
+  const combinedCandidates = (combinedUniverse?.stocks || []).filter(item => item.boubyanListed || item.egx33Member);
+  const filteredCombined = combinedCandidates.filter(item => {
+    const q = combinedQuery.trim().toUpperCase();
+    return !q || String(item.ticker || "").includes(q) || String(item.companyName || "").toUpperCase().includes(q) || String(item.isin || "").includes(q);
+  });
 
   const filteredBoubyan = (boubyan?.entries || []).filter(item => {
     const q = boubyanQuery.trim().toUpperCase();
@@ -172,6 +190,45 @@ export default function ShariaSection() {
           <p className="small muted">بيانات القيمة السوقية حديثة وفق تاريخ آخر تداول لعدد {NF(stockUniverse.stocks.filter(x => x.marketCapitalizationFresh).length)} سهمًا. آخر مزامنة: {stockUniverse.collectedAt ? new Date(stockUniverse.collectedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}.</p>
         </> : <p className="small muted">لم تُنشر قاعدة الأسهم الرسمية بعد.</p>}
         <p className="small muted">الخروج من EGX33 لا يعني عدم التوافق الشرعي. هذه قائمة قيد وأرقام سوقية فقط، وليست تصنيفًا شرعيًا. <a href="/data/egx-listed-stocks.json" target="_blank" rel="noreferrer">فتح قاعدة الأسهم كاملة</a></p>
+      </div>
+
+      <div className="card">
+        <div className="row-between">
+          <h3>القائمة الموحدة: بويبيان + EGX33</h3>
+          <span className="muted small">{combinedUniverse ? new Date(combinedUniverse.generatedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}</span>
+        </div>
+        {combinedUniverse ? <>
+          <p className="small muted" style={{ lineHeight: 1.8 }}>قائمة موحدة لاكتشاف الأسهم ومتابعة عضوية كل مصدر بصورة مستقلة. عضوية EGX33 ليست بديلًا عن قائمة بويبيان، والخروج من أي قائمة ليس حكمًا شرعيًا نهائيًا.</p>
+          <div className="grid grid-3">
+            <div><strong className="num">{NF(combinedUniverse.counts.boubyanListed)}</strong><div className="small muted">قائمة بويبيان</div></div>
+            <div><strong className="num">{NF(combinedUniverse.counts.egx33Members)}</strong><div className="small muted">مكونات EGX33</div></div>
+            <div><strong className="num">{NF(combinedUniverse.counts.inBothSources)}</strong><div className="small muted">مشتركة بين المصدرين</div></div>
+          </div>
+          <p className="small muted">بويبيان فقط: {NF(combinedUniverse.counts.boubyanOnly)} · EGX33 فقط: {NF(combinedUniverse.counts.egx33Only)} · هويات تحتاج مراجعة: {NF(combinedUniverse.counts.unmatchedSourceIdentities)}</p>
+          <div className="row" style={{ margin: "10px 0" }}>
+            <input placeholder="ابحث بالاسم أو الرمز أو ISIN" value={combinedQuery} onChange={e => setCombinedQuery(e.target.value)} style={{ width: "min(100%, 320px)" }} />
+            <span className="small muted">{filteredCombined.length} من {combinedCandidates.length}</span>
+          </div>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ marginTop: 8 }}>
+              <thead><tr><th>الشركة</th><th>الرمز</th><th>المصدر</th><th>ISIN</th></tr></thead>
+              <tbody>{filteredCombined.map(item => <tr key={item.identity}>
+                <td><b>{item.companyName || item.ticker || "—"}</b></td>
+                <td className="num">{item.ticker || "—"}</td>
+                <td>{item.referenceStatus === "both_sources" ? "بويبيان + EGX33" : item.referenceStatus === "boubyan_only" ? "بويبيان فقط" : "EGX33 فقط"}</td>
+                <td className="num">{item.isin || "مطلوب مراجعة"}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+          <div style={{ marginTop: 10, padding: 10, border: "1px solid var(--border)", borderRadius: 10 }}>
+            <b>تقرير التغييرات منذ آخر لقطة</b>
+            {combinedUniverse.changeDetection.baselineAvailable ? <>
+              <p className="small muted">بويبيان: +{combinedUniverse.changeDetection.changes.boubyan.added.length} / -{combinedUniverse.changeDetection.changes.boubyan.removed.length} · EGX33: +{combinedUniverse.changeDetection.changes.egx33.added.length} / -{combinedUniverse.changeDetection.changes.egx33.removed.length}</p>
+              <p className="small muted">القائمة الموحدة: +{combinedUniverse.changeDetection.changes.newly_in_combined_reference.length} / -{combinedUniverse.changeDetection.changes.no_longer_in_combined_reference.length}</p>
+            </> : <p className="small muted">أول لقطة؛ ستبدأ المقارنة من التحديث التالي.</p>}
+          </div>
+          <a className="small" href="/data/egx-sharia-universe.json" target="_blank" rel="noreferrer">فتح ملف القائمة الموحدة وسجل التغييرات</a>
+        </> : <p className="small muted">ملف القائمة الموحدة لم يُنشر بعد.</p>}
       </div>
 
       <div className="card">
