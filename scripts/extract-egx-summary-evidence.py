@@ -42,7 +42,7 @@ def parse_number(token: str):
         return None
 
 def unit_scale(text: str):
-    compact = re.sub(r"\\s+", "", text)
+    compact = re.sub(r"\s+", "", text)
     if any(term in compact for term in ("بالالف", "بالألف", "بالآلف", "بالآلاف")):
         return 1000, "thousand"
     if re.search(r"(?:القيمة\s+بال[اأإآ]لف|بال[اأإآ]لف|بالآلاف|in\s+thousands|\b000s\b)", text, re.I):
