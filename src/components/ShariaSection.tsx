@@ -17,7 +17,7 @@ type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null
 type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxListingStatus?: string; egxIsin?: string | null; egxCompanyName?: string | null; isEGX33Member?: boolean; boubyanCompanyName?: string | null; boubyanCompanyNameArabic?: string | null; boubyanEgxAvailability?: string | null; egxFeedMatchStatus?: string | null };
 type BoubyanSnapshot = { schemaVersion: number; source: string; sourceUrl: string; issueDate: string; period: string; totalCompanies: number; entries: BoubyanEntry[]; automaticShariahApprovalEnabled?: false };
 type CombinedStock = { identity: string; isin?: string | null; ticker?: string | null; companyName?: string | null; companyNameArabic?: string | null; boubyanCompanyName?: string | null; boubyanCompanyNameArabic?: string | null; boubyanEgxAvailability?: string | null; egxStockInfoFeedMatched?: boolean; egxListed: boolean; boubyanListed: boolean; egx33Member: boolean; referenceStatus: string; requiresIdentityReview: boolean; identityReviewReason?: string };
-type CombinedSnapshot = { schemaVersion: number; generatedAt: string; counts: { totalUniqueSecurities: number; egxListed: number; boubyanListed: number; egx33Members: number; inBothSources: number; boubyanOnly: number; egx33Only: number; unmatchedSourceIdentities: number }; changeDetection: { baselineAvailable: boolean; changes: { boubyan: { added: string[]; removed: string[] }; egx33: { added: string[]; removed: string[] }; egx_market: { added: string[]; removed: string[] }; newly_in_combined_reference: string[]; no_longer_in_combined_reference: string[] } }; classificationPolicy: { referenceListsAreAcceptedAsExternalShariahSources: boolean; absenceFromBothListsMeansNonCompliant: boolean }; stocks: CombinedStock[] };
+type ReconciliationIssue = { source: string; ticker?: string | null; isin?: string | null; companyName?: string | null; companyNameArabic?: string | null; reason: string; detail: string; sourceIssueDate?: string; sourcePeriod?: string; sourceUrl?: string; sourceAvailabilityStatement?: string };\ntype CombinedSnapshot = { schemaVersion: number; generatedAt: string; publicationStatus: string; reconciliationComplete: boolean; counts: { totalUniqueSecurities: number; egxListed: number; boubyanReferenceEntries: number; boubyanListed: number; egx33ReferenceEntries: number; egx33Members: number; inBothSources: number; boubyanOnly: number; egx33Only: number; unmatchedSourceIdentities: number; unmatchedBoubyanReferences: number; unmatchedEGX33References: number }; sourceReconciliationIssues: ReconciliationIssue[]; changeDetection: { baselineAvailable: boolean; changes: { boubyan: { added: string[]; removed: string[] }; egx33: { added: string[]; removed: string[] }; egx_market: { added: string[]; removed: string[] } } }; classificationPolicy: { referenceListsAreAcceptedAsExternalShariahSources: boolean; absenceFromBothListsMeansNonCompliant: boolean }; stocks: CombinedStock[] };
 
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
@@ -84,7 +84,7 @@ export default function ShariaSection() {
     fetch("/data/egx-sharia-universe.json", { cache: "no-store" })
       .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
       .then((data: CombinedSnapshot) => {
-        if (data.schemaVersion !== 1 || !Array.isArray(data.stocks) || data.counts.totalUniqueSecurities !== data.stocks.length || data.classificationPolicy?.referenceListsAreAcceptedAsExternalShariahSources !== true || data.classificationPolicy?.absenceFromBothListsMeansNonCompliant !== false) throw new Error("invalid combined universe");
+        if (data.schemaVersion !== 2 || !Array.isArray(data.stocks) || !Array.isArray(data.sourceReconciliationIssues) || data.counts.totalUniqueSecurities !== data.stocks.length || data.classificationPolicy?.referenceListsAreAcceptedAsExternalShariahSources !== true || data.classificationPolicy?.absenceFromBothListsMeansNonCompliant !== false) throw new Error("invalid combined universe");
         setCombinedUniverse(data);
       })
       .catch(() => setCombinedUniverse(null));
@@ -175,11 +175,11 @@ export default function ShariaSection() {
         {combinedUniverse ? <>
           <p className="small muted" style={{ lineHeight: 1.8 }}>نعتمد EGX33 وقائمة بويبيان كمرجعين خارجيين موثوقين للتوافق الشرعي. يحتفظ التطبيق بعضوية كل مصدر منفصلة حتى لا ينسب اعتماد أحدهما للآخر. السهم الموجود في أي منهما يظهر كمدرج في ذلك المرجع؛ وعدم وجوده في الاثنين لا يعني تلقائيًا أنه غير متوافق.</p>
           <div className="grid grid-3">
-            <div><strong className="num">{NF(combinedUniverse.counts.boubyanListed)}</strong><div className="small muted">قائمة بويبيان</div></div>
-            <div><strong className="num">{NF(combinedUniverse.counts.egx33Members)}</strong><div className="small muted">مكونات EGX33</div></div>
+            <div><strong className="num">{NF(combinedUniverse.counts.boubyanReferenceEntries)}</strong><div className="small muted">قائمة بويبيان</div></div>
+            <div><strong className="num">{NF(combinedUniverse.counts.egx33ReferenceEntries)}</strong><div className="small muted">مكونات EGX33</div></div>
             <div><strong className="num">{NF(combinedUniverse.counts.inBothSources)}</strong><div className="small muted">مشتركة بين المصدرين</div></div>
           </div>
-          <p className="small muted">بويبيان فقط: {NF(combinedUniverse.counts.boubyanOnly)} · EGX33 فقط: {NF(combinedUniverse.counts.egx33Only)} · هويات تحتاج مراجعة: {NF(combinedUniverse.counts.unmatchedSourceIdentities)}</p>
+          <p className="small muted">مطابق في سجل EGX: بويبيان {NF(combinedUniverse.counts.boubyanListed)} · EGX33 {NF(combinedUniverse.counts.egx33Members)} · مراجع غير مطابقة: {NF(combinedUniverse.counts.unmatchedSourceIdentities)}</p>
           <div className="row" style={{ margin: "10px 0" }}>
             <input placeholder="ابحث بالاسم أو الرمز أو ISIN" value={combinedQuery} onChange={e => setCombinedQuery(e.target.value)} style={{ width: "min(100%, 320px)" }} />
             <span className="small muted">{filteredCombined.length} من {combinedCandidates.length}</span>
@@ -195,7 +195,7 @@ export default function ShariaSection() {
               </tr>)}</tbody>
             </table>
           </div>
-          <div style={{ marginTop: 10, padding: 10, border: "1px solid var(--border)", borderRadius: 10 }}>
+          {combinedUniverse.sourceReconciliationIssues.length > 0 && <div style={{ marginTop: 10, padding: 10, border: "1px solid var(--border)", borderRadius: 10 }}>\n            <b>مراجع تحتاج مطابقة مع سجل البورصة الرسمي ({combinedUniverse.sourceReconciliationIssues.length})</b>\n            <p className="small muted">هذه السجلات محفوظة كمشكلات مطابقة فقط، وليست جزءًا من إجمالي الأوراق المقيدة في EGX. لا نستنتج من عدم المطابقة أنها غير مقيدة أو ملغاة.</p>\n            <div style={{ overflowX: "auto" }}><table><thead><tr><th>المصدر</th><th>الرمز</th><th>الاسم</th><th>ISIN</th></tr></thead><tbody>{combinedUniverse.sourceReconciliationIssues.map((issue, i) => <tr key={issue.source + "-" + (issue.ticker || i)}><td>{issue.source}</td><td className="num">{issue.ticker || "—"}</td><td>{issue.companyNameArabic || issue.companyName || "—"}</td><td className="num">{issue.isin || "غير متاح"}</td></tr>)}</tbody></table></div>\n          </div>}\n          <div style={{ marginTop: 10, padding: 10, border: "1px solid var(--border)", borderRadius: 10 }}>
             <b>تقرير التغييرات منذ آخر لقطة</b>
             {combinedUniverse.changeDetection.baselineAvailable ? <>
               <p className="small muted">بويبيان: +{combinedUniverse.changeDetection.changes.boubyan.added.length} / -{combinedUniverse.changeDetection.changes.boubyan.removed.length} · EGX33: +{combinedUniverse.changeDetection.changes.egx33.added.length} / -{combinedUniverse.changeDetection.changes.egx33.removed.length}</p>
