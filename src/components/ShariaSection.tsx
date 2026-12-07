@@ -1,11 +1,9 @@
 "use client";
 
-/* قسم الشريعة الكامل: جدول أسهم الشريعة بقرارات المحرك + نسب التطهير + حاسبة التطهير + صناديق الشريعة */
+/* Sharia reference membership, market quotes, purification calculator, and fund catalogue. */
 
 import { useEffect, useState } from "react";
-import { analyze, SHARIA } from "@/lib/engine";
-import { NAMES } from "@/lib/names";
-import { PURIFY, FUNDS_CATALOG } from "@/lib/shariaData";
+import { FUNDS_CATALOG } from "@/lib/shariaData";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 
@@ -13,7 +11,6 @@ type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: n
 type Hist = { stocks?: Record<string, Candle[]> };
 type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null };
 type Live = { quotes: Quote[] };
-type V = { sc: number; rec: string };
 type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string; egxShariahFlag: string };
 type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
 type RatioRow = { ticker: string | null; assessmentStatus: string; ratios: Record<string, { value: number; limit: number; passesNumericThreshold: boolean }>; businessActivity: { status: string }; limitations: string[] };
@@ -30,7 +27,7 @@ const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.Number
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
 
 export default function ShariaSection() {
-  const [rows, setRows] = useState<Record<string, { price: number; chg: number; verdict: V | null }>>({});
+  const [rows, setRows] = useState<Record<string, { price: number; chg: number }>>({});
   const [at, setAt] = useState(0);
   const [stale, setStale] = useState(false);
   const [amount, setAmount] = useState("");
@@ -56,26 +53,19 @@ export default function ShariaSection() {
     const stocks = (hist && hist.stocks) || {};
     const LQ: Record<string, Quote> = {};
     ((live && live.quotes) || []).forEach(q => { if (q.ticker && q.price) LQ[q.ticker] = q });
-    const out: Record<string, { price: number; chg: number; verdict: V | null }> = {};
+    const out: Record<string, { price: number; chg: number }> = {};
     Object.keys(stocks).forEach(sym => {
-      if (!SHARIA.includes(sym)) return;
       const arr = (stocks[sym] || []).filter(c => c && c.c > 0);
       if (arr.length < 2) return;
       const last = arr[arr.length - 1];
       const prev = arr[arr.length - 2];
       const q = LQ[sym];
-      let price = last.c, o = last.o != null ? last.o : last.c, hi = last.h != null ? last.h : last.c, lo = last.l != null ? last.l : last.c, vol = last.v || 0;
+      let price = last.c;
       if (q && q.price && q.trade_date !== (last.d || null)) {
         price = q.price;
-        o = q.open != null ? q.open : price;
-        hi = q.high != null ? q.high : Math.max(price, last.c);
-        lo = q.low != null ? q.low : Math.min(price, last.c);
-        vol = q.volume != null ? q.volume : 0;
       }
       const chg = prev.c ? ((price - prev.c) / prev.c) * 100 : 0;
-      let v: V | null = null;
-      try { v = analyze([...arr.slice(0, -1), { d: null, o, h: hi, l: lo, c: price, v: vol }]) } catch {}
-      out[sym] = { price, chg, verdict: v ? { sc: v.sc, rec: v.rec } : null };
+      out[sym] = { price, chg };
     });
     setRows(out); setAt(Date.now());
     setStale(!hist);
@@ -160,7 +150,7 @@ export default function ShariaSection() {
           <span className="muted small">{at ? (stale ? "💾 " : "🛰️ ") + timeAgoAr(at) : ""}</span>
         </div>
         <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
-          عضوية EGX33 تُعرض من ملف البورصة الرسمي عند نجاح المزامنة. السهم خارج المؤشر لا يُصنّف تلقائيًا بأنه غير متوافق؛ حالته هنا «لم يُقيّم بواسطة المؤشر».
+          نعتمد عضوية EGX33 وقائمة بويبيان كمرجعين خارجيين للتوافق الشرعي، مع إظهار المصدر والإصدار لكل سهم. عدم ظهور السهم في أي منهما يعني فقط أنه غير مدرج في المرجعين الحاليين، وليس حكمًا بعدم التوافق.
         </p>
       </div>
 
@@ -203,7 +193,7 @@ export default function ShariaSection() {
           <span className="muted small">{combinedUniverse ? new Date(combinedUniverse.generatedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}</span>
         </div>
         {combinedUniverse ? <>
-          <p className="small muted" style={{ lineHeight: 1.8 }}>قائمة موحدة لاكتشاف الأسهم ومتابعة عضوية كل مصدر بصورة مستقلة. عضوية EGX33 ليست بديلًا عن قائمة بويبيان، والخروج من أي قائمة ليس حكمًا شرعيًا نهائيًا.</p>
+          <p className="small muted" style={{ lineHeight: 1.8 }}>نعتمد EGX33 وقائمة بويبيان كمرجعين خارجيين موثوقين للتوافق الشرعي. يحتفظ التطبيق بعضوية كل مصدر منفصلة حتى لا ينسب اعتماد أحدهما للآخر. السهم الموجود في أي منهما يظهر كمدرج في ذلك المرجع؛ وعدم وجوده في الاثنين لا يعني تلقائيًا أنه غير متوافق.</p>
           <div className="grid grid-3">
             <div><strong className="num">{NF(combinedUniverse.counts.boubyanListed)}</strong><div className="small muted">قائمة بويبيان</div></div>
             <div><strong className="num">{NF(combinedUniverse.counts.egx33Members)}</strong><div className="small muted">مكونات EGX33</div></div>
@@ -244,9 +234,9 @@ export default function ShariaSection() {
           <span className="muted small">{boubyan ? `${boubyan.totalCompanies} رمزًا · ${boubyan.period} · ${boubyan.issueDate}` : "بانتظار المزامنة"}</span>
         </div>
         <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
-          مرجع ربع سنوي معتمد من الهيئة الشرعية لبويبيان كابيتال، ويشمل أسهمًا خارج EGX33. وجود السهم هنا يعني أنه مدرج في قائمة المصدر لهذا الإصدار، وليس اعتمادًا دائمًا أو فتوى صادرة عن التطبيق.
+          مرجع ربع سنوي صادر عن بويبيان كابيتال ومراجع من هيئتها الشرعية. نعتمد إدراج السهم في هذا الإصدار كمرجع توافق شرعي، بما في ذلك الأسهم خارج EGX33. يتغير الاعتماد بتغير الإصدار؛ ولا يعيد التطبيق إصدار فتوى مستقلة.
         </p>
-        <p className="small muted">▶ علامة الشركات التي تعمل وفق أحكام الشريعة حسب مفتاح المصدر · 🟩 دخول جديد في هذا الإصدار.</p>
+        <p className="small muted">▶ علامة إضافية يوردها ملف المصدر لبعض الشركات · 🟩 دخول جديد في هذا الإصدار. إدراج السهم في القائمة هو المرجع الأساسي، وليس وجود العلامة الإضافية وحده.</p>
         {boubyan ? <>
           <div className="row" style={{ margin: "10px 0" }}>
             <input placeholder="ابحث باسم الشركة أو الرمز" value={boubyanQuery} onChange={e => setBoubyanQuery(e.target.value)} style={{ width: "min(100%, 320px)" }} />
@@ -277,12 +267,12 @@ export default function ShariaSection() {
 
       <div className="card">
         <div className="row-between">
-          <h3>فحص النسب المالية — معيار AAOIFI 21</h3>
+          <h3>أدلة مالية مساعدة — لا تستبدل المرجعين</h3>
           <span className="muted small">{ratioSnapshot?.generatedAt ? new Date(ratioSnapshot.generatedAt).toLocaleString("ar-EG") : "لا توجد نتائج موثقة بعد"}</span>
         </div>
         {ratioSnapshot ? <>
-          <p className="small muted">السجلات التي جرى تقييمها: {ratioSnapshot.recordsProcessed} · موافقة شرعية آلية: متوقفة دائمًا.</p>
-          <p className="small muted">الحدود المرجعية: الديون ذات الفائدة ≤ 30% من القيمة السوقية، والودائع ذات العائد ≤ 30%، والدخل غير المتوافق ≤ 5% من إجمالي الدخل.</p>
+          <p className="small muted">هذه البيانات أرشيف فني مساعد فقط. لا نستخدمها لإلغاء إدراج سهم في EGX33 أو قائمة بويبيان، ولا لتصنيف سهم خارج المرجعين.</p>
+          <p className="small muted">لا تُستخدم حدود النسب أو نتائج المحرك لإصدار حكم شرعي داخل هذا التطبيق.</p>
           {ratioSnapshot.records.length ? <table style={{ marginTop: 8 }}>
             <thead><tr><th>الرمز</th><th>الديون %</th><th>الودائع %</th><th>الدخل غير المتوافق %</th><th>حالة الفحص</th></tr></thead>
             <tbody>{ratioSnapshot.records.map((item, idx) => <tr key={(item.ticker || "unknown") + idx}>
@@ -295,32 +285,34 @@ export default function ShariaSection() {
           </table> : <p className="small muted">لم تُسجل بعد قيم مالية موثقة ومراجعة لأي شركة. لا توجد حاليًا نتيجة توافق مالي يمكن اعتمادها.</p>}
         </> : <p className="small muted">{ratioSnapshotError ? "لم تُنشر لقطة فحص موثقة بعد." : "جارٍ تحميل نتائج الفحص..."}</p>}
         <p className="small muted" style={{ marginTop: 8 }}>إفصاحات مالية مجمعة: {reviewQueue ? reviewQueue.financialDisclosureCount : "—"} · ملفات PDF غير متاحة حاليًا: {reviewQueue ? reviewQueue.pdfUnavailableCount : "—"} · بنود مرشحة للمراجعة: {reviewQueue ? reviewQueue.pendingHumanReviewCount : "—"} · <a href="/data/sharia-review-queue.json" target="_blank" rel="noreferrer">فتح قائمة أدلة المراجعة</a></p>
-        <p className="small muted">كل نسبة مرتبطة بمصدر وصفحة ودليل تمت مراجعته. اجتياز النسب لا يساوي فتوى أو اعتمادًا شرعيًا نهائيًا. <a href="/data/sharia-screening-policy.json" target="_blank" rel="noreferrer">منهجية الفحص</a></p>
+        <p className="small muted">هذه الأدلة لا تغيّر حالة المرجع الخارجي. <a href="/data/sharia-screening-policy.json" target="_blank" rel="noreferrer">تفاصيل الأرشيف الفني</a></p>
       </div>
 
       <div className="card">
-        <h3>أصول الشريعة وقرارات المحرك (السجل التاريخي الحالي)</h3>
-        <p className="small muted">هذا الجدول مبني على بيانات المحرك الموجودة حاليًا، وليس بديلًا عن قائمة عضوية EGX33 الرسمية أعلاه.</p>
-        <table style={{ marginTop: 8 }}>
-          <thead><tr><th>الشركة</th><th>الرمز</th><th>السعر</th><th>التغير</th><th>التطهير</th><th>قرار المحرك</th></tr></thead>
-          <tbody>
-            {SHARIA.map(sym => {
-              const w = rows[sym];
-              const pur = PURIFY[sym];
-              return (
-                <tr key={sym}>
-                  <td><b>{NAMES[sym] || sym}</b></td>
-                  <td className="num">{sym}</td>
-                  <td className="num">{w ? NF(w.price) : "—"}</td>
-                  <td className="num" style={{ color: w && w.chg >= 0 ? "var(--green)" : "var(--red)" }}>{w ? PCT(w.chg) : "—"}</td>
-                  <td>{pur != null ? pur + "%" : <span className="muted small">راجع قوائمك</span>}</td>
-                  <td>{w && w.verdict ? <span className="badge" style={{ color: w.verdict.sc >= 1.5 ? "var(--green)" : w.verdict.sc <= -1.5 ? "var(--red)" : "var(--amber)" }}>{w.verdict.rec}</span> : <span className="muted small">—</span>}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <button className="btn mini" style={{ marginTop: 10 }} onClick={load}>🔄 تحديث</button>
+        <div className="row-between">
+          <h3>أسعار الأسهم المدرجة في أحد المرجعين</h3>
+          <span className="muted small">{at ? (stale ? "بيانات تاريخية" : "آخر تحديث") + " · " + timeAgoAr(at) : "بانتظار الأسعار"}</span>
+        </div>
+        <p className="small muted">الأسعار والتغيرات للمتابعة السوقية فقط. حالة التوافق مأخوذة حصريًا من عضوية EGX33 أو قائمة بويبيان أعلاه، ولا يصدر محرك الأسعار أي قرار شرعي.</p>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ marginTop: 8 }}>
+            <thead><tr><th>الشركة</th><th>الرمز</th><th>المصدر الشرعي</th><th>السعر</th><th>التغير</th></tr></thead>
+            <tbody>
+              {combinedCandidates.map(item => {
+                const quote = item.ticker ? rows[item.ticker] : undefined;
+                const source = item.boubyanListed && item.egx33Member ? "بويبيان + EGX33" : item.boubyanListed ? "بويبيان" : "EGX33";
+                return <tr key={item.identity}>
+                  <td><b>{item.companyName || item.ticker || "—"}</b></td>
+                  <td className="num">{item.ticker || "—"}</td>
+                  <td>{source}</td>
+                  <td className="num">{quote ? NF(quote.price) : "—"}</td>
+                  <td className="num" style={{ color: quote && quote.chg >= 0 ? "var(--green)" : "var(--red)" }}>{quote ? PCT(quote.chg) : "—"}</td>
+                </tr>;
+              })}
+            </tbody>
+          </table>
+        </div>
+        <button className="btn mini" style={{ marginTop: 10 }} onClick={load}>🔄 تحديث الأسعار</button>
       </div>
 
       <div className="card">
