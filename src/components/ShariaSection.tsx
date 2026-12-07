@@ -12,7 +12,7 @@ type Quote = { ticker: string; price?: number; open?: number; high?: number; low
 type Live = { quotes: Quote[] };
 type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string; egxShariahFlag: string };
 type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
-type StockUniverseSnapshot = { schemaVersion: number; stocks: { ticker?: string; companyName?: string; companyNameArabic?: string }[] };
+type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { ticker?: string; companyName?: string; companyNameArabic?: string; marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
 type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxCompanyName?: string | null; boubyanCompanyName?: string | null; boubyanCompanyNameArabic?: string | null };
 type BoubyanSnapshot = { schemaVersion: number; source: string; sourceUrl: string; issueDate: string; period: string; totalCompanies: number; entries: BoubyanEntry[] };
 
