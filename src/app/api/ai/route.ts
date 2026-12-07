@@ -1,6 +1,17 @@
 /* مسار الذكاء الاصطناعي — Gemini أولًا (GEMINI_API_KEY) وMistral احتياطي (LLM_API_KEY / MISTRAL_API_KEY)
    المفاتيح تعيش على Vercel فقط — عمرها ما بتبوصل للمتصفح */
+function authorize(req: Request) {
+  const expected = process.env.SYNC_ACCESS_TOKEN;
+  if (!expected) return Response.json({ error: "التطبيق غير مهيأ — رمز الوصول غير مضبوط في Vercel" }, { status: 503 });
+  if (req.headers.get("authorization") !== "Bearer " + expected) {
+    return Response.json({ error: "أدخل رمز الوصول الشخصي في لوحة التطبيق أولًا." }, { status: 401 });
+  }
+  return null;
+}
+
 export async function POST(req: Request) {
+  const denied = authorize(req);
+  if (denied) return denied;
   let body: { system?: string; user?: string } = {};
   try { body = await req.json() } catch {}
   if (typeof body.user !== "string" || !body.user.trim()) return Response.json({ error: "طلب فاضي" }, { status: 400 });
