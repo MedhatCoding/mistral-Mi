@@ -1,7 +1,7 @@
 "use client";
 
 /* 🚨 تنبيهات سعرية — إشعارات المتصفح فقط
-   نفس مفتاح egx_pricealerts، الفحص كل دقيقة من الريليه (live.json + hist.json) */
+   نفس مفتاح egx_pricealerts، الفحص كل دقيقة من لقطة live.json فقط */
 
 import { useEffect, useState } from "react";
 import { NAMES } from "@/lib/names";
@@ -38,7 +38,7 @@ export default function AlertsCard() {
   };
   const del = (t: number) => { const a = alGet().filter(x => x.t !== t); alSet(a); setList(a) };
 
-  /* فحص التنبيهات كل 60 ثانية — إشعار متصفح + تحديث الحالة (بدون تليجرام) */
+  /* فحص التنبيهات كل 60 ثانية — إشعار متصفح + تحديث الحالة */
   useEffect(() => {
     const tick = async () => {
       const a = alGet().filter(x => x.hit !== 1);
