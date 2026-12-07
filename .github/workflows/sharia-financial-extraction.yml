@@ -46,7 +46,7 @@ jobs:
       - name: Discover and refresh the latest Boubyan quarterly Sharia list
         run: python scripts/sync-boubyan-sharia-universe.py
       - name: Build the combined Boubyan plus EGX33 reference universe
-        run: python scripts/build-egx-sharia-universe.py
+        run: python scripts/build-egx-sharia-universe.py --require-complete
       - name: Publish the verified reference snapshots to the working branch
         if: success()
         shell: bash
