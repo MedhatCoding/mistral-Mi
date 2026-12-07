@@ -1,0 +1,685 @@
+{
+  "schemaVersion": 1,
+  "source": "Boubyan Capital — List of Sharia Compliant Companies available for trading on the Egyptian Exchange",
+  "sourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
+  "sourceName": "Boubyan Capital Sharia Advisory Board",
+  "issueDate": "2026-11-22",
+  "period": "Q3 2026",
+  "totalCompanies": 111,
+  "approvalDescription": "Approved by Boubyan Capital’s Sharia Advisory Board. This is a third-party Sharia screening list, not an Egyptian regulatory approval or a permanent fatwa.",
+  "legend": {
+    "triangle": "Company operates in accordance with the provisions of Islamic law, as marked in the source PDF.",
+    "green": "New entrant in the source quarter."
+  },
+  "entries": [
+    {
+      "number": 1,
+      "ticker": "AALR",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 2,
+      "ticker": "ABUK",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": true
+    },
+    {
+      "number": 3,
+      "ticker": "ACGC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 4,
+      "ticker": "ACRO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 5,
+      "ticker": "ADCI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": true
+    },
+    {
+      "number": 6,
+      "ticker": "ADIB",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false
+    },
+    {
+      "number": 7,
+      "ticker": "AFMC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 8,
+      "ticker": "AITG",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false
+    },
+    {
+      "number": 9,
+      "ticker": "AIVCB",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 10,
+      "ticker": "ALUM",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 11,
+      "ticker": "AMER",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 12,
+      "ticker": "AMES",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 13,
+      "ticker": "AMIA",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false
+    },
+    {
+      "number": 14,
+      "ticker": "AMOC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 15,
+      "ticker": "APPC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 16,
+      "ticker": "APSW",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 17,
+      "ticker": "ARCC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 18,
+      "ticker": "ARPI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 19,
+      "ticker": "ARVA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 20,
+      "ticker": "ASHC",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false
+    },
+    {
+      "number": 21,
+      "ticker": "ATLC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 22,
+      "ticker": "ATQA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 23,
+      "ticker": "AXPH",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 24,
+      "ticker": "BIOC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 25,
+      "ticker": "BTFH",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false
+    },
+    {
+      "number": 26,
+      "ticker": "CAED",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 27,
+      "ticker": "CIRA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 28,
+      "ticker": "CLHO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 29,
+      "ticker": "COSG",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 30,
+      "ticker": "CPCI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 31,
+      "ticker": "CRST",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 32,
+      "ticker": "DAPH",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 33,
+      "ticker": "DCRC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 34,
+      "ticker": "DGTZ",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 35,
+      "ticker": "DPKP",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 36,
+      "ticker": "EALR",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 37,
+      "ticker": "EDFM",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 38,
+      "ticker": "EFIC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 39,
+      "ticker": "EFID",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 40,
+      "ticker": "EGAL",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 41,
+      "ticker": "EGAS",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 42,
+      "ticker": "ELKA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 43,
+      "ticker": "ELNA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 44,
+      "ticker": "EMRI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 45,
+      "ticker": "ENGC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 46,
+      "ticker": "EPCO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 47,
+      "ticker": "EPPK",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 48,
+      "ticker": "ETRS",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 49,
+      "ticker": "FAIT",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false
+    },
+    {
+      "number": 50,
+      "ticker": "FAITA",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false
+    },
+    {
+      "number": 51,
+      "ticker": "GGCC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 52,
+      "ticker": "GGRN",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 53,
+      "ticker": "GIHD",
+      "operatesAccordingToShariahProvisions": true,
+      "newEntrant": false
+    },
+    {
+      "number": 54,
+      "ticker": "GMCI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 55,
+      "ticker": "GSSC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 56,
+      "ticker": "GTHE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 57,
+      "ticker": "IDHC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 58,
+      "ticker": "IEEC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 59,
+      "ticker": "IFAP",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 60,
+      "ticker": "INFI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 61,
+      "ticker": "IRON",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 62,
+      "ticker": "ISMA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 63,
+      "ticker": "ISMQ",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 64,
+      "ticker": "JUFO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 65,
+      "ticker": "KABO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 66,
+      "ticker": "LCSW",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 67,
+      "ticker": "MAAL",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 68,
+      "ticker": "MBEG",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 69,
+      "ticker": "MASR",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 70,
+      "ticker": "MBSC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 71,
+      "ticker": "MCQE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 72,
+      "ticker": "MCRO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 73,
+      "ticker": "MEPA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 74,
+      "ticker": "MFPC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 75,
+      "ticker": "MICH",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 76,
+      "ticker": "MILS",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 77,
+      "ticker": "MOED",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 78,
+      "ticker": "MOIL",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 79,
+      "ticker": "MPCO",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 80,
+      "ticker": "MTIE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 81,
+      "ticker": "NCEM",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 82,
+      "ticker": "NCGC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 83,
+      "ticker": "NDRL",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 84,
+      "ticker": "NEDA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 85,
+      "ticker": "NIPH",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 86,
+      "ticker": "NOAF",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 87,
+      "ticker": "ORAS",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 88,
+      "ticker": "PACH",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 89,
+      "ticker": "PHDC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 90,
+      "ticker": "PRDC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 91,
+      "ticker": "RACC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 92,
+      "ticker": "RMDA",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 93,
+      "ticker": "RREI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 94,
+      "ticker": "RUBX",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 95,
+      "ticker": "SAUD",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 96,
+      "ticker": "SCEM",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 97,
+      "ticker": "SIPC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 98,
+      "ticker": "SKPC",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 99,
+      "ticker": "SMCS",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 100,
+      "ticker": "SMFR",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 101,
+      "ticker": "SPIN",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 102,
+      "ticker": "SPMD",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 103,
+      "ticker": "SUCE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 104,
+      "ticker": "SUGR",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 105,
+      "ticker": "SVCE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 106,
+      "ticker": "SWDY",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 107,
+      "ticker": "TALM",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 108,
+      "ticker": "TRSI",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 109,
+      "ticker": "VODE",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 110,
+      "ticker": "WATP",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    },
+    {
+      "number": 111,
+      "ticker": "ZEOT",
+      "operatesAccordingToShariahProvisions": false,
+      "newEntrant": false
+    }
+  ],
+  "matchingPolicy": "Match against EGX listed universe by ticker, then ISIN where available. Unmatched records are not silently discarded or treated as delisted; they require reconciliation.",
+  "automaticFatwaEnabled": false,
+  "automaticShariahApprovalEnabled": false
+}
