@@ -239,7 +239,7 @@ export default function ShariaSection() {
             </table>
           </div>
           <p className="small muted" style={{ marginTop: 8 }}>
-            تمت مطابقة {boubyan.entries.filter(item => stockUniverse?.stocks.some(stock => stock.ticker === item.ticker)).length} من {boubyan.totalCompanies} رمزًا مع تغذية بيانات EGX الحالية. عدم المطابقة لا يعني أن السهم غير مقيد أو ملغى؛ قائمة بوبيان Q3 2026 تصف هذه الشركات بأنها متاحة للتداول في البورصة المصرية، مع استمرار مراجعة ربط ISIN.ئيًا؛ تُحال للمراجعة.
+            تمت مطابقة {boubyan.entries.filter(item => stockUniverse?.stocks.some(stock => stock.ticker === item.ticker)).length} من {boubyan.totalCompanies} رمزًا مع تغذية بيانات EGX الحالية. عدم المطابقة لا يعني أن السهم غير مقيد أو ملغى؛ قائمة بوبيان Q3 2026 تصف هذه الشركات بأنها متاحة للتداول في البورصة المصرية، مع استمرار مراجعة ربط ISIN.
           </p>
           <a className="small" href={boubyan.sourceUrl} target="_blank" rel="noreferrer">فتح ملف بويبيان الأصلي</a>
         </> : <p className="small muted">{boubyanError ? "ملف قائمة بويبيان غير متاح أو لم يجتز التحقق؛ لم نعرض قائمة تخمينية." : "جارٍ تحميل القائمة..."}</p>}
