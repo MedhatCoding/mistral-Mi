@@ -64,6 +64,14 @@ def build_universe(egx, boubyan, egx33, previous=None, collected_at=None):
         item["boubyanSourceUrl"] = boubyan.get("sourceUrl")
         item["boubyanOperatingAccordingToShariahProvisions"] = row.get("operatesAccordingToShariahProvisions")
         item["boubyanNewEntrant"] = bool(row.get("newEntrant"))
+        if row.get("boubyanCompanyName"):
+            item["boubyanCompanyName"] = row["boubyanCompanyName"]
+        if row.get("boubyanCompanyNameArabic"):
+            item["boubyanCompanyNameArabic"] = row["boubyanCompanyNameArabic"]
+        if row.get("boubyanEgxAvailability"):
+            item["boubyanEgxAvailability"] = row["boubyanEgxAvailability"]
+        if row.get("egxFeedMatchStatus"):
+            item["egxFeedMatchStatus"] = row["egxFeedMatchStatus"]
         if "Boubyan Capital" not in item["sourceMembership"]:
             item["sourceMembership"].append("Boubyan Capital")
 
@@ -93,7 +101,10 @@ def build_universe(egx, boubyan, egx33, previous=None, collected_at=None):
             row["referenceStatus"] = "egx33_only"
         else:
             row["referenceStatus"] = "neither_reference"
-        row["requiresIdentityReview"] = not row.get("isin")
+        row["egxStockInfoFeedMatched"] = bool(row.get("egxListed"))
+        row["requiresIdentityReview"] = bool(row.get("boubyanListed") and not row.get("isin"))
+        if row["requiresIdentityReview"]:
+            row["identityReviewReason"] = "No ISIN/ticker identity match in the current EGX stock-info feed; this is not evidence of delisting. Boubyan Q3 2026 explicitly includes the company in its list of securities available for trading on EGX."
 
     old = {x["identity"]: x for x in (previous or {}).get("stocks", []) if x.get("identity")}
     new = {x["identity"]: x for x in rows}
@@ -118,6 +129,7 @@ def build_universe(egx, boubyan, egx33, previous=None, collected_at=None):
         "schemaVersion": 1,
         "generatedAt": collected_at or datetime.now(timezone.utc).isoformat(),
         "purpose": "Unified discovery universe and source-membership monitor; not an independent Sharia ruling.",
+        "egxListedFieldDefinition": "egxListed means the security matched the current EGX stock-info API snapshot. False means feed-unmatched only; it does not mean unlisted or delisted. Boubyan Q3 2026 separately identifies its listed companies as available for trading on EGX.",
         "sources": {
             "egxMarket": {"url": egx.get("sourceApi"), "collectedAt": egx.get("collectedAt"), "count": egx.get("stockCount")},
             "boubyan": {"url": boubyan.get("sourceUrl"), "issueDate": boubyan.get("issueDate"), "period": boubyan.get("period"), "count": boubyan.get("totalCompanies")},
@@ -132,6 +144,8 @@ def build_universe(egx, boubyan, egx33, previous=None, collected_at=None):
             "boubyanOnly": sum(x["boubyanListed"] and not x["egx33Member"] for x in rows),
             "egx33Only": sum(x["egx33Member"] and not x["boubyanListed"] for x in rows),
             "unmatchedSourceIdentities": sum(x["requiresIdentityReview"] for x in rows),
+            "boubyanEntriesUnmatchedInEgxStockInfoFeed": sum(x["boubyanListed"] and not x.get("egxStockInfoFeedMatched") for x in rows),
+            "boubyanEntriesListedAsAvailableForTradingBySource": sum(x["boubyanListed"] and x.get("boubyanEgxAvailability") == "available_for_trading_per_boubyan_q3_2026" for x in rows),
         },
         "changeDetection": {
             "baselineAvailable": previous is not None,
@@ -147,6 +161,8 @@ def build_universe(egx, boubyan, egx33, previous=None, collected_at=None):
             "automaticFatwaIssuedByApplication": False,
             "automaticIndependentShariahRulingEnabled": False,
             "manualReviewRequiredForUnmatchedIdentity": True,
+            "egxListedFieldMeansMatchedInCurrentEgxStockInfoFeedNotAnAuthoritativeDelistingDecision": True,
+            "boubyanQ3_2026AvailabilityStatementIsPreservedSeparately": True,
         },
         "stocks": rows,
     }
