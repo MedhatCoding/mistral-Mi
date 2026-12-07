@@ -109,7 +109,11 @@ export default function ShariaSection() {
     const q = boubyanQuery.trim().toUpperCase();
     if (!q) return true;
     const match = stockUniverse?.stocks.find(stock => stock.ticker === item.ticker);
-    return item.ticker.includes(q) || String(match?.companyName || "").toUpperCase().includes(q);
+    return item.ticker.includes(q)
+      || String(item.boubyanCompanyName || "").toUpperCase().includes(q)
+      || String(item.boubyanCompanyNameArabic || "").toUpperCase().includes(q)
+      || String(item.egxCompanyName || match?.companyName || "").toUpperCase().includes(q)
+      || String(match?.companyNameArabic || "").toUpperCase().includes(q);
   });
 
   const calcTahrir = () => {
