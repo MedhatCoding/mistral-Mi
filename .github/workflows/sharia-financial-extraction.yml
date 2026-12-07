@@ -9,7 +9,6 @@ on:
       - "scripts/sync-egx-listed-stocks.py"
       - "scripts/sync-boubyan-sharia-universe.py"
       - "scripts/build-egx-sharia-universe.py"
-      - "public/data/egx33-constituents.json"
       - "tests/test_boubyan_sync.py"
       - "tests/test_boubyan_universe.py"
       - "tests/test_combined_sharia_universe.py"
