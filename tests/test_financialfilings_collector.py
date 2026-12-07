@@ -41,7 +41,7 @@ class FinancialFilingsTests(unittest.TestCase):
 
 
     def test_follows_opaque_cursor_until_next_is_null(self):
-        first_url = "https://api.financialreports.eu/filings/?cursor=&page_size=1000"
+        first_url = "https://api.financialreports.eu/filings/?countries=EG&cursor=&page_size=1000&ordering=-release_datetime&view=full"
         second_url = "https://api.financialreports.eu/filings/?cursor=opaque%2Btoken&page_size=1000"
         class Fake:
             def __init__(self): self.urls = []
