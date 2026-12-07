@@ -1,25 +1,31 @@
 #!/usr/bin/env python3
-"""Refresh the quarterly Boubyan Capital Egyptian Sharia list from its published PDF.
+"""Refresh Boubyan's quarterly Egypt Sharia list from its official brokerage page.
 
-Fail closed: never replace the last good snapshot unless the full ticker sequence
-matches the previously reviewed reference exactly.
+The last verified snapshot is preserved unless the PDF passes identity, sequence,
+date, approval, and extraction-completeness checks. Real additions/removals are
+accepted only when the extracted list remains sufficiently consistent.
 """
 from __future__ import annotations
-import hashlib, json, re, urllib.request
+
+import hashlib
+import json
+import re
+import urllib.request
+from datetime import date, datetime, timezone
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlparse
-from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
 import fitz
 
 SOURCE_PAGE = "https://boubyancapital.com/brokerage/"
-SOURCE_URL = "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf"  # Last verified fallback.
+SOURCE_URL = "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf"
 OUTPUT = Path("public/data/boubyan-sharia-universe.json")
-TRIANGLE_TICKERS = {"ADIB", "AITG", "AMIA", "ASHC", "BTFH", "FAIT", "FAITA", "GIHD"}
-NEW_ENTRANTS = {"ABUK", "ADCI"}
-TICKER_TOKEN_RE = re.compile(r"\b[A-Z]{4,5}\b")
-TRIANGLE_TICKERS = {"ADIB", "AITG", "AMIA", "ASHC", "BTFH", "FAIT", "FAITA", "GIHD"}
-NEW_ENTRANTS = {"ABUK", "ADCI"}
+TICKER_TOKEN_RE = re.compile(r"\\b[A-Z]{4,5}\\b")
+ISSUE_DATE_RE = re.compile(r"Issue Date\\s*:?\\s*(\\d{2}/\\d{2}/\\d{4})", re.I)
+QUARTER_RE = re.compile(r"as of\\s+(Q[1-4]\\s+\\d{4})", re.I)
+NEW_ENTRANTS_RE = re.compile(r"New Entrants\\s+([A-Z]{4,5}(?:\\s*-\\s*[A-Z]{4,5})*)", re.I)
+MARKER_RE = re.compile(r"[▶◀►◄]")
 
 class BoubyanLinkParser(HTMLParser):
     def __init__(self):
@@ -27,17 +33,21 @@ class BoubyanLinkParser(HTMLParser):
         self.links = []
         self.href = None
         self.text = []
+
     def handle_starttag(self, tag, attrs):
         if tag.lower() == "a":
             self.href = dict(attrs).get("href")
             self.text = []
+
     def handle_data(self, data):
         if self.href is not None:
             self.text.append(data)
+
     def handle_endtag(self, tag):
         if tag.lower() == "a" and self.href is not None:
             self.links.append((self.href, " ".join(" ".join(self.text).split())))
             self.href, self.text = None, []
+
 
 def discover_source_pdf():
     request = urllib.request.Request(SOURCE_PAGE, headers={"User-Agent": "Mozilla/5.0"})
@@ -52,54 +62,125 @@ def discover_source_pdf():
         url = urljoin(SOURCE_PAGE, href or "")
         parsed = urlparse(url)
         label_l = label.casefold()
-        if parsed.scheme == "https" and parsed.hostname in {"boubyancapital.com", "www.boubyancapital.com"} and parsed.path.lower().endswith(".pdf") and ("egypt" in label_l or "مصر" in label):
+        if (parsed.scheme == "https"
+                and parsed.hostname in {"boubyancapital.com", "www.boubyancapital.com"}
+                and parsed.path.lower().endswith(".pdf")
+                and ("egypt" in label_l or "مصر" in label)):
             candidates.append(url)
     if not candidates:
-        raise RuntimeError("Could not find the Egypt Sharia-compliant stocks PDF link on Boubyan's official brokerage page")
+        raise RuntimeError("Could not find Egypt Sharia stocks PDF on Boubyan's official brokerage page")
+    # The official page currently exposes one Egypt list link. Refuse ambiguity
+    # rather than selecting an arbitrary PDF if its page structure changes.
+    if len(set(candidates)) != 1:
+        raise RuntimeError(f"Found {len(set(candidates))} Egypt PDF links; manual source selection is required")
     return candidates[0]
 
-def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None, source_url: str = SOURCE_URL, known_tickers: list[str] | None = None):
+
+def _read_previous_entries(previous_entries):
+    if previous_entries is not None:
+        return list(previous_entries)
+    if OUTPUT.exists():
+        return json.loads(OUTPUT.read_text(encoding="utf-8")).get("entries", [])
+    return []
+
+
+def parse_boubyan_pdf(
+    pdf_bytes: bytes,
+    collected_at: str | None = None,
+    source_url: str = SOURCE_URL,
+    known_tickers: list[str] | None = None,
+    eligible_tickers: list[str] | None = None,
+    previous_entries: list[dict] | None = None,
+):
     document = fitz.open(stream=pdf_bytes, filetype="pdf")
     page_texts = [page.get_text("text", sort=True) for page in document]
-    text = re.sub(r"\s+", " ", " ".join(page_texts))
+    full_text = " ".join(page_texts)
+    normalized_text = re.sub(r"\\s+", " ", full_text)
+
+    previous_entries = _read_previous_entries(previous_entries)
     if known_tickers is None:
-        if not OUTPUT.exists():
-            raise ValueError("A previously reviewed ticker snapshot is required to validate PDF extraction")
-        previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
-        known_tickers = [str(row.get("ticker", "")).upper() for row in previous.get("entries", [])]
+        known_tickers = [str(row.get("ticker", "")).upper() for row in previous_entries]
+    known_tickers = [str(t).strip().upper() for t in known_tickers if str(t).strip()]
     known = set(known_tickers)
-    if len(known_tickers) < 80 or len(known) != len(known_tickers):
-        raise ValueError("Known Boubyan ticker reference is missing, too small, or contains duplicates")
-    found = []
-    seen = set()
-    for token in TICKER_TOKEN_RE.findall(text):
-        if token in known and token not in seen:
+    if len(known) < 80 or len(known) != len(known_tickers):
+        raise ValueError("Previous reviewed Boubyan ticker snapshot is missing, too small, or duplicated")
+
+    eligible = {str(t).strip().upper() for t in (eligible_tickers or []) if str(t).strip()}
+    # Include the previous list so legitimate exits can still be recognized,
+    # and current EGX tickers so new Boubyan entrants can be discovered.
+    candidate_pool = known | eligible
+    found, seen = [], set()
+    for token in TICKER_TOKEN_RE.findall(normalized_text):
+        if token in candidate_pool and token not in seen:
             found.append(token)
             seen.add(token)
-    if found != known_tickers:
-        missing = [ticker for ticker in known_tickers if ticker not in seen]
-        raise ValueError(f"PDF ticker sequence differs from the reviewed reference; found={len(found)}, expected={len(known_tickers)}, missing={missing[:20]}. Manual source review is required before changing the universe.")
-    issue = re.search(r"Issue Date\s*:?\s*(\d{2}/\d{2}/\d{4})", text, re.I)
+
+    if len(found) < 80:
+        raise ValueError(
+            f"Only {len(found)} recognizable tickers were extracted; refusing to replace the last good list"
+        )
+    common = known.intersection(found)
+    retained_ratio = len(common) / len(known)
+    added = sorted(set(found) - known)
+    removed = sorted(known - set(found))
+    change_count = len(added) + len(removed)
+    max_change = max(20, int(len(known) * 0.30))
+    if retained_ratio < 0.70 or change_count > max_change:
+        raise ValueError(
+            "Boubyan ticker changes exceed the automatic safety threshold "
+            f"(retained={retained_ratio:.1%}, added={len(added)}, removed={len(removed)}); manual review required"
+        )
+
+    issue = ISSUE_DATE_RE.search(normalized_text)
+    quarter = QUARTER_RE.search(normalized_text)
     issue_date = datetime.strptime(issue.group(1), "%d/%m/%Y").date().isoformat() if issue else None
-    quarter = re.search(r"as of\s+(Q[1-4]\s+\d{4})", text, re.I)
     if not issue_date or not quarter:
         raise ValueError("Source PDF does not contain a recognizable issue date and quarter")
-    if "Approved by" not in text or "Sharia Advisory Board" not in text:
+    if "Approved by" not in normalized_text or "Sharia Advisory Board" not in normalized_text:
         raise ValueError("Source PDF is missing the Sharia Advisory Board approval statement")
-    previous_entries = []
+
+    previous_issue_date = None
     if OUTPUT.exists():
-        previous_entries = json.loads(OUTPUT.read_text(encoding="utf-8")).get("entries", [])
-    by_ticker = {str(row.get("ticker", "")).upper(): row for row in previous_entries}
+        previous_snapshot = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        previous_issue_date = previous_snapshot.get("issueDate")
+    if previous_issue_date:
+        old_date = date.fromisoformat(previous_issue_date)
+        new_date = date.fromisoformat(issue_date)
+        if new_date < old_date:
+            raise ValueError(f"Refusing older Boubyan issue date {issue_date}; current snapshot is {previous_issue_date}")
+        if new_date == old_date and change_count:
+            raise ValueError("Ticker membership changed without a newer issue date; manual source review required")
+
+    old_by_ticker = {str(row.get("ticker", "")).upper(): row for row in previous_entries}
+    new_entrant_match = NEW_ENTRANTS_RE.search(normalized_text)
+    new_entrants = set(re.findall(r"[A-Z]{4,5}", new_entrant_match.group(1))) if new_entrant_match else set()
+
+    marked_tickers = set()
+    for page_text in page_texts:
+        for line in page_text.splitlines():
+            tokens = [token for token in TICKER_TOKEN_RE.findall(line) if token in candidate_pool]
+            if not tokens:
+                continue
+            for ticker in tokens:
+                prefix = line.split(ticker, 1)[0]
+                if MARKER_RE.search(prefix):
+                    marked_tickers.add(ticker)
+
     entries = []
     for number, ticker in enumerate(found, start=1):
-        old = dict(by_ticker.get(ticker, {}))
+        old = dict(old_by_ticker.get(ticker, {}))
+        marker_detected = ticker in marked_tickers
         old.update({
             "number": number,
             "ticker": ticker,
-            "operatesAccordingToShariahProvisions": ticker in TRIANGLE_TICKERS,
-            "newEntrant": ticker in NEW_ENTRANTS,
+            "operatesAccordingToShariahProvisions": (
+                True if marker_detected else bool(old.get("operatesAccordingToShariahProvisions", False))
+            ),
+            "triangleMarkerDetectedInCurrentPdf": marker_detected,
+            "newEntrant": ticker in new_entrants,
         })
         entries.append(old)
+
     return {
         "schemaVersion": 1,
         "source": "Boubyan Capital — List of Sharia Compliant Companies available for trading on the Egyptian Exchange",
@@ -111,14 +192,22 @@ def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None, source_
         "pdfSha256": hashlib.sha256(pdf_bytes).hexdigest(),
         "totalCompanies": len(entries),
         "entries": entries,
+        "changeDetection": {
+            "baselineAvailable": True,
+            "addedTickers": added,
+            "removedTickers": removed,
+            "changesDetected": bool(added or removed),
+            "previousTickerCount": len(known),
+        },
         "legend": {
             "triangle": "Company operates in accordance with the provisions of Islamic law, as marked in the source PDF.",
             "green": "New entrant in the source quarter. Color is not a separate Sharia ruling."
         },
-        "matchingPolicy": "Match against EGX listed universe by ticker, then ISIN where available. Unmatched records require reconciliation.",
+        "matchingPolicy": "Match against the full EGX listed-equity universe by ticker, then ISIN where available. Unmatched records require reconciliation.",
         "automaticFatwaEnabled": False,
         "automaticShariahApprovalEnabled": False,
     }
+
 
 def reconcile(snapshot, egx_universe):
     by_ticker = {str(row.get("ticker", "")).upper(): row for row in egx_universe.get("stocks", [])}
@@ -140,23 +229,39 @@ def reconcile(snapshot, egx_universe):
     snapshot["reconciliationNote"] = "An unmatched ticker is flagged for manual reconciliation; it is not automatically labelled non-compliant or delisted."
     return snapshot
 
+
 def main():
     source_url = discover_source_pdf()
     request = urllib.request.Request(source_url, headers={"User-Agent": "Mozilla/5.0 (compatible; ShariaScreenBot/1.0)"})
     with urllib.request.urlopen(request, timeout=45) as response:
-        if response.status != 200 or "pdf" not in response.headers.get("Content-Type", "").lower():
-            raise RuntimeError(f"Boubyan source did not return a PDF: HTTP {response.status}")
+        content_type = response.headers.get("Content-Type", "").lower()
+        if response.status != 200 or "pdf" not in content_type:
+            raise RuntimeError(f"Boubyan source did not return a PDF: HTTP {response.status}, content-type={content_type}")
         pdf_bytes = response.read()
-    snapshot = parse_boubyan_pdf(pdf_bytes, source_url=source_url)
+
     egx_path = Path("public/data/egx-listed-stocks.json")
     if not egx_path.exists():
         raise RuntimeError("Official EGX listed-equity snapshot is required for reconciliation")
     egx = json.loads(egx_path.read_text(encoding="utf-8"))
+    eligible_tickers = [row.get("ticker", "") for row in egx.get("stocks", [])]
+
+    snapshot = parse_boubyan_pdf(
+        pdf_bytes,
+        source_url=source_url,
+        eligible_tickers=eligible_tickers,
+    )
     snapshot = reconcile(snapshot, egx)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
+    OUTPUT.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     print(f"Boubyan quarter: {snapshot['period']} / {snapshot['issueDate']}")
-    print(f"Companies parsed: {snapshot['totalCompanies']}; matched EGX: {snapshot['matchedCurrentEgxCount']}; unmatched: {snapshot['unmatchedEgxCount']}; EGX33 overlap: {snapshot['egx33MatchedCount']}")
+    print(
+        f"Companies parsed: {snapshot['totalCompanies']}; matched EGX: "
+        f"{snapshot['matchedCurrentEgxCount']}; unmatched: {snapshot['unmatchedEgxCount']}; "
+        f"EGX33 overlap: {snapshot['egx33MatchedCount']}; "
+        f"added: {snapshot['changeDetection']['addedTickers']}; "
+        f"removed: {snapshot['changeDetection']['removedTickers']}"
+    )
+
 
 if __name__ == "__main__":
     main()
