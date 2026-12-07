@@ -61,6 +61,20 @@ class BoubyanSyncTests(unittest.TestCase):
         self.assertEqual(result["changeDetection"]["removedTickers"], [old[0]])
         self.assertTrue(result["changeDetection"]["changesDetected"])
 
+
+    def test_rejects_new_ticker_not_in_current_egx_universe(self):
+        old = make_tickers(90)
+        new = old[1:] + ["ZZZZ"]
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(mod, "OUTPUT", Path(tmp) / "not-yet-created.json"):
+                with self.assertRaisesRegex(ValueError, "unrecognized 4-5 letter uppercase tokens"):
+                    mod.parse_boubyan_pdf(
+                        make_pdf(new),
+                        known_tickers=old,
+                        eligible_tickers=old,
+                        previous_entries=[{"ticker": ticker} for ticker in old],
+                    )
+
     def test_rejects_incomplete_pdf_extraction(self):
         old = make_tickers(90)
         with tempfile.TemporaryDirectory() as tmp:
