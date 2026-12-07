@@ -10,7 +10,11 @@
 - The black triangle marks companies stated by the source to operate in accordance with Sharia provisions. The green marking means a new entrant for that quarter; it is not a separate approval.
 - The source is a third-party Sharia screening list, not an Egyptian regulator ruling and not a permanent certification.
 
-The sync job discovers the Egypt PDF link from the official brokerage page, downloads it, extracts the ticker sequence, and validates it against the previously reviewed 111-symbol reference before reconciling against the official EGX listed-equity universe. It fails closed if the source changes its symbols or order; this intentionally requires review before a newly added/removed ticker or a changed legend is accepted. The last good snapshot is not overwritten by partial or changed data.
+The scheduled workflow checks the official brokerage page on EGX business days (06:15 UTC), discovers the Egypt PDF link, downloads it, and reconciles the extracted list against both the prior reviewed snapshot and the current official EGX ticker universe.
+
+The sync accepts bounded, verifiable quarterly membership changes and records added/removed tickers. It fails closed and preserves the last good snapshot if fewer than 80 tickers are extracted, more than 30% of the prior membership changes, less than 70% of the prior list is retained, the PDF contains an unknown 4–5 letter uppercase token that may be a new ticker outside the current EGX universe, approval/date metadata is missing, the issue date moves backwards, membership changes appear without a newer issue date, or the Sharia triangle legend cannot be verified. This avoids silently dropping new securities or carrying forward stale source markers.
+
+The PDF's triangle and new-entrant legends are read from the current document rather than treated as permanent hard-coded lists. The generated snapshot records source additions/removals; the combined Boubyan + EGX33 snapshot independently tracks each source, and the Sharia page displays the changed symbols after a comparison baseline exists. The first combined snapshot has no historical baseline; comparisons begin with the next successful run.
 
 A Boubyan-list ticker not found in the latest EGX universe is flagged for reconciliation. It is not automatically labelled non-compliant or delisted. EGX33 membership remains a separate index-membership field.
 
