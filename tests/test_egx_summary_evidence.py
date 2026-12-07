@@ -17,6 +17,11 @@ class SummaryEvidenceTests(unittest.TestCase):
         value.update(kwargs)
         return value
 
+    def test_arabic_thousand_unit_spelling_variants(self):
+        for label in ("بالالف", "بالألف", "بالآلاف"):
+            with self.subTest(label=label):
+                self.assertEqual(mod.unit_scale("القيمة " + label)[0], 1000)
+
     def test_arabic_net_profit_and_thousands(self):
         rows = mod.extract_record(self.record("صافي الربح: 87,183 القيمة بالالف"))
         self.assertEqual(len(rows), 1)
