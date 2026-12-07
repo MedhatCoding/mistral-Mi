@@ -28,7 +28,6 @@ export function PickCard({ x }: { x: SPick }) {
   return (
     <div className="card" style={{ margin: 0, background: "var(--card2)" }}>
       <b>{x.s}</b> · {x.n}
-      {x.mk ? <span className="badge">⚖️ مختلف فيه</span> : null}
       <div className="metrics">
         <div>آخر سعر: <b className="num">{x.p}</b>{x.chg != null ? <span style={{ color: x.chg >= 0 ? "var(--green)" : "var(--red)" }}> ({x.chg >= 0 ? "+" : ""}{x.chg.toFixed(2)}%)</span> : null}</div>
         <div style={{ color }}>{x.pr || "مرشح"}</div>
