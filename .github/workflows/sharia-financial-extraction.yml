@@ -1,4 +1,4 @@
-name: Sync trusted Sharia reference lists
+name: Sync Boubyan and EGX official reference lists
 on:
   workflow_dispatch:
   schedule:
@@ -8,10 +8,8 @@ on:
     paths:
       - "scripts/sync-egx-listed-stocks.py"
       - "scripts/sync-boubyan-sharia-universe.py"
-      - "scripts/build-egx-sharia-universe.py"
       - "tests/test_boubyan_sync.py"
       - "tests/test_boubyan_universe.py"
-      - "tests/test_combined_sharia_universe.py"
       - "tests/test_egx33_constituents.py"
       - "tests/test_egx_listed_universe.py"
       - ".github/workflows/sharia-financial-extraction.yml"
@@ -34,19 +32,16 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pymupdf playwright
           python -m playwright install --with-deps chromium
-      - name: Test the two reference sources and combined universe
+      - name: Test the original source snapshots
         run: |
           python tests/test_egx33_constituents.py
           python -m unittest discover -s tests -p "test_egx_listed_universe.py" -v
           python -m unittest discover -s tests -p "test_boubyan_sync.py" -v
           python -m unittest discover -s tests -p "test_boubyan_universe.py" -v
-          python -m unittest discover -s tests -p "test_combined_sharia_universe.py" -v
       - name: Refresh the full official EGX listed-equity universe
         run: python scripts/sync-egx-listed-stocks.py
       - name: Discover and refresh the latest Boubyan quarterly Sharia list
         run: python scripts/sync-boubyan-sharia-universe.py
-      - name: Build the combined Boubyan plus EGX33 reference universe
-        run: python scripts/build-egx-sharia-universe.py
       - name: Publish the verified reference snapshots to the working branch
         if: success()
         shell: bash
@@ -54,7 +49,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f public/data/egx-listed-stocks.json public/data/boubyan-sharia-universe.json public/data/egx-sharia-universe.json
+          git add -f public/data/egx-listed-stocks.json public/data/boubyan-sharia-universe.json
           if git diff --cached --quiet; then
             echo "No Sharia reference changes."
             exit 0
@@ -90,6 +85,5 @@ jobs:
             public/data/egx33-constituents.json
             public/data/egx-listed-stocks.json
             public/data/boubyan-sharia-universe.json
-            public/data/egx-sharia-universe.json
           if-no-files-found: warn
           retention-days: 30
