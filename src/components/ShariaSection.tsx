@@ -134,6 +134,11 @@ export default function ShariaSection() {
     return !q || String(item.ticker || "").includes(q) || String(item.companyName || "").toUpperCase().includes(q) || String(item.isin || "").includes(q);
   });
 
+  const formatChangedIdentities = (identities: string[]) => identities.map(identity => {
+    const match = combinedUniverse?.stocks.find(stock => stock.identity === identity);
+    return match?.ticker || identity;
+  }).join("، ");
+
   const filteredBoubyan = (boubyan?.entries || []).filter(item => {
     const q = boubyanQuery.trim().toUpperCase();
     if (!q) return true;
@@ -225,6 +230,8 @@ export default function ShariaSection() {
             {combinedUniverse.changeDetection.baselineAvailable ? <>
               <p className="small muted">بويبيان: +{combinedUniverse.changeDetection.changes.boubyan.added.length} / -{combinedUniverse.changeDetection.changes.boubyan.removed.length} · EGX33: +{combinedUniverse.changeDetection.changes.egx33.added.length} / -{combinedUniverse.changeDetection.changes.egx33.removed.length}</p>
               <p className="small muted">القائمة الموحدة: +{combinedUniverse.changeDetection.changes.newly_in_combined_reference.length} / -{combinedUniverse.changeDetection.changes.no_longer_in_combined_reference.length}</p>
+              {(combinedUniverse.changeDetection.changes.boubyan.added.length > 0 || combinedUniverse.changeDetection.changes.boubyan.removed.length > 0) && <p className="small muted">تغييرات بويبيان — إضافة: {formatChangedIdentities(combinedUniverse.changeDetection.changes.boubyan.added)} · استبعاد: {formatChangedIdentities(combinedUniverse.changeDetection.changes.boubyan.removed)}</p>}
+              {(combinedUniverse.changeDetection.changes.egx33.added.length > 0 || combinedUniverse.changeDetection.changes.egx33.removed.length > 0) && <p className="small muted">تغييرات EGX33 — إضافة: {formatChangedIdentities(combinedUniverse.changeDetection.changes.egx33.added)} · استبعاد: {formatChangedIdentities(combinedUniverse.changeDetection.changes.egx33.removed)}</p>
             </> : <p className="small muted">أول لقطة؛ ستبدأ المقارنة من التحديث التالي.</p>}
           </div>
           <a className="small" href="/data/egx-sharia-universe.json" target="_blank" rel="noreferrer">فتح ملف القائمة الموحدة وسجل التغييرات</a>
