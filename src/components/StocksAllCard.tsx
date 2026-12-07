@@ -9,8 +9,8 @@ import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
-type Hist = { stocks?: Record<string, Candle[]> };
-type Live = { t: number; quotes: { ticker: string; price?: number }[] };
+type Hist = { t?: number; stocks?: Record<string, Candle[]> };
+type Live = { t?: number; quotes: { ticker: string; price?: number }[] };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 
@@ -31,16 +31,18 @@ export default function StocksAllCard() {
       fetchJSON<Live>(RAW(BRANCHES.live, "live.json"), 10000),
     ]);
     let h = hist;
-    if (!h || !h.stocks) { h = { stocks: {} }; setStale(false); } else setStale(false);
+    if (!h || !h.stocks) h = { stocks: {} };
+    const freshLive = !!live?.t && Date.now() - live.t <= 30 * 60 * 1000;
+    setStale(!freshLive);
     const P: Record<string, { p: number | null; live: boolean }> = {};
     const LQ: Record<string, number | undefined> = {};
-    (live?.quotes || []).forEach(q2 => { if (q2.ticker && q2.price) LQ[q2.ticker] = q2.price });
+    (freshLive ? (live?.quotes || []) : []).forEach(q2 => { if (q2.ticker && q2.price) LQ[q2.ticker] = q2.price });
     Object.keys(h.stocks || {}).forEach(sym => {
       const arr = (h.stocks || {})[sym] || [];
       const last = arr.length ? arr[arr.length - 1] : null;
       P[sym] = { p: (LQ[sym] != null ? LQ[sym] : (last ? last.c : null)), live: LQ[sym] != null };
     });
-    setPrices(P); setAt(Date.now());
+    setPrices(P); setAt(freshLive ? (live!.t as number) : (h.t || 0));
   };
 
   useEffect(() => { load(); }, []);
@@ -83,7 +85,7 @@ export default function StocksAllCard() {
           ))}
         </tbody>
       </table>
-      <p className="muted small" style={{ marginTop: 8 }}>السعر المميز بعلامة * هو آخر سعر مرجعي — ولو فيه 🛰️ فوق يبقى السعر لحظي أثناء الجلسة. عدد النتائج: {shown.length}</p>
+      <p className="muted small" style={{ marginTop: 8 }}>السعر المميز بعلامة * هو آخر إغلاق تاريخي. لقطة الريليه تُستخدم فقط إذا كان عمرها أقل من 30 دقيقة. عدد النتائج: {shown.length}</p>
     </div>
   );
 }
