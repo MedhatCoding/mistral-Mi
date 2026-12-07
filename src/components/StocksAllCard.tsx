@@ -1,6 +1,6 @@
 "use client";
 
-/* قائمة كل الأسهم — أسماء وقطاعات وأسعار لحظية من الريليه + فلترة */
+/* قائمة كل الأسهم — أسماء وقطاعات وأسعار مرجعية مع لقطة الريليه */
 
 import { useEffect, useMemo, useState } from "react";
 import { S } from "@/lib/names";
