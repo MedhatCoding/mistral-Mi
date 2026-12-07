@@ -27,7 +27,7 @@ export default function EngineCertCard() {
     Object.keys((h && h.stocks) || {}).forEach(s => { if (!shariaSet.has(s)) return; const c = ((h as any).stocks[s] || []).filter((x: Candle) => x && x.c > 0).map((x: Candle) => x.c); if (c.length >= 96) C[s] = c });
     setTimeout(() => { setRes(engineCert(C, analyze)); setState("") }, 50);
   };
-  useEffect(() => { run(); }, []);
+  useEffect(() => { run(); }, [shariaSet]);
 
   return (
     <div className="card">
