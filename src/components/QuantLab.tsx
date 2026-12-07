@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { corrLab, monteCarlo, markowitz } from "@/lib/quant";
 import { NAMES } from "@/lib/names";
-import { SHARIA } from "@/lib/engine";
+import { useShariaReferences } from "@/lib/useShariaReferences";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON } from "@/lib/fetchJSON";
 
@@ -17,6 +17,7 @@ const closesOf = (arr: Candle[] | undefined) => (arr || []).filter(c => c && c.c
 const NF = (v: number) => v == null ? "—" : v.toFixed(2);
 
 export default function QuantLab() {
+  const { shariaSet } = useShariaReferences();
   const [closes, setCloses] = useState<Record<string, number[]>>({});
   const [holdings, setHoldings] = useState<Holding[]>([]);
   const [corr, setCorr] = useState<any>(null);
@@ -36,7 +37,7 @@ export default function QuantLab() {
   const pickSyms = useMemo(() => {
     const held = holdings.map(h => h.t).filter(s => closes[s]);
     if (held.length >= 2) return { syms: held, mode: "محفظتك الفعلية" };
-    const ranked = Object.keys(closes).filter(s => SHARIA.includes(s)).sort((a, b) => closes[b].length - closes[a].length).slice(0, 15);
+    const ranked = Object.keys(closes).filter(s => shariaSet.has(s)).sort((a, b) => closes[b].length - closes[a].length).slice(0, 15);
     return { syms: held.length >= 2 ? held : ranked, mode: held.length >= 2 ? "محفظتك الفعلية" : "نموذج عرض لأشهر 15 سهمًا متوافقًا — أضف أسهمك في المحفظة عشان نحللها هي" };
   }, [closes, holdings]);
 
