@@ -5,7 +5,7 @@
   "sourceName": "Boubyan Capital Sharia Advisory Board",
   "issueDate": "2026-11-22",
   "period": "Q3 2026",
-  "collectedAt": "2026-12-07T21:10:49.163662+00:00",
+  "collectedAt": "2026-12-07T22:01:47.504218+00:00",
   "pdfSha256": "4b77af2b30064f945b2bcba1586e1bb2765c3c4c99d932a97dcce452ec87872f",
   "totalCompanies": 111,
   "entries": [
@@ -1521,6 +1521,6 @@
   "unmatchedEgxCount": 22,
   "unmatchedCurrentEgxStockInfoFeedCount": 22,
   "egx33MatchedCount": 25,
-  "egxUniverseCollectedAt": "2026-12-07T21:10:46.089387+00:00",
+  "egxUniverseCollectedAt": "2026-12-07T22:01:44.365378+00:00",
   "reconciliationNote": "An unmatched ticker means only that no identity match was found in the current EGX stock-info feed. Boubyan titles this dated list as companies available for trading on EGX; a feed miss is not evidence of delisting or non-compliance. Preserve the source company names and reconcile ISINs separately."
 }
