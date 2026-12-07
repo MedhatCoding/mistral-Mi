@@ -4,8 +4,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { S } from "@/lib/names";
-import { SHARIA } from "@/lib/engine";
-import { PURIFY } from "@/lib/shariaData";
+import { useShariaReferences } from "@/lib/useShariaReferences";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 
@@ -22,6 +21,7 @@ export default function StocksAllCard() {
   const [prices, setPrices] = useState<Record<string, { p: number | null; live: boolean }>>({});
   const [at, setAt] = useState(0);
   const [stale, setStale] = useState(false);
+  const { shariaSet, boubyanSet, egx33Set } = useShariaReferences();
 
   const sectors = useMemo(() => [...new Set(S.map(x => x.s))], []);
 
@@ -46,7 +46,7 @@ export default function StocksAllCard() {
   useEffect(() => { load(); }, []);
 
   const shown = useMemo(() => S.filter(x =>
-    (!shOnly || SHARIA.includes(x.t)) &&
+    (!shOnly || shariaSet.has(x.t)) &&
     (sector === "all" || x.s === sector) &&
     (!q || x.t.includes(q) || x.n.indexOf(q) > -1)
   ), [q, sector, shOnly]);
@@ -69,7 +69,7 @@ export default function StocksAllCard() {
         <button className="btn mini" onClick={load}>🔄</button>
       </div>
       <table>
-        <thead><tr><th>الشركة</th><th>الرمز</th><th>القطاع</th><th>السعر</th><th>الشريعة</th></tr></thead>
+        <thead><tr><th>الشركة</th><th>الرمز</th><th>القطاع</th><th>السعر</th><th>مرجع الشريعة</th></tr></thead>
         <tbody>
           {shown.length === 0 && <tr><td colSpan={5}><span className="muted small">لا نتائج مطابقة</span></td></tr>}
           {shown.map(x => (
