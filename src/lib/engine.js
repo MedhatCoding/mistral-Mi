@@ -52,7 +52,4 @@ export function analyze(hist){
     risk:(ag/p*100)>4?"عالية":((ag/p*100)>2.5?"متوسطة":"منخفضة"),
     stop:Math.round((p-2*ag)*1000)/1000,t1:Math.round((p+3*ag)*1000)/1000,t2:Math.max(res,p+5*ag),sma20:s20,sma50:s50,rsiArr:r,macdArr:m,closes:c};
 }
-
-const SHARIA_IDX = ["ACGC","ETEL","OCDI","PHDC","SKPC","TMGH","ETRS","IFAP","LCSW","MASR","MPCO","ORWE","SAUD","MCQE","AMOC","EGAS","FAIT","ATQA","CIRA","EGAL","FAITA","JUFO","ORHD","ADIB","ARCC","ORAS","EFID","OLFI","MTIE","RACC","ICFC","ISPH","RMDA","EFIH","GOUR","CLHO"];
-const SHARIA_EXTRA = ["ABUK","SWDY","MFPC","FWRY","POUL","EGCH","EGTS","ELKA","EMFD","TAQA","MNHD"];
-export const SHARIA=[...SHARIA_IDX,...SHARIA_EXTRA];
+\n
