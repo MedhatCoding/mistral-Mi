@@ -6,7 +6,7 @@
 import { useState } from "react";
 
 /* كل إعداداتك وبياناتك (أي مفتاح egx_) — ما عدا الأسرار (توكنات ومفاتيح) دي عمرها ما بتسافر */
-const SECRET_KEYS = new Set(["egx_ghpat", "egx_ai_cfg", "egx_oanor"]);
+const SECRET_KEYS = new Set(["egx_tg", "egx_ghpat", "egx_ai_cfg", "egx_oanor"]);
 
 const backupKeys = () => {
   const out: string[] = [];
