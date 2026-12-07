@@ -9,7 +9,7 @@ export type SPick = {
   s: string; n: string; p: number; chg?: number; pr?: string;
   cls?: string; em?: string; st?: number; conf?: number; sc?: number;
   stop?: number; t1?: number; sup?: number | null; res?: number | null;
-  risk?: string; mk?: boolean; bt?: { d: string; sc: number } | null;
+  risk?: string; bt?: { d: string; sc: number } | null;
 };
 export type Picks = { t: number; src?: string; buys: SPick[]; sells: SPick[] };
 
