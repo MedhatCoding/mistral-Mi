@@ -34,6 +34,29 @@ class ReviewQueueTests(unittest.TestCase):
         self.assertFalse(queue[0]["humanVerified"])
         self.assertFalse(queue[0]["canFeedRatioEngine"])
 
+    def test_unavailable_pdf_still_creates_blocked_review_item(self):
+        extraction = {
+            "records": [{
+                "companySymbols": ["TEST"], "isin": "EGS123456789",
+                "title": "Test issuer financial statements",
+                "disclosureUrl": "https://beta.egx.com.eg/ar/news/123",
+                "period": {"start": "2026-01-01", "end": "2026-09-30"},
+                "currency": "EGP", "statementScope": "standalone",
+                "attachments": [{
+                    "url": "https://beta.egx.com.eg/downloads/Bulletins/1.pdf",
+                    "label": "English PDF", "status": "unavailable",
+                    "error": "official_egx_pdf_unavailable:http_404"
+                }]
+            }]
+        }
+        queue = mod.build_queue(extraction)
+        self.assertEqual(len(queue), 1)
+        self.assertEqual(queue[0]["candidateField"], "financial_statement_evidence_unavailable")
+        self.assertEqual(queue[0]["reviewStatus"], "blocked_pending_source_retrieval")
+        self.assertEqual(queue[0]["source"]["url"], "https://beta.egx.com.eg/ar/news/123")
+        self.assertFalse(queue[0]["canFeedRatioEngine"])
+        self.assertIn("full_financial_statement_not_retrieved", queue[0]["blockers"])
+
     def test_empty_extraction_yields_empty_queue(self):
         self.assertEqual(mod.build_queue({"records": []}), [])
 
