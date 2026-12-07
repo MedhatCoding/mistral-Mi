@@ -76,7 +76,7 @@ jobs:
           if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(q){if(q&&q.ticker&&q.price!=null)Q[q.ticker]=+q.price});
           const today=new Date().toISOString().slice(0,10);
           const acted=[];
-          /* 1) البيع عند الهدف أو الوقف بأسعار لحظية */
+          /* 1) البيع عند الهدف أو الوقف باستخدام لقطة سعر حديثة */
           for(let i=w.pos.length-1;i>=0;i--){
             const p=w.pos[i];const cur=Q[p.s];
             if(cur==null||cur<=0)continue;
@@ -95,7 +95,7 @@ jobs:
           const MAXPOS=5;
           const held={};w.pos.forEach(function(p){held[p.s]=1});
           const cands=[];
-          const pkFresh=picks&&picks.t&&(Date.now()-picks.t<26*60*60*1000)&&Array.isArray(picks.buys);
+          const pkFresh=picks&&picks.t&&(Date.now()-picks.t<30*60*1000)&&Array.isArray(picks.buys);
           if(pkFresh){
             picks.buys.forEach(function(x){
               if(!x||!x.s||!(+x.p>0))return;
