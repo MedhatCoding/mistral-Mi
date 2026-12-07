@@ -51,11 +51,13 @@
     "note": "Source changes are detected separately. EGX33 membership alone is not treated as Boubyan certification; neither source is a permanent guarantee."
   },
   "classificationPolicy": {
-    "automaticFatwaEnabled": false,
-    "automaticShariahApprovalEnabled": false,
+    "referenceListsAreAcceptedAsExternalShariahSources": true,
+    "boubyanMembershipIsRecognizedAsBoubyanReference": true,
+    "egx33MembershipIsRecognizedAsEgx33Reference": true,
     "boubyanAndEgx33AreEquivalent": false,
-    "outsideEgx33MeansNonCompliant": false,
-    "egx33OnlyMeansBoubyanApproved": false,
+    "absenceFromBothListsMeansNonCompliant": false,
+    "automaticFatwaIssuedByApplication": false,
+    "automaticIndependentShariahRulingEnabled": false,
     "manualReviewRequiredForUnmatchedIdentity": true
   },
   "stocks": [
