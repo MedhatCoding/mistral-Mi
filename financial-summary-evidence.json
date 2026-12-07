@@ -1,0 +1,663 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T06:53:26.788586+00:00",
+  "source": "EGX official disclosure metadata rawSummary",
+  "method": "Conservative label-based extraction; source summary only, not full statements",
+  "recordsProcessed": 15,
+  "candidateValueCount": 15,
+  "records": [
+    {
+      "disclosureId": "299126",
+      "companySymbols": [
+        "CFGH"
+      ],
+      "isin": "EGS672I2C014",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299126",
+      "publishedAt": "2026-12-06T13:15:45",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "USD",
+      "statementScope": "standalone",
+      "rawSummary": "اسم الشركة       : كونكريت فاشون جروب للاستثمارات التجارية والصناعية كود الترقيم الدولي : EGS672I2C014 العملة           : دولار امريكي القوائم المالية غير المجمعة عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الخسارة   : 2,148,718  ارقام المقارنة غير المجمعة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الخسارة لفترة المقارنة   : 357,539  تقرير الفحص المحدود : مرفق المصدر : كونكريت فاشون جروب للاستثمارات التجارية والصناعية     القوائم المالية المستقلة باللغة العربية (1,117 KB)     القوائم المالية المستقلة باللغة الإنجليزية (1,433 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_loss",
+          "rawValue": "2,148,718",
+          "parsedValue": 2148718.0,
+          "normalizedValue": null,
+          "currency": "USD",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "standalone",
+          "sourceDisclosureId": "299126",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299126",
+          "publishedAt": "2026-12-06T13:15:45",
+          "sourceRawText": "اسم الشركة       : كونكريت فاشون جروب للاستثمارات التجارية والصناعية كود الترقيم الدولي : EGS672I2C014 العملة           : دولار امريكي القوائم المالية غير المجمعة عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الخسارة   : 2,148,718  ارقام المقارنة غير المجمعة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الخسارة لفترة المقارنة   : 357,539  تقرير الفحص المحدود : مرفق المصدر : كونكريت فاشون جروب للاستثمارات التجارية والصناعية     القوائم المالية المستقلة باللغة العربية (1,117 KB)     القوائم المالية المستقلة باللغة الإنجليزية (1,433 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "299124",
+      "companySymbols": [
+        "CFGH"
+      ],
+      "isin": "EGS672I2C014",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299124",
+      "publishedAt": "2026-12-06T13:13:02",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "USD",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة       : كونكريت فاشون جروب للاستثمارات التجارية والصناعية كود الترقيم الدولي : EGS672I2C014 العملة           : دولار امريكي القوائم المالية المجمعة عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 6,253,425  ارقام المقارنة المجمعة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الربح لفترة المقارنة   : 6,593,733  تقرير الفحص المحدود : مرفق مع  الأخذ في الإعتبار حقوق الأقلية المصدر : كونكريت فاشون جروب للاستثمارات التجارية والصناعية     القوائم المالية المجمعة باللغة الإنجليزية (1,649 KB)     القوائم المالية المجمعة باللغة العربية (1,564 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "6,253,425",
+          "parsedValue": 6253425.0,
+          "normalizedValue": null,
+          "currency": "USD",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "299124",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299124",
+          "publishedAt": "2026-12-06T13:13:02",
+          "sourceRawText": "اسم الشركة       : كونكريت فاشون جروب للاستثمارات التجارية والصناعية كود الترقيم الدولي : EGS672I2C014 العملة           : دولار امريكي القوائم المالية المجمعة عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 6,253,425  ارقام المقارنة المجمعة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الربح لفترة المقارنة   : 6,593,733  تقرير الفحص المحدود : مرفق مع  الأخذ في الإعتبار حقوق الأقلية المصدر : كونكريت فاشون جروب للاستثمارات التجارية والصناعية     القوائم المالية المجمعة باللغة الإنجليزية (1,649 KB)     القوائم المالية المجمعة باللغة العربية (1,564 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "299119",
+      "companySymbols": [
+        "OFH"
+      ],
+      "isin": "EGS696S1C016",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299119",
+      "publishedAt": "2026-12-06T12:36:13",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة       : أو بى المالية القابضة كود الترقيم الدولي : EGS696S1C016 العملة           : جنيه مصري القوائم المالية المجمعة عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 87,183 القيمة بالالف  ارقام المقارنة المجمعة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الخسارة لفترة المقارنة   : 13,903 القيمة بالالف  تقرير الفحص المحدود : مرفق مع الأخذ في الإعتبار حقوق الأقلية المصدر : أو بى المالية القابضة     القوائم المالية المجمعة (888 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "87,183",
+          "parsedValue": 87183.0,
+          "normalizedValue": 87183000.0,
+          "currency": "EGP",
+          "unitScale": "thousand",
+          "unitStatus": "explicit_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "299119",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299119",
+          "publishedAt": "2026-12-06T12:36:13",
+          "sourceRawText": "اسم الشركة       : أو بى المالية القابضة كود الترقيم الدولي : EGS696S1C016 العملة           : جنيه مصري القوائم المالية المجمعة عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 87,183 القيمة بالالف  ارقام المقارنة المجمعة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الخسارة لفترة المقارنة   : 13,903 القيمة بالالف  تقرير الفحص المحدود : مرفق مع الأخذ في الإعتبار حقوق الأقلية المصدر : أو بى المالية القابضة     القوائم المالية المجمعة (888 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "medium",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "299100",
+      "companySymbols": [
+        "EFIC"
+      ],
+      "isin": "EGS38381C017",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299100",
+      "publishedAt": "2026-12-06T09:50:23",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة: المالية و الصناعية المصرية كود الترقيم الدولي: EGS38381C017 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 821,277,025  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 803,147,165  تقرير فحص محدود: مرفق المصدر: المالية و الصناعية المصرية مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة باللغة العربية (6,230 KB)     القوائم المالية المجمعة باللغة الإنجليزية (7,688 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "821,277,025",
+          "parsedValue": 821277025.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "299100",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299100",
+          "publishedAt": "2026-12-06T09:50:23",
+          "sourceRawText": "اسم الشركة: المالية و الصناعية المصرية كود الترقيم الدولي: EGS38381C017 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 821,277,025  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 803,147,165  تقرير فحص محدود: مرفق المصدر: المالية و الصناعية المصرية مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة باللغة العربية (6,230 KB)     القوائم المالية المجمعة باللغة الإنجليزية (7,688 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "299029",
+      "companySymbols": [
+        "MOIL"
+      ],
+      "isin": "EGS44012C010",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299029",
+      "publishedAt": "2026-12-03T09:59:23",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "USD",
+      "statementScope": "standalone",
+      "rawSummary": "اسم الشركة: الخدمات الملاحية والبترولية  - ماريديف كود الترقيم الدولي: EGS44012C010 العملة: دولار أمريكى القوائم المالية المستقلة  عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 8,316,612  أرقام المقارنة المستقلة  عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الخسارة لفترة المقارنة: 20,983,111  تقرير فحص محدود: مرفق المصدر: الخدمات الملاحية والبترولية  - ماريديف    القوائم المالية المستقلة باللغة العربية (1,864 KB)     القوائم الماليه المستقلة باللغة الإنجليزية (1,954 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "8,316,612",
+          "parsedValue": 8316612.0,
+          "normalizedValue": null,
+          "currency": "USD",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "standalone",
+          "sourceDisclosureId": "299029",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299029",
+          "publishedAt": "2026-12-03T09:59:23",
+          "sourceRawText": "اسم الشركة: الخدمات الملاحية والبترولية  - ماريديف كود الترقيم الدولي: EGS44012C010 العملة: دولار أمريكى القوائم المالية المستقلة  عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 8,316,612  أرقام المقارنة المستقلة  عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الخسارة لفترة المقارنة: 20,983,111  تقرير فحص محدود: مرفق المصدر: الخدمات الملاحية والبترولية  - ماريديف    القوائم المالية المستقلة باللغة العربية (1,864 KB)     القوائم الماليه المستقلة باللغة الإنجليزية (1,954 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "299027",
+      "companySymbols": [
+        "MOIL"
+      ],
+      "isin": "EGS44012C010",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299027",
+      "publishedAt": "2026-12-03T09:56:19",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "USD",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة: الخدمات الملاحية والبترولية  - ماريديف كود الترقيم الدولي: EGS44012C010 العملة: دولار أمريكى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 73,113,858  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 35,678,396  تقرير فحص محدود: مرفق المصدر: الخدمات الملاحية والبترولية  - ماريديف مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة باللغة العربية (1,771 KB)     القوائم المالية المجمعة باللغة الإنجليزية (2,012 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "73,113,858",
+          "parsedValue": 73113858.0,
+          "normalizedValue": null,
+          "currency": "USD",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "299027",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299027",
+          "publishedAt": "2026-12-03T09:56:19",
+          "sourceRawText": "اسم الشركة: الخدمات الملاحية والبترولية  - ماريديف كود الترقيم الدولي: EGS44012C010 العملة: دولار أمريكى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 73,113,858  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 35,678,396  تقرير فحص محدود: مرفق المصدر: الخدمات الملاحية والبترولية  - ماريديف مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة باللغة العربية (1,771 KB)     القوائم المالية المجمعة باللغة الإنجليزية (2,012 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "298971",
+      "companySymbols": [
+        "MOSC"
+      ],
+      "isin": "EGS38421C011",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298971",
+      "publishedAt": "2026-12-02T12:28:36",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "unspecified",
+      "rawSummary": "اسم الشركة       : مصر للزيوت والصابون كود الترقيم الدولي : EGS38421C011 العملة           : جنيه مصري القوائم المالية عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 20,721,122  ارقام المقارنة عن الفترة  : من 01/07/2025 الى 31/03/2026 صافي الربح لفترة المقارنة   : 15,999,900  تقرير الفحص المحدود : مرفق المصدر : مصر للزيوت والصابون     القوائم المالية (5,675 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "20,721,122",
+          "parsedValue": 20721122.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "unspecified",
+          "sourceDisclosureId": "298971",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/298971",
+          "publishedAt": "2026-12-02T12:28:36",
+          "sourceRawText": "اسم الشركة       : مصر للزيوت والصابون كود الترقيم الدولي : EGS38421C011 العملة           : جنيه مصري القوائم المالية عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 20,721,122  ارقام المقارنة عن الفترة  : من 01/07/2025 الى 31/03/2026 صافي الربح لفترة المقارنة   : 15,999,900  تقرير الفحص المحدود : مرفق المصدر : مصر للزيوت والصابون     القوائم المالية (5,675 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "298961",
+      "companySymbols": [
+        "MISR"
+      ],
+      "isin": "EGS3C4P1C011",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298961",
+      "publishedAt": "2026-12-02T10:00:59",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "unspecified",
+      "rawSummary": "اسم الشركة: مصر انتركوننتال لصناعة الجرانيت والرخام (ايجى ستون) كود الترقيم الدولي: EGS3C4P1C011 العملة: جنيه مصرى القوائم المالية  عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الخسارة: 292,042  أرقام المقارنة  عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الخسارة لفترة المقارنة: 298,466  تقرير فحص محدود: مرفق المصدر: مصر انتركوننتال لصناعة الجرانيت والرخام (ايجى ستون)    القوائم المالية  (4,477 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_loss",
+          "rawValue": "292,042",
+          "parsedValue": 292042.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "unspecified",
+          "sourceDisclosureId": "298961",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/298961",
+          "publishedAt": "2026-12-02T10:00:59",
+          "sourceRawText": "اسم الشركة: مصر انتركوننتال لصناعة الجرانيت والرخام (ايجى ستون) كود الترقيم الدولي: EGS3C4P1C011 العملة: جنيه مصرى القوائم المالية  عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الخسارة: 292,042  أرقام المقارنة  عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الخسارة لفترة المقارنة: 298,466  تقرير فحص محدود: مرفق المصدر: مصر انتركوننتال لصناعة الجرانيت والرخام (ايجى ستون)    القوائم المالية  (4,477 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "298923",
+      "companySymbols": [
+        "INEG"
+      ],
+      "isin": "EGS3E3B1C014",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298923",
+      "publishedAt": "2026-12-01T10:55:35",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة: المجموعة المتكاملة للأعمال الهندسية كود الترقيم الدولي: EGS3E3B1C014 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الخسارة: 6,066,818  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 2,339,941  تقرير فحص محدود: مرفق المصدر: المجموعة المتكاملة للأعمال الهندسية مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة (8,042 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_loss",
+          "rawValue": "6,066,818",
+          "parsedValue": 6066818.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "298923",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/298923",
+          "publishedAt": "2026-12-01T10:55:35",
+          "sourceRawText": "اسم الشركة: المجموعة المتكاملة للأعمال الهندسية كود الترقيم الدولي: EGS3E3B1C014 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الخسارة: 6,066,818  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 2,339,941  تقرير فحص محدود: مرفق المصدر: المجموعة المتكاملة للأعمال الهندسية مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة (8,042 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "298918",
+      "companySymbols": [
+        "ICID"
+      ],
+      "isin": "EGS67191C014",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298918",
+      "publishedAt": "2026-12-01T10:41:10",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة: العالمية للاستثمار والتنمية كود الترقيم الدولي: EGS67191C014 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 6,811,314  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 13,322,694  تقرير فحص محدود: مرفق المصدر: العالمية للاستثمار والتنمية مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة  (5,748 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "6,811,314",
+          "parsedValue": 6811314.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "298918",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/298918",
+          "publishedAt": "2026-12-01T10:41:10",
+          "sourceRawText": "اسم الشركة: العالمية للاستثمار والتنمية كود الترقيم الدولي: EGS67191C014 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 6,811,314  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 13,322,694  تقرير فحص محدود: مرفق المصدر: العالمية للاستثمار والتنمية مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة  (5,748 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "298912",
+      "companySymbols": [
+        "KORA"
+      ],
+      "isin": "EGS07911C018",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298912",
+      "publishedAt": "2026-12-01T10:21:54",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة: قرة لمشروعات الطاقة والاستثمار كود الترقيم الدولي: EGS07911C018 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 260,692,388  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 326,881,385  تقرير فحص محدود: مرفق المصدر: قرة لمشروعات الطاقة والاستثمار مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة باللغة العربية (6,364 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "260,692,388",
+          "parsedValue": 260692388.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "298912",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/298912",
+          "publishedAt": "2026-12-01T10:21:54",
+          "sourceRawText": "اسم الشركة: قرة لمشروعات الطاقة والاستثمار كود الترقيم الدولي: EGS07911C018 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 260,692,388  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 326,881,385  تقرير فحص محدود: مرفق المصدر: قرة لمشروعات الطاقة والاستثمار مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة باللغة العربية (6,364 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "298775",
+      "companySymbols": [
+        "KRDI"
+      ],
+      "isin": "EGS02291C010",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298775",
+      "publishedAt": "2026-11-30T09:44:48",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة: نهر الخير للتنمية والأستثمار الزراعى والخدمات البيئية كود الترقيم الدولي: EGS02291C010 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 45,909,721  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 71,111,459  تقرير فحص محدود: مرفق المصدر: نهر الخير للتنمية والأستثمار الزراعى والخدمات البيئية مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة (2,912 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "45,909,721",
+          "parsedValue": 45909721.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "298775",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/298775",
+          "publishedAt": "2026-11-30T09:44:48",
+          "sourceRawText": "اسم الشركة: نهر الخير للتنمية والأستثمار الزراعى والخدمات البيئية كود الترقيم الدولي: EGS02291C010 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 45,909,721  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 71,111,459  تقرير فحص محدود: مرفق المصدر: نهر الخير للتنمية والأستثمار الزراعى والخدمات البيئية مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة (2,912 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "298773",
+      "companySymbols": [
+        "ROTO"
+      ],
+      "isin": "EGS70281C018",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298773",
+      "publishedAt": "2026-11-30T09:43:27",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة: رواد السياحة - الرواد كود الترقيم الدولي: EGS70281C018 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الخسارة: 18,142,295  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الخسارة لفترة المقارنة: 5,516,590  تقرير فحص محدود: مرفق المصدر: رواد السياحة - الرواد مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة  (9,769 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_loss",
+          "rawValue": "18,142,295",
+          "parsedValue": 18142295.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "298773",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/298773",
+          "publishedAt": "2026-11-30T09:43:27",
+          "sourceRawText": "اسم الشركة: رواد السياحة - الرواد كود الترقيم الدولي: EGS70281C018 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الخسارة: 18,142,295  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الخسارة لفترة المقارنة: 5,516,590  تقرير فحص محدود: مرفق المصدر: رواد السياحة - الرواد مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة  (9,769 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "298764",
+      "companySymbols": [
+        "AIHC"
+      ],
+      "isin": "EGS21351C019",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/298764",
+      "publishedAt": "2026-11-30T09:10:16",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة: ارابيا انفستمنتس هولدنج كود الترقيم الدولي: EGS21351C019 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الخسارة: 154,513,277  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الخسارة لفترة المقارنة: 154,270,392  تقرير فحص محدود: مرفق المصدر: ارابيا انفستمنتس هولدنج مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة (1,119 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_loss",
+          "rawValue": "154,513,277",
+          "parsedValue": 154513277.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "298764",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/298764",
+          "publishedAt": "2026-11-30T09:10:16",
+          "sourceRawText": "اسم الشركة: ارابيا انفستمنتس هولدنج كود الترقيم الدولي: EGS21351C019 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الخسارة: 154,513,277  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الخسارة لفترة المقارنة: 154,270,392  تقرير فحص محدود: مرفق المصدر: ارابيا انفستمنتس هولدنج مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة (1,119 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "288673",
+      "companySymbols": [
+        "PRMH"
+      ],
+      "isin": "EGS691A1C011",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/288673",
+      "publishedAt": "2026-05-21T11:01:53",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة       : برايم القابضة للاستثمارات المالية كود الترقيم الدولي : EGS691A1C011 العملة           : جنيه مصري القوائم المالية المجمعة عن الفترة :من 01/01/2026 الى 31/03/2026 صافي الربح   : 20,420,512  ارقام المقارنة المجمعة عن الفترة  : من 01/01/2025 الى 31/03/2025 صافي الربح لفترة المقارنة   : 18,056,117  تقرير الفحص المحدود : مرفق مع الاخذ في الاعتبار حقوق الاقلية المصدر : برايم القابضة للاستثمارات المالية     القوائم المالية المجمعة (3,448 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "20,420,512",
+          "parsedValue": 20420512.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-03-31"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "288673",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/288673",
+          "publishedAt": "2026-05-21T11:01:53",
+          "sourceRawText": "اسم الشركة       : برايم القابضة للاستثمارات المالية كود الترقيم الدولي : EGS691A1C011 العملة           : جنيه مصري القوائم المالية المجمعة عن الفترة :من 01/01/2026 الى 31/03/2026 صافي الربح   : 20,420,512  ارقام المقارنة المجمعة عن الفترة  : من 01/01/2025 الى 31/03/2025 صافي الربح لفترة المقارنة   : 18,056,117  تقرير الفحص المحدود : مرفق مع الاخذ في الاعتبار حقوق الاقلية المصدر : برايم القابضة للاستثمارات المالية     القوائم المالية المجمعة (3,448 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    }
+  ],
+  "safety": {
+    "supplementalEvidenceOnly": true,
+    "officialDisclosureSource": true,
+    "fullStatementsVerified": false,
+    "eligibleForAaoifiRatios": false,
+    "automaticShariaApproval": false,
+    "reason": "Headline summaries do not provide the complete balance sheet, income statement, interest-bearing classifications, or market-cap denominator."
+  }
+}
