@@ -109,8 +109,15 @@ def parse_boubyan_pdf(
     # Include the previous list so legitimate exits can still be recognized,
     # and current EGX tickers so new Boubyan entrants can be discovered.
     candidate_pool = known | eligible
+    all_ticker_like_tokens = list(dict.fromkeys(TICKER_TOKEN_RE.findall(normalized_text)))
+    unknown_ticker_like_tokens = sorted(set(all_ticker_like_tokens) - candidate_pool)
+    if unknown_ticker_like_tokens:
+        raise ValueError(
+            "PDF contains unrecognized 4-5 letter uppercase tokens that may be new tickers: "
+            f"{unknown_ticker_like_tokens[:20]}; manual review required before replacing the last good list"
+        )
     found, seen = [], set()
-    for token in TICKER_TOKEN_RE.findall(normalized_text):
+    for token in all_ticker_like_tokens:
         if token in candidate_pool and token not in seen:
             found.append(token)
             seen.add(token)
