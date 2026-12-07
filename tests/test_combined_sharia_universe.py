@@ -38,7 +38,10 @@ class CombinedUniverseTests(unittest.TestCase):
         first = mod.build_universe(self.egx, self.boubyan, self.egx33)
         changed_boubyan = dict(self.boubyan, entries=[self.boubyan["entries"][0]])
         changed_egx33 = dict(self.egx33, constituents=[self.egx33["constituents"][0]])
-        second = mod.build_universe(self.egx, changed_boubyan, changed_egx33, previous=first)
+        baseline_egx = dict(self.egx, stocks=[self.egx["stocks"][0]])
+        changed_egx = dict(self.egx, stocks=[self.egx["stocks"][0], self.egx["stocks"][1]])
+        first = mod.build_universe(baseline_egx, self.boubyan, self.egx33)
+        second = mod.build_universe(changed_egx, changed_boubyan, changed_egx33, previous=first)
         changes = second["changeDetection"]["changes"]
         self.assertIn("TICKER:CCC", changes["boubyan"]["removed"])
         self.assertIn("ISIN:EGS000000004", changes["egx33"]["removed"])
