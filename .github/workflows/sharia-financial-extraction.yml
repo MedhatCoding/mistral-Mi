@@ -7,7 +7,7 @@ on:
     branches: [sharia-financial-extraction-v2]
     paths:
       - "scripts/sync-egx-listed-stocks.py"
-      - "scripts/sync-boubyan-sharia-universe.py"
+      - "scripts/sync-boubyan-sharia-universe.py"\n      - "scripts/build-egx-sharia-universe.py"\n      - "public/data/egx33-constituents.json"\n      - "tests/test_combined_sharia_universe.py"
       - "scripts/collect-financialfilings.py"
       - "scripts/collect-egx-disclosures.py"
       - "scripts/extract-egx-financials.py"
@@ -76,7 +76,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f public/data/sharia-screening-results.json public/data/sharia-review-queue.json public/data/egx-listed-stocks.json public/data/boubyan-sharia-universe.json sharia-data/financialfilings-secondary-inbox.json
+          git add -f public/data/sharia-screening-results.json public/data/sharia-review-queue.json public/data/egx-listed-stocks.json public/data/boubyan-sharia-universe.json public/data/egx-sharia-universe.json sharia-data/financialfilings-secondary-inbox.json
           if git diff --cached --quiet; then
             echo "No public screening snapshot changes."
             exit 0
@@ -129,9 +129,9 @@ jobs:
           cp "${GITHUB_WORKSPACE}/sharia-data/ratio-screen-results.json" ./ratio-screen/results.json
           cp "${GITHUB_WORKSPACE}/sharia-data/screening-review-queue.json" ./review-queue/queue.json
           cp "${GITHUB_WORKSPACE}/public/data/egx-listed-stocks.json" ./stock-universe/egx-listed-stocks.json
-          cp "${GITHUB_WORKSPACE}/public/data/boubyan-sharia-universe.json" ./stock-universe/boubyan-sharia-universe.json
+          cp "${GITHUB_WORKSPACE}/public/data/boubyan-sharia-universe.json" ./stock-universe/boubyan-sharia-universe.json\n          cp "${GITHUB_WORKSPACE}/public/data/egx-sharia-universe.json" ./stock-universe/egx-sharia-universe.json
           cp "${GITHUB_WORKSPACE}/sharia-data/financialfilings-secondary-inbox.json" ./financialfilings-secondary-inbox.json
-          git add disclosures-inbox.json financial-extraction.json financial-summary-evidence.json ratio-screen/results.json review-queue/queue.json stock-universe/egx-listed-stocks.json stock-universe/boubyan-sharia-universe.json financialfilings-secondary-inbox.json
+          git add disclosures-inbox.json financial-extraction.json financial-summary-evidence.json ratio-screen/results.json review-queue/queue.json stock-universe/egx-listed-stocks.json stock-universe/boubyan-sharia-universe.json stock-universe/egx-sharia-universe.json financialfilings-secondary-inbox.json
           if git diff --cached --quiet; then
             echo "No evidence changes."
           else
