@@ -17,7 +17,7 @@ SOURCE_URL = "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-
 OUTPUT = Path("public/data/boubyan-sharia-universe.json")
 TRIANGLE_TICKERS = {"ADIB", "AITG", "AMIA", "ASHC", "BTFH", "FAIT", "FAITA", "GIHD"}
 NEW_ENTRANTS = {"ABUK", "ADCI"}
-ROW_RE = re.compile(r"(?<!\d)(\d{1,3})\s+(.{3,220}?)\s+([A-Z]{3,5})\s+(.{0,220}?)\s+\1(?!\d)", re.S)
+ROW_RE = re.compile(r"^\\s*(\\d{1,3})\\s+(.{3,220}?)\\s+([A-Z]{3,5})\\s+(.{0,220}?)\\s+\\1\\s*$")
 
 
 class BoubyanLinkParser(HTMLParser):
@@ -59,18 +59,21 @@ def discover_source_pdf():
 
 def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None, source_url: str = SOURCE_URL):
     document = fitz.open(stream=pdf_bytes, filetype="pdf")
-    text = " ".join(page.get_text("text", sort=True) for page in document)
-    text = re.sub(r"\s+", " ", text)
+    page_texts = [page.get_text("text", sort=True) for page in document]
+    text = re.sub(r"\\s+", " ", " ".join(page_texts))
     matches = []
     seen = set()
-    for match in ROW_RE.finditer(text):
-        number = int(match.group(1))
-        ticker = match.group(3).upper()
-        if not 1 <= number <= 150 or ticker in seen:
-            continue
-        # Exclude legend/footer matches by requiring the row number to be sequential.
-        matches.append((number, match.group(2).strip(), ticker, match.group(4).strip()))
-        seen.add(ticker)
+    for page_text in page_texts:
+        for line in page_text.splitlines():
+            match = ROW_RE.match(line.strip())
+            if not match:
+                continue
+            number = int(match.group(1))
+            ticker = match.group(3).upper()
+            if not 1 <= number <= 150 or ticker in seen:
+                continue
+            matches.append((number, match.group(2).strip(), ticker, match.group(4).strip()))
+            seen.add(ticker)
     matches.sort(key=lambda row: row[0])
     numbers = [row[0] for row in matches]
     if len(matches) < 80 or len(matches) > 150 or numbers != list(range(1, len(matches) + 1)):
