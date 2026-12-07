@@ -77,6 +77,36 @@ class FinancialFilingsTests(unittest.TestCase):
         self.assertEqual(result["recordsFetched"], 0)
         self.assertFalse(result["safety"]["eligibleForRatioExtraction"])
 
+    def test_quota_cooldown_skips_requests_until_monthly_reset(self):
+        previous = {
+            "status": "quota_exceeded",
+            "retryAfter": "2027-01-01",
+            "safety": {"secondarySourceOnly": True},
+        }
+        result = mod.quota_cooldown(previous, today=mod.date(2026, 12, 7))
+        self.assertTrue(result["requestSkippedDueToQuotaCooldown"])
+        self.assertEqual(result["retryAfter"], "2027-01-01")
+        self.assertIn("No FinancialFilings request was made", result["safety"]["note"])
+
+    def test_expired_quota_cooldown_allows_new_month_collection(self):
+        previous = {"status": "quota_exceeded", "retryAfter": "2026-12-01"}
+        self.assertIsNone(mod.quota_cooldown(previous, today=mod.date(2026, 12, 7)))
+
+    def test_collector_caps_billed_list_requests_per_run(self):
+        class Fake:
+            def __init__(self): self.calls = 0
+            def __call__(self, url, key):
+                self.calls += 1
+                return {
+                    "results": [{"id": self.calls, "company": {"country_code": "EG", "isins": []}}],
+                    "next": f"https://api.financialreports.eu/filings/?cursor={self.calls + 1}" if self.calls < 7 else None,
+                }
+        fake = Fake()
+        result = mod.collect("secret", self.egx, fake)
+        self.assertEqual(fake.calls, 5)
+        self.assertTrue(result["paginationTruncated"])
+        self.assertEqual(result["maxListRequestsPerRun"], 5)
+
     def test_non_quota_errors_are_not_suppressed(self):
         result = mod.quota_fallback(RuntimeError("FinancialFilings returned HTTP 500"))
         self.assertIsNone(result)
