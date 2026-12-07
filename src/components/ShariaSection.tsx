@@ -19,7 +19,9 @@ type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource:
 type RatioRow = { ticker: string | null; assessmentStatus: string; ratios: Record<string, { value: number; limit: number; passesNumericThreshold: boolean }>; businessActivity: { status: string }; limitations: string[] };
 type RatioSnapshot = { schemaVersion: number; generatedAt: string | null; recordsProcessed: number; records: RatioRow[]; thresholds: Record<string, number>; automaticShariahApprovalEnabled: false; fatwaIssued: false };
 type ReviewQueueSnapshot = { schemaVersion: number; generatedAt: string | null; candidateCount: number; pendingHumanReviewCount: number; financialDisclosureCount: number; pdfAttachmentCount: number; pdfUnavailableCount: number; ocrRequiredCount: number; downloadErrorCounts: Record<string, number>; items: unknown[]; automaticShariahApprovalEnabled: false };
-type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
+type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { ticker?: string; companyName?: string; isin?: string; isEGX33Member?: boolean; marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
+type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxListingStatus?: string; egxIsin?: string | null; egxCompanyName?: string | null; isEGX33Member?: boolean };
+type BoubyanSnapshot = { schemaVersion: number; source: string; sourceUrl: string; issueDate: string; period: string; totalCompanies: number; entries: BoubyanEntry[]; automaticShariahApprovalEnabled?: false };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
@@ -37,6 +39,9 @@ export default function ShariaSection() {
   const [ratioSnapshotError, setRatioSnapshotError] = useState(false);
   const [reviewQueue, setReviewQueue] = useState<ReviewQueueSnapshot | null>(null);
   const [stockUniverse, setStockUniverse] = useState<StockUniverseSnapshot | null>(null);
+  const [boubyan, setBoubyan] = useState<BoubyanSnapshot | null>(null);
+  const [boubyanError, setBoubyanError] = useState(false);
+  const [boubyanQuery, setBoubyanQuery] = useState("");
 
   const load = async () => {
     const [hist, live] = await Promise.all([
@@ -101,7 +106,22 @@ export default function ShariaSection() {
         setStockUniverse(data);
       })
       .catch(() => setStockUniverse(null));
+    fetch("/data/boubyan-sharia-universe.json", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
+      .then((data: BoubyanSnapshot) => {
+        const validSource = typeof data.sourceUrl === "string" && new URL(data.sourceUrl).hostname.endsWith("boubyancapital.com");
+        if (data.schemaVersion !== 1 || !Array.isArray(data.entries) || data.totalCompanies !== data.entries.length || data.totalCompanies < 80 || !validSource) throw new Error("invalid Boubyan snapshot");
+        setBoubyan(data);
+      })
+      .catch(() => setBoubyanError(true));
   }, []);
+
+  const filteredBoubyan = (boubyan?.entries || []).filter(item => {
+    const q = boubyanQuery.trim().toUpperCase();
+    if (!q) return true;
+    const match = stockUniverse?.stocks.find(stock => stock.ticker === item.ticker);
+    return item.ticker.includes(q) || String(match?.companyName || "").toUpperCase().includes(q);
+  });
 
   const calcTahrir = () => {
     const a = +amount, r = +rate;
@@ -152,6 +172,43 @@ export default function ShariaSection() {
           <p className="small muted">بيانات القيمة السوقية حديثة وفق تاريخ آخر تداول لعدد {NF(stockUniverse.stocks.filter(x => x.marketCapitalizationFresh).length)} سهمًا. آخر مزامنة: {stockUniverse.collectedAt ? new Date(stockUniverse.collectedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}.</p>
         </> : <p className="small muted">لم تُنشر قاعدة الأسهم الرسمية بعد.</p>}
         <p className="small muted">الخروج من EGX33 لا يعني عدم التوافق الشرعي. هذه قائمة قيد وأرقام سوقية فقط، وليست تصنيفًا شرعيًا. <a href="/data/egx-listed-stocks.json" target="_blank" rel="noreferrer">فتح قاعدة الأسهم كاملة</a></p>
+      </div>
+
+      <div className="card">
+        <div className="row-between">
+          <h3>قائمة بويبيان كابيتال للأسهم المتوافقة مع الشريعة</h3>
+          <span className="muted small">{boubyan ? `${boubyan.totalCompanies} رمزًا · ${boubyan.period} · ${boubyan.issueDate}` : "بانتظار المزامنة"}</span>
+        </div>
+        <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
+          مرجع ربع سنوي معتمد من الهيئة الشرعية لبويبيان كابيتال، ويشمل أسهمًا خارج EGX33. وجود السهم هنا يعني أنه مدرج في قائمة المصدر لهذا الإصدار، وليس اعتمادًا دائمًا أو فتوى صادرة عن التطبيق.
+        </p>
+        <p className="small muted">▶ علامة الشركات التي تعمل وفق أحكام الشريعة حسب مفتاح المصدر · 🟩 دخول جديد في هذا الإصدار.</p>
+        {boubyan ? <>
+          <div className="row" style={{ margin: "10px 0" }}>
+            <input placeholder="ابحث باسم الشركة أو الرمز" value={boubyanQuery} onChange={e => setBoubyanQuery(e.target.value)} style={{ width: "min(100%, 320px)" }} />
+            <span className="small muted">{filteredBoubyan.length} من {boubyan.totalCompanies}</span>
+          </div>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ marginTop: 8 }}>
+              <thead><tr><th>الشركة</th><th>الرمز</th><th>علاقتها بـ EGX33</th><th>ملاحظة المصدر</th></tr></thead>
+              <tbody>{filteredBoubyan.map(item => {
+                const match = stockUniverse?.stocks.find(stock => stock.ticker === item.ticker);
+                const name = match?.companyName || item.egxCompanyName || item.ticker;
+                const indexStatus = !stockUniverse ? "بانتظار المطابقة" : match ? (match.isEGX33Member ? "ضمن EGX33" : "خارج EGX33") : "غير مطابق مع EGX — يحتاج مراجعة";
+                return <tr key={item.ticker}>
+                  <td><b>{name}</b></td>
+                  <td className="num">{item.ticker}</td>
+                  <td>{indexStatus}</td>
+                  <td>{item.operatesAccordingToShariahProvisions ? "▶ تعمل وفق أحكام الشريعة" : item.newEntrant ? "🟩 دخول جديد" : "ضمن القائمة"}</td>
+                </tr>;
+              })}</tbody>
+            </table>
+          </div>
+          <p className="small muted" style={{ marginTop: 8 }}>
+            تمت مطابقة {boubyan.entries.filter(item => stockUniverse?.stocks.some(stock => stock.ticker === item.ticker)).length} من {boubyan.totalCompanies} رمزًا مع قاعدة EGX الحالية. الأسهم غير المطابقة لا تُحذف ولا تُصنّف تلقائيًا؛ تُحال للمراجعة.
+          </p>
+          <a className="small" href={boubyan.sourceUrl} target="_blank" rel="noreferrer">فتح ملف بويبيان الأصلي</a>
+        </> : <p className="small muted">{boubyanError ? "ملف قائمة بويبيان غير متاح أو لم يجتز التحقق؛ لم نعرض قائمة تخمينية." : "جارٍ تحميل القائمة..."}</p>}
       </div>
 
       <div className="card">
