@@ -21,10 +21,12 @@ def make_tickers(count):
     return values
 
 
-def make_pdf(tickers, issue_date="22/11/2026", quarter="Q3 2026", approved=True):
+def make_pdf(tickers, issue_date="22/11/2026", quarter="Q3 2026", approved=True, marked_tickers=(), new_entrants=()):
     doc = fitz.open()
     pages = [doc.new_page(), doc.new_page()]
     header = f"Issue Date: {issue_date}\nList of Sharia Compliant Companies as of {quarter}\n"
+    if new_entrants:
+        header += "New Entrants " + " - ".join(new_entrants) + "\n"
     if approved:
         header += "Approved by Boubyan Capital's Sharia Advisory Board\n"
     y = 50
@@ -34,7 +36,8 @@ def make_pdf(tickers, issue_date="22/11/2026", quarter="Q3 2026", approved=True)
     for index, ticker in enumerate(tickers):
         page = pages[index // 45]
         row = index % 45
-        page.insert_text((40, 150 + row * 13), ticker, fontsize=9)
+        line = ("▶ " if ticker in set(marked_tickers) else "") + ticker
+        page.insert_text((40, 150 + row * 13), line, fontsize=9)
     return doc.tobytes()
 
 
@@ -83,6 +86,24 @@ class BoubyanSyncTests(unittest.TestCase):
                         eligible_tickers=new,
                         previous_entries=[{"ticker": ticker} for ticker in old],
                     )
+
+
+    def test_reads_current_pdf_sharia_markers_and_new_entrants(self):
+        old = make_tickers(90)
+        new = old[1:] + ["ZZZZ"]
+        old_entries = [{"ticker": ticker, "operatesAccordingToShariahProvisions": False} for ticker in old]
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(mod, "OUTPUT", Path(tmp) / "not-yet-created.json"):
+                result = mod.parse_boubyan_pdf(
+                    make_pdf(new, marked_tickers=["ZZZZ"], new_entrants=["ZZZZ"]),
+                    known_tickers=old,
+                    eligible_tickers=new,
+                    previous_entries=old_entries,
+                )
+        entrant = next(row for row in result["entries"] if row["ticker"] == "ZZZZ")
+        self.assertTrue(entrant["operatesAccordingToShariahProvisions"])
+        self.assertTrue(entrant["triangleMarkerDetectedInCurrentPdf"])
+        self.assertTrue(entrant["newEntrant"])
 
     def test_rejects_pdf_without_sharia_board_approval(self):
         old = make_tickers(90)
