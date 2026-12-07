@@ -6,6 +6,7 @@ on:
   push:
     branches: [sharia-financial-extraction-v2]
     paths:
+      - "scripts/sync-egx33-constituents.py"
       - "scripts/sync-egx-listed-stocks.py"
       - "scripts/sync-boubyan-sharia-universe.py"
       - "scripts/build-egx-sharia-universe.py"
@@ -46,6 +47,8 @@ jobs:
           if git cat-file -e FETCH_HEAD:financialfilings-secondary-inbox.json 2>/dev/null; then
             git show FETCH_HEAD:financialfilings-secondary-inbox.json > sharia-data/previous-financialfilings-secondary-inbox.json
           fi
+      - name: Sync official EGX33 constituents before market-universe reconciliation
+        run: .venv/bin/python scripts/sync-egx33-constituents.py
       - name: Sync the full official EGX listed-equity universe
         run: .venv/bin/python scripts/sync-egx-listed-stocks.py
       - name: Refresh Boubyan Capital quarterly Sharia universe and reconcile with EGX
