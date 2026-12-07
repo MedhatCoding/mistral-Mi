@@ -14,9 +14,9 @@ type Live = { quotes: Quote[] };
 type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string; egxShariahFlag: string };
 type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
 type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { ticker?: string; companyName?: string; isin?: string; isEGX33Member?: boolean; marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
-type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxListingStatus?: string; egxIsin?: string | null; egxCompanyName?: string | null; isEGX33Member?: boolean };
+type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxListingStatus?: string; egxIsin?: string | null; egxCompanyName?: string | null; isEGX33Member?: boolean; boubyanCompanyName?: string | null; boubyanCompanyNameArabic?: string | null; boubyanEgxAvailability?: string | null; egxFeedMatchStatus?: string | null };
 type BoubyanSnapshot = { schemaVersion: number; source: string; sourceUrl: string; issueDate: string; period: string; totalCompanies: number; entries: BoubyanEntry[]; automaticShariahApprovalEnabled?: false };
-type CombinedStock = { identity: string; isin?: string | null; ticker?: string | null; companyName?: string | null; egxListed: boolean; boubyanListed: boolean; egx33Member: boolean; referenceStatus: string; requiresIdentityReview: boolean };
+type CombinedStock = { identity: string; isin?: string | null; ticker?: string | null; companyName?: string | null; companyNameArabic?: string | null; boubyanCompanyName?: string | null; boubyanCompanyNameArabic?: string | null; boubyanEgxAvailability?: string | null; egxStockInfoFeedMatched?: boolean; egxListed: boolean; boubyanListed: boolean; egx33Member: boolean; referenceStatus: string; requiresIdentityReview: boolean; identityReviewReason?: string };
 type CombinedSnapshot = { schemaVersion: number; generatedAt: string; counts: { totalUniqueSecurities: number; egxListed: number; boubyanListed: number; egx33Members: number; inBothSources: number; boubyanOnly: number; egx33Only: number; unmatchedSourceIdentities: number }; changeDetection: { baselineAvailable: boolean; changes: { boubyan: { added: string[]; removed: string[] }; egx33: { added: string[]; removed: string[] }; egx_market: { added: string[]; removed: string[] }; newly_in_combined_reference: string[]; no_longer_in_combined_reference: string[] } }; classificationPolicy: { referenceListsAreAcceptedAsExternalShariahSources: boolean; absenceFromBothListsMeansNonCompliant: boolean }; stocks: CombinedStock[] };
 
 
@@ -101,7 +101,7 @@ export default function ShariaSection() {
   const combinedCandidates = (combinedUniverse?.stocks || []).filter(item => item.boubyanListed || item.egx33Member);
   const filteredCombined = combinedCandidates.filter(item => {
     const q = combinedQuery.trim().toUpperCase();
-    return !q || String(item.ticker || "").includes(q) || String(item.companyName || "").toUpperCase().includes(q) || String(item.isin || "").includes(q);
+    return !q || String(item.ticker || "").includes(q) || String(item.companyName || "").toUpperCase().includes(q) || String(item.companyNameArabic || "").toUpperCase().includes(q) || String(item.boubyanCompanyName || "").toUpperCase().includes(q) || String(item.boubyanCompanyNameArabic || "").toUpperCase().includes(q) || String(item.isin || "").includes(q);
   });
 
   const formatChangedIdentities = (identities: string[]) => identities.map(identity => {
@@ -188,7 +188,7 @@ export default function ShariaSection() {
             <table style={{ marginTop: 8 }}>
               <thead><tr><th>الشركة</th><th>الرمز</th><th>المصدر</th><th>ISIN</th></tr></thead>
               <tbody>{filteredCombined.map(item => <tr key={item.identity}>
-                <td><b>{item.companyName || item.ticker || "—"}</b></td>
+                <td><b>{item.companyNameArabic || item.boubyanCompanyNameArabic || item.companyName || item.boubyanCompanyName || item.ticker || "—"}</b>{item.requiresIdentityReview && <div className="small muted">اسم بوبيان محفوظ؛ مطابقة ISIN مع تغذية EGX ما زالت مطلوبة</div>}</td>
                 <td className="num">{item.ticker || "—"}</td>
                 <td>{item.referenceStatus === "both_sources" ? "بويبيان + EGX33" : item.referenceStatus === "boubyan_only" ? "بويبيان فقط" : "EGX33 فقط"}</td>
                 <td className="num">{item.isin || "مطلوب مراجعة"}</td>
@@ -227,8 +227,8 @@ export default function ShariaSection() {
               <thead><tr><th>الشركة</th><th>الرمز</th><th>علاقتها بـ EGX33</th><th>ملاحظة المصدر</th></tr></thead>
               <tbody>{filteredBoubyan.map(item => {
                 const match = stockUniverse?.stocks.find(stock => stock.ticker === item.ticker);
-                const name = match?.companyName || item.egxCompanyName || item.ticker;
-                const indexStatus = !stockUniverse ? "بانتظار المطابقة" : match ? (match.isEGX33Member ? "ضمن EGX33" : "خارج EGX33") : "غير مطابق مع EGX — يحتاج مراجعة";
+                const name = match?.companyNameArabic || match?.companyName || item.egxCompanyName || item.boubyanCompanyNameArabic || item.boubyanCompanyName || item.ticker;
+                const indexStatus = match ? (match.isEGX33Member ? "ضمن EGX33" : "خارج EGX33") : item.boubyanEgxAvailability === "available_for_trading_per_boubyan_q3_2026" ? "بوبيان تدرجه ضمن المتاح للتداول في EGX — Q3 2026؛ غير مطابق في تغذية EGX الحالية فقط" : !stockUniverse ? "بانتظار المطابقة" : "غير مطابق في تغذية EGX الحالية — يحتاج مراجعة هوية";
                 return <tr key={item.ticker}>
                   <td><b>{name}</b></td>
                   <td className="num">{item.ticker}</td>
@@ -239,7 +239,7 @@ export default function ShariaSection() {
             </table>
           </div>
           <p className="small muted" style={{ marginTop: 8 }}>
-            تمت مطابقة {boubyan.entries.filter(item => stockUniverse?.stocks.some(stock => stock.ticker === item.ticker)).length} من {boubyan.totalCompanies} رمزًا مع قاعدة EGX الحالية. الأسهم غير المطابقة لا تُحذف ولا تُصنّف تلقائيًا؛ تُحال للمراجعة.
+            تمت مطابقة {boubyan.entries.filter(item => stockUniverse?.stocks.some(stock => stock.ticker === item.ticker)).length} من {boubyan.totalCompanies} رمزًا مع تغذية بيانات EGX الحالية. عدم المطابقة لا يعني أن السهم غير مقيد أو ملغى؛ قائمة بوبيان Q3 2026 تصف هذه الشركات بأنها متاحة للتداول في البورصة المصرية، مع استمرار مراجعة ربط ISIN.ئيًا؛ تُحال للمراجعة.
           </p>
           <a className="small" href={boubyan.sourceUrl} target="_blank" rel="noreferrer">فتح ملف بويبيان الأصلي</a>
         </> : <p className="small muted">{boubyanError ? "ملف قائمة بويبيان غير متاح أو لم يجتز التحقق؛ لم نعرض قائمة تخمينية." : "جارٍ تحميل القائمة..."}</p>}
