@@ -13,7 +13,7 @@ from pathlib import Path
 BASE = "https://api.financialreports.eu"
 OUTPUT = Path("sharia-data/financialfilings-secondary-inbox.json")
 EGX_FILE = Path("public/data/egx-listed-stocks.json")
-PAGE_SIZE = 100
+PAGE_SIZE = 100  # Conservative per-request batch; continue via opaque cursor.
 MAX_PAGES = 1000
 
 def request_json(url, api_key):
