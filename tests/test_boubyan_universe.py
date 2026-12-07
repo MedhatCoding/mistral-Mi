@@ -56,7 +56,7 @@ class BoubyanUniverseTests(unittest.TestCase):
             "entries": [
                 {"ticker": "AAA", "number": 1},
                 {"ticker": "BBB", "number": 2},
-                {"ticker": "CCC", "number": 3},
+                {"ticker": "CCC", "number": 3, "boubyanCompanyName": "Sample Company Ltd", "boubyanCompanyNameArabic": "شركة اختبار", "boubyanEgxAvailability": "available_for_trading_per_boubyan_q3_2026"},
             ]
         }
         egx = {"collectedAt": "2026-12-06", "stocks": [
@@ -67,7 +67,10 @@ class BoubyanUniverseTests(unittest.TestCase):
         self.assertEqual(result["matchedCurrentEgxCount"], 2)
         self.assertEqual(result["unmatchedEgxCount"], 1)
         self.assertEqual(result["egx33MatchedCount"], 1)
-        self.assertEqual(result["entries"][2]["egxListingStatus"], "not_matched_to_current_egx_universe")
+        self.assertEqual(result["entries"][2]["egxListingStatus"], "not_matched_in_current_egx_stock_info_feed")
+        self.assertEqual(result["entries"][2]["boubyanEgxAvailability"], "available_for_trading_per_boubyan_q3_2026")
+        self.assertEqual(result["entries"][2]["boubyanCompanyName"], "Sample Company Ltd")
+        self.assertIn("not evidence of delisting", result["reconciliationNote"])
 
 if __name__ == "__main__":
     unittest.main()
