@@ -90,7 +90,7 @@ export default function ScannerCard() {
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [shariaSet]);
 
   useEffect(() => { run(); }, [run]);
 
