@@ -84,49 +84,56 @@ def extract_numbers(line: str):
             found.append({"raw": match.group(0), "value": value})
     return found
 
-def pdf_text(url: str, page) -> tuple[str, str | None]:
+def pdf_url_candidates(url: str):
+    """Try the beta attachment host first, then the established official EGX host."""
+    parsed = urllib.parse.urlparse(url)
+    candidates = [url]
+    if parsed.hostname == "beta.egx.com.eg":
+        candidates.append(urllib.parse.urlunparse(parsed._replace(netloc="www.egx.com.eg")))
+    return list(dict.fromkeys(candidates))
+
+
+def pdf_text(url: str, page) -> tuple[str, str | None, str | None]:
     parsed = urllib.parse.urlparse(url)
     host = (parsed.hostname or "").lower()
     if parsed.scheme != "https" or not (host == "egx.com.eg" or host.endswith(".egx.com.eg")):
-        return "", "attachment_host_not_official_egx"
-    try:
-        result = page.evaluate("""async (url) => {
-          try {
-            const response = await fetch(url, {credentials: 'same-origin'});
-            if (!response.ok) return {status: response.status, error: 'http_error'};
-            const contentType = response.headers.get('content-type') || '';
-            const buffer = await response.arrayBuffer();
-            const bytes = new Uint8Array(buffer);
-            let binary = '';
-            const chunk = 0x8000;
-            for (let i = 0; i < bytes.length; i += chunk) {
-              binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-            }
-            return {status: response.status, contentType, byteLength: bytes.length, base64: btoa(binary)};
-          } catch (error) {
-            return {status: 0, error: String(error).slice(0, 250)};
-          }
-        }""", url)
-        if result.get("status") != 200:
-            return "", f"browser_download_failed:{result.get('status')}:{result.get('error', '')}"
-        if result.get("byteLength", 0) > MAX_PDF_BYTES:
-            return "", "pdf_exceeds_25mb_limit"
-        import base64
-        data = base64.b64decode(result.get("base64", ""))
-        if not data.startswith(b"%PDF"):
-            return "", f"attachment_is_not_pdf:{result.get('contentType', '')}"
+        return "", "attachment_host_not_official_egx", None
+
+    errors = []
+    for candidate_url in pdf_url_candidates(url):
         try:
-            import fitz
-            document = fitz.open(stream=data, filetype="pdf")
-            pages = [page_obj.get_text("text", sort=True) for page_obj in document]
-            extracted = "\\f".join(pages)
+            # APIRequestContext avoids browser CORS restrictions and uses the
+            # browser context's cookies while preserving the official host.
+            response = page.request.get(
+                candidate_url,
+                headers={"Referer": "https://beta.egx.com.eg/ar/media-center?tab=financials"},
+                timeout=90000,
+            )
+            status = response.status
+            if status != 200:
+                errors.append(f"{urlparse(candidate_url).hostname}:http_{status}")
+                continue
+            data = response.body()
+            if len(data) > MAX_PDF_BYTES:
+                return "", "pdf_exceeds_25mb_limit", candidate_url
+            if not data.startswith(b"%PDF"):
+                errors.append(f"{urlparse(candidate_url).hostname}:not_pdf")
+                continue
+            try:
+                import fitz
+                document = fitz.open(stream=data, filetype="pdf")
+                pages = [page_obj.get_text("text", sort=True) for page_obj in document]
+                extracted = "\f".join(pages)
+            except Exception as exc:
+                errors.append(f"{urlparse(candidate_url).hostname}:pdf_text_extraction_failed:{type(exc).__name__}")
+                continue
+            if len(extracted.strip()) < 80:
+                return "", "pdf_has_no_extractable_text_ocr_required", candidate_url
+            return extracted, None, candidate_url
         except Exception as exc:
-            return "", f"pdf_text_extraction_failed:{type(exc).__name__}"
-        if len(extracted.strip()) < 80:
-            return "", "pdf_has_no_extractable_text_ocr_required"
-        return extracted, None
-    except Exception as exc:
-        return "", f"browser_pdf_extraction_error:{type(exc).__name__}:{str(exc)[:180]}"
+            errors.append(f"{urlparse(candidate_url).hostname}:{type(exc).__name__}:{str(exc)[:120]}")
+
+    return "", "official_egx_pdf_unavailable:" + "|".join(errors), None
 
 def collect_candidates(text: str):
     rows = {key: [] for key in LABELS}
@@ -176,7 +183,7 @@ def main():
         ordered_attachments = english + [a for a in available_attachments if a not in english]
         for attachment in ordered_attachments:
             url = attachment.get("url", "")
-            text, error = pdf_text(url, page)
+            text, error, resolved_url = pdf_text(url, page)
             if error:
                 attachment_results.append({
                     "url": url, "label": attachment.get("label"),
@@ -194,7 +201,7 @@ def main():
             ]
             unit_candidates = [p for p in unit_patterns if re.search(p, first_page, re.I)]
             attachment_results.append({
-                "url": url, "label": attachment.get("label"),
+                "url": url, "resolvedUrl": resolved_url, "label": attachment.get("label"),
                 "status": "extracted_candidate_lines" if candidates else "no_recognized_line_items",
                 "pageCount": len(pages),
                 "firstPageContext": first_page,
