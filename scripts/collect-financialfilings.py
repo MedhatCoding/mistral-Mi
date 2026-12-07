@@ -13,8 +13,8 @@ from pathlib import Path
 BASE = "https://api.financialreports.eu"
 OUTPUT = Path("sharia-data/financialfilings-secondary-inbox.json")
 EGX_FILE = Path("public/data/egx-listed-stocks.json")
-PAGE_SIZE = 100
-MAX_PAGES = 50
+PAGE_SIZE = 1000
+MAX_PAGES = 1000
 
 def request_json(url, api_key):
     req = urllib.request.Request(url, headers={
@@ -88,34 +88,35 @@ def collect(api_key, egx_universe, fetch=request_json):
         raise ValueError("Current official EGX universe has no ISINs")
     query = urllib.parse.urlencode({
         "countries": "EG",
-        "page": 1,
+        "cursor": "",
         "page_size": PAGE_SIZE,
         "ordering": "-release_datetime",
         "view": "full",
     })
     url = BASE + "/filings/?" + query
     all_rows = []
-    for _ in range(MAX_PAGES):
+    visited_urls = set()
+    for page_number in range(1, MAX_PAGES + 1):
+        # Follow the provider's opaque cursor URL unchanged. Never synthesize
+        # page numbers: offset pagination can repeat/overflow on large datasets.
+        if url in visited_urls:
+            raise RuntimeError("FinancialFilings pagination returned a repeated cursor URL")
+        visited_urls.add(url)
         payload = fetch(url, api_key)
         rows, next_url = rows_from_payload(payload)
-        if not rows:
-            break
         all_rows.extend(rows)
-        if next_url:
-            parsed = urllib.parse.urlparse(next_url)
-            if parsed.scheme != "https" or parsed.netloc != "api.financialreports.eu":
-                raise ValueError("Provider pagination returned an unexpected host")
-            url = next_url
-        elif len(rows) < PAGE_SIZE:
+        if not next_url:
             break
-        else:
-            parts = urllib.parse.urlsplit(url)
-            params = urllib.parse.parse_qs(parts.query)
-            page = int(params.get("page", ["1"])[0]) + 1
-            params["page"] = [str(page)]
-            url = urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, urllib.parse.urlencode(params, doseq=True), ""))
+        parsed = urllib.parse.urlparse(next_url)
+        if (
+            parsed.scheme != "https"
+            or parsed.netloc != "api.financialreports.eu"
+            or parsed.path.rstrip("/") != "/filings"
+        ):
+            raise ValueError("Provider pagination returned an unexpected URL")
+        url = next_url
     else:
-        raise RuntimeError(f"FinancialFilings pagination exceeded {MAX_PAGES} pages")
+        raise RuntimeError(f"FinancialFilings pagination exceeded safety limit of {MAX_PAGES} cursor pages")
     records = [normalize_filing(row, egx_by_isin) for row in all_rows if isinstance(row, dict)]
     # Retain only Egypt issuer records; the endpoint filter is checked rather than trusted.
     records = [x for x in records if x["companyCountryCode"] == "EG"]
