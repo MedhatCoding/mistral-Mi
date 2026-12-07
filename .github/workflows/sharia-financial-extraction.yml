@@ -52,6 +52,8 @@ jobs:
         run: .venv/bin/python scripts/collect-financialfilings.py
       - name: Collect latest official EGX financial statements
         run: .venv/bin/python scripts/collect-egx-disclosures.py
+      - name: Extract conservative headline evidence from EGX disclosure summaries
+        run: .venv/bin/python scripts/extract-egx-summary-evidence.py
       - name: Extract candidate financial statement line items
         env:
           EGX_DISCLOSURE_INBOX: sharia-data/disclosures-inbox.json
@@ -121,13 +123,14 @@ jobs:
           git checkout -q -B sharia-data FETCH_HEAD
           cp "${GITHUB_WORKSPACE}/sharia-data/disclosures-inbox.json" ./disclosures-inbox.json
           cp "${GITHUB_WORKSPACE}/financial-extraction.json" ./financial-extraction.json
+          cp "${GITHUB_WORKSPACE}/sharia-data/financial-summary-evidence.json" ./financial-summary-evidence.json
           mkdir -p ratio-screen review-queue stock-universe
           cp "${GITHUB_WORKSPACE}/sharia-data/ratio-screen-results.json" ./ratio-screen/results.json
           cp "${GITHUB_WORKSPACE}/sharia-data/screening-review-queue.json" ./review-queue/queue.json
           cp "${GITHUB_WORKSPACE}/public/data/egx-listed-stocks.json" ./stock-universe/egx-listed-stocks.json
           cp "${GITHUB_WORKSPACE}/public/data/boubyan-sharia-universe.json" ./stock-universe/boubyan-sharia-universe.json
           cp "${GITHUB_WORKSPACE}/sharia-data/financialfilings-secondary-inbox.json" ./financialfilings-secondary-inbox.json
-          git add disclosures-inbox.json financial-extraction.json ratio-screen/results.json review-queue/queue.json stock-universe/egx-listed-stocks.json stock-universe/boubyan-sharia-universe.json financialfilings-secondary-inbox.json
+          git add disclosures-inbox.json financial-extraction.json financial-summary-evidence.json ratio-screen/results.json review-queue/queue.json stock-universe/egx-listed-stocks.json stock-universe/boubyan-sharia-universe.json financialfilings-secondary-inbox.json
           if git diff --cached --quiet; then
             echo "No evidence changes."
           else
@@ -142,6 +145,7 @@ jobs:
           path: |
             sharia-data/disclosures-inbox.json
             financial-extraction.json
+            sharia-data/financial-summary-evidence.json
             sharia-data/ratio-screen-results.json
             sharia-data/screening-review-queue.json
             public/data/egx-listed-stocks.json
