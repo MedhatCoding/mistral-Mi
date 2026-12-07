@@ -249,18 +249,24 @@ def reconcile(snapshot, egx_universe):
     for entry in snapshot["entries"]:
         match = by_ticker.get(entry["ticker"])
         item = dict(entry)
-        item["egxListingStatus"] = "matched_current_egx_listing" if match else "not_matched_to_current_egx_universe"
+        item["egxListingStatus"] = "matched_current_egx_stock_info_feed" if match else "not_matched_in_current_egx_stock_info_feed"
+        item["egxFeedMatchStatus"] = "matched_current_egx_stock_info_feed" if match else "not_found_in_current_egx_stock_info_feed"
         item["egxIsin"] = match.get("isin") if match else None
         item["egxCompanyName"] = match.get("companyName") if match else None
         item["isEGX33Member"] = bool(match and match.get("isEGX33Member"))
+        # The PDF title states that this is the list of companies available for
+        # trading on EGX. A miss in the current EGX stock-info feed is not proof
+        # of delisting; preserve that source statement separately.
+        item["boubyanEgxAvailability"] = f"available_for_trading_per_boubyan_{snapshot.get('period', '').lower().replace(' ', '_')}"
         result.append(item)
     snapshot = dict(snapshot)
     snapshot["entries"] = result
     snapshot["matchedCurrentEgxCount"] = sum(x["egxListingStatus"] == "matched_current_egx_listing" for x in result)
     snapshot["unmatchedEgxCount"] = len(result) - snapshot["matchedCurrentEgxCount"]
+    snapshot["unmatchedCurrentEgxStockInfoFeedCount"] = snapshot["unmatchedEgxCount"]
     snapshot["egx33MatchedCount"] = sum(x["isEGX33Member"] for x in result)
     snapshot["egxUniverseCollectedAt"] = egx_universe.get("collectedAt")
-    snapshot["reconciliationNote"] = "An unmatched ticker is flagged for manual reconciliation; it is not automatically labelled non-compliant or delisted."
+    snapshot["reconciliationNote"] = "An unmatched ticker means only that no identity match was found in the current EGX stock-info feed. Boubyan titles this dated list as companies available for trading on EGX; a feed miss is not evidence of delisting or non-compliance. Preserve the source company names and reconcile ISINs separately."
     return snapshot
 
 
