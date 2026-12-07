@@ -77,6 +77,9 @@ def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None, source_
     matches.sort(key=lambda row: row[0])
     numbers = [row[0] for row in matches]
     if len(matches) < 80 or len(matches) > 150 or numbers != list(range(1, len(matches) + 1)):
+        for page_number, page_text in enumerate(page_texts, start=1):
+            print(f"BOUBYAN_PDF_DEBUG_PAGE_{page_number}")
+            print("\\n".join(page_text.splitlines()[:55]))
         raise ValueError(f"Could not safely parse the complete Boubyan list: rows={len(matches)}, first/last={numbers[:3]}/{numbers[-3:]}")
     entries = []
     for number, company, ticker, arabic_name in matches:
