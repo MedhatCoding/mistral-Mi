@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Refresh the quarterly Boubyan Capital Egyptian Sharia list from its published PDF.
 
-Fail closed: never replace the last good snapshot unless all numbered rows are
-parsed, unique, and within a plausible list size.
+Fail closed: never replace the last good snapshot unless the full ticker sequence
+matches the previously reviewed reference exactly.
 """
 from __future__ import annotations
 import hashlib, json, re, urllib.request
