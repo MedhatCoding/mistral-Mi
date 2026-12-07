@@ -3,7 +3,8 @@
 export async function POST(req: Request) {
   let body: { system?: string; user?: string } = {};
   try { body = await req.json() } catch {}
-  if (!body.user) return Response.json({ error: "طلب فاضي" }, { status: 400 });
+  if (typeof body.user !== "string" || !body.user.trim()) return Response.json({ error: "طلب فاضي" }, { status: 400 });
+  if (body.user.length > 20000 || (typeof body.system === "string" && body.system.length > 12000)) return Response.json({ error: "حجم الطلب أكبر من الحد المسموح" }, { status: 413 });
   const system = body.system || "أنت محلل أسهم محترف متخصص في البورصة المصرية.";
 
   const geminiKey = process.env.GEMINI_API_KEY;
@@ -31,7 +32,10 @@ export async function POST(req: Request) {
 
   const mistralKey = process.env.LLM_API_KEY || process.env.MISTRAL_API_KEY;
   if (!geminiKey && !mistralKey) {
-    return Response.json({ error: "مفتاح الذكاء الاصطناعي مش مربوط — أضف GEMINI_API_KEY في إعدادات Vercel (Environment Variables) وبعدها اعلم Redeploy" }, { status: 503 });
+    return Response.json({ error: "مفتاح الذكاء الاصطناعي مش مربوط — أضف GEMINI_API_KEY في إعدادات Vercel (Environment Variables) وبعدها اعمل Redeploy" }, { status: 503 });
+  }
+  if (!mistralKey) {
+    return Response.json({ error: "تعذر استخدام Gemini ولا يوجد مفتاح Mistral احتياطي مضبوط." }, { status: 502 });
   }
   try {
     const r = await fetch("https://api.mistral.ai/v1/chat/completions", {
