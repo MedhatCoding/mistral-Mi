@@ -41,8 +41,8 @@ class CombinedUniverseTests(unittest.TestCase):
         second = mod.build_universe(self.egx, changed_boubyan, changed_egx33, previous=first)
         changes = second["changeDetection"]["changes"]
         self.assertIn("TICKER:CCC", changes["boubyan"]["removed"])
-        self.assertIn("TICKER:DDD", changes["egx33"]["removed"])
-        self.assertIn("TICKER:BBB", changes["egx_market"]["added"])
+        self.assertIn("ISIN:EGS000000004", changes["egx33"]["removed"])
+        self.assertIn("ISIN:EGS000000002", changes["egx_market"]["added"])
 
     def test_preserves_unmatched_source_entries_for_review(self):
         result = mod.build_universe(self.egx, self.boubyan, self.egx33)
