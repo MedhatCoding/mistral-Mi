@@ -18,7 +18,7 @@ The sync accepts bounded, verifiable quarterly membership changes and records ad
 
 The PDF's triangle and new-entrant legends are read from the current document rather than treated as permanent hard-coded lists. The generated snapshot records source additions/removals; the combined Boubyan + EGX33 snapshot independently tracks each source, and the Sharia page displays the changed symbols after a comparison baseline exists. The first combined snapshot has no historical baseline; comparisons begin with the next successful run.
 
-A Boubyan-list ticker not found in the latest EGX universe is flagged for reconciliation. It is not automatically labelled non-compliant or delisted. EGX33 membership remains a separate index-membership field.
+A Boubyan-list ticker not found in the latest EGX stock-info feed is flagged as feed-unmatched, not as unlisted or delisted. The Q3 2026 PDF is explicitly titled as the list of companies available for trading on EGX, and this source statement is retained separately for all 111 entries. For the 22 entries that do not map to the current EGX feed, the source English/Arabic names are preserved, but ISIN identity reconciliation remains open. This distinction is especially important for EDRs and securities whose tickers or feed coverage may differ. EGX33 membership remains a separate index-membership field.
 
 ## 2. EGX33 Sharia Index
 
