@@ -104,7 +104,7 @@ def pdf_text(url: str, page) -> tuple[str, str | None, str | None]:
         try:
             # APIRequestContext avoids browser CORS restrictions and uses the
             # browser context's cookies while preserving the official host.
-            response = page.request.get(
+            response = page.context.request.get(
                 candidate_url,
                 headers={"Referer": "https://beta.egx.com.eg/ar/media-center?tab=financials"},
                 timeout=90000,
