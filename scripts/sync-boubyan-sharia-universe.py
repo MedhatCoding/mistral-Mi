@@ -25,7 +25,7 @@ TICKER_TOKEN_RE = re.compile(r"\b[A-Z]{4,5}\b")
 ISSUE_DATE_RE = re.compile(r"Issue Date\s*:?\s*(\d{2}/\d{2}/\d{4})", re.I)
 QUARTER_RE = re.compile(r"as of\s+(Q[1-4]\s+\d{4})", re.I)
 NEW_ENTRANTS_RE = re.compile(r"New Entrants\s+([A-Z]{4,5}(?:\s*-\s*[A-Z]{4,5})*)", re.I)
-MARKER_RE = re.compile(r"[▶◀►◄]")
+MARKER_RE = re.compile(r"[▶◀►◄>]")
 
 class BoubyanLinkParser(HTMLParser):
     def __init__(self):
