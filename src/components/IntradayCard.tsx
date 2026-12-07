@@ -16,7 +16,7 @@ const URL = RAW(BRANCHES.picks, "intraday.json");
 export default function IntradayCard() {
   const [data, setData] = useState<Intraday | null>(null);
   const [stale, setStale] = useState(false);
-  const [state, setState] = useState<"loading" | "ok" | "empty" | "fail">("loading");
+  const [state, setState] = useState<"loading" | "ok" | "empty" | "fail" | "stale">("loading");
 
   useEffect(() => {
     let alive = true;
@@ -24,10 +24,12 @@ export default function IntradayCard() {
       const j = await fetchJSON<Intraday>(URL);
       if (!alive) return;
       if (j && j.t) {
+        if (Date.now() - j.t > 30 * 60 * 1000) { setData(null); setStale(true); setState("stale"); return; }
         setData(j); setStale(false); setState(j.list && j.list.length ? "ok" : "empty");
       } else {
         const c = cachedJSON<Intraday>(URL);
-        if (c) { setData(c.j); setStale(true); setState(c.j.list?.length ? "ok" : "empty"); }
+        if (c && c.j?.t && Date.now() - c.j.t <= 30 * 60 * 1000) { setData(c.j); setStale(true); setState(c.j.list?.length ? "ok" : "empty"); }
+        else if (c) { setData(null); setStale(true); setState("stale"); }
         else setState("fail");
       }
     };
@@ -41,7 +43,10 @@ export default function IntradayCard() {
       <h3>⚡ مضاربة الجلسة — دخول وخروج نفس اليوم</h3>
       {state === "loading" && <p className="muted">⏳ جارٍ جلب مرشحي المضاربة من السيرفر…</p>}
       {state === "fail" && (
-        <p className="muted">⚠️ تعذر جلب مرشحي المضاربة — هنحاول تاني تلقائيًا. لو الجلسة مقفولة (جمعة/سبت) ده طبيعي.</p>
+        <p className="muted">⚠️ تعذر جلب مرشحي المضاربة — لا توجد توصيات مؤكدة حاليًا.</p>
+      )}
+      {state === "stale" && (
+        <p className="muted">⚠️ آخر بيانات المضاربة أقدم من 30 دقيقة؛ أخفيناها حتى لا تظهر كتوصيات صالحة للتنفيذ.</p>
       )}
       {state === "empty" && <p className="muted">مفيش مرشح مضاربة قوي دلوقتي — الانتظار أحسن من الدخول القسري.</p>}
       {state === "ok" && data && (
