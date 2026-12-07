@@ -6,7 +6,7 @@ import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
 
 type Pick = {
-  s: string; n: string; mk?: boolean; p: number; mom: number; vmul: number;
+  s: string; n: string; p: number; mom: number; vmul: number;
   stop: number; target: number; gap: number; d?: string; sc?: number;
 };
 type Intraday = { t: number; src?: string; list: Pick[] };
@@ -58,7 +58,7 @@ export default function IntradayCard() {
               const rr = ((x.target - x.p) / Math.max(x.p - x.stop, 0.001)).toFixed(1);
               return (
                 <div key={x.s} className="card" style={{ margin: 0, background: "var(--card2)" }}>
-                  <b>{x.s}</b> · {x.n}{x.mk ? " ⚖️ مختلف فيه" : ""}
+                  <b>{x.s}</b> · {x.n}
                   <div className="metrics">
                     <div>آخر سعر: <b className="num">{x.p}</b></div>
                     <div style={{ color: "var(--green)" }}>زخم الجلسة: +{x.mom}%</div>
