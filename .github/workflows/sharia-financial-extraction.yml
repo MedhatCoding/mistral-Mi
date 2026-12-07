@@ -1,4 +1,4 @@
-name: EGX financial extraction and evidence checks
+name: Sync trusted Sharia reference lists
 on:
   workflow_dispatch:
   schedule:
@@ -6,19 +6,15 @@ on:
   push:
     branches: [sharia-financial-extraction-v2]
     paths:
-      - "scripts/sync-egx33-constituents.py"
       - "scripts/sync-egx-listed-stocks.py"
       - "scripts/sync-boubyan-sharia-universe.py"
       - "scripts/build-egx-sharia-universe.py"
       - "public/data/egx33-constituents.json"
+      - "tests/test_boubyan_sync.py"
+      - "tests/test_boubyan_universe.py"
       - "tests/test_combined_sharia_universe.py"
-      - "scripts/collect-financialfilings.py"
-      - "scripts/collect-egx-disclosures.py"
-      - "scripts/extract-egx-financials.py"
-      - "scripts/extract-egx-summary-evidence.py"
-      - "scripts/evaluate-sharia-screen.py"
-      - "scripts/build-sharia-review-queue.py"
-      - "tests/test_*.py"
+      - "tests/test_egx33_constituents.py"
+      - "tests/test_egx_listed_universe.py"
       - ".github/workflows/sharia-financial-extraction.yml"
 permissions:
   contents: write
@@ -26,82 +22,52 @@ concurrency:
   group: egx-financial-extraction
   cancel-in-progress: false
 jobs:
-  extract:
+  sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install browser and PDF extraction libraries
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install source synchronization libraries
         run: |
-          python3 -m venv .venv
-          .venv/bin/pip install --disable-pip-version-check pymupdf playwright
-          .venv/bin/python -m playwright install --with-deps chromium
-      - name: Run collector, extraction and screening unit tests
-        run: .venv/bin/python -m unittest discover -s tests -p "test_*.py" -v
-      - name: Load previous official filings and manually verified screening inputs
+          python -m pip install --upgrade pip
+          python -m pip install pymupdf playwright
+          python -m playwright install --with-deps chromium
+      - name: Test the two reference sources and combined universe
         run: |
-          git fetch origin sharia-data
-          mkdir -p sharia-data
-          git show FETCH_HEAD:disclosures-inbox.json > sharia-data/previous-disclosures-inbox.json
-          git show FETCH_HEAD:verified-screening-input.json > sharia-data/verified-screening-input.json
-          if git cat-file -e FETCH_HEAD:financialfilings-secondary-inbox.json 2>/dev/null; then
-            git show FETCH_HEAD:financialfilings-secondary-inbox.json > sharia-data/previous-financialfilings-secondary-inbox.json
-          fi
-      - name: Sync official EGX33 constituents before market-universe reconciliation
-        run: .venv/bin/python scripts/sync-egx33-constituents.py
-      - name: Sync the full official EGX listed-equity universe
-        run: .venv/bin/python scripts/sync-egx-listed-stocks.py
-      - name: Refresh Boubyan Capital quarterly Sharia universe and reconcile with EGX
-        run: .venv/bin/python scripts/sync-boubyan-sharia-universe.py
-      - name: Build combined Boubyan plus official EGX33 universe and detect changes
-        run: .venv/bin/python scripts/build-egx-sharia-universe.py
-      - name: Collect optional FinancialFilings secondary metadata
-        env:
-          FINANCIALFILINGS_API_KEY: ${{ secrets.FINANCIALFILINGS_API_KEY }}
-        run: .venv/bin/python scripts/collect-financialfilings.py
-      - name: Collect latest official EGX financial statements
-        run: .venv/bin/python scripts/collect-egx-disclosures.py
-      - name: Extract conservative headline evidence from EGX disclosure summaries
-        run: .venv/bin/python scripts/extract-egx-summary-evidence.py
-      - name: Extract candidate financial statement line items
-        env:
-          EGX_DISCLOSURE_INBOX: sharia-data/disclosures-inbox.json
-        run: .venv/bin/python scripts/extract-egx-financials.py
-      - name: Build human-review queue with PDF evidence
-        run: |
-          .venv/bin/python scripts/build-sharia-review-queue.py
-          cp sharia-data/screening-review-queue.json public/data/sharia-review-queue.json
-      - name: Calculate evidence-gated ratio screen
-        run: |
-          .venv/bin/python scripts/evaluate-sharia-screen.py
-          cp sharia-data/ratio-screen-results.json public/data/sharia-screening-results.json
-      - name: Publish public screening snapshot to the triggering branch
+          python tests/test_egx33_constituents.py
+          python -m unittest discover -s tests -p "test_egx_listed_universe.py" -v
+          python -m unittest discover -s tests -p "test_boubyan_sync.py" -v
+          python -m unittest discover -s tests -p "test_boubyan_universe.py" -v
+          python -m unittest discover -s tests -p "test_combined_sharia_universe.py" -v
+      - name: Refresh the full official EGX listed-equity universe
+        run: python scripts/sync-egx-listed-stocks.py
+      - name: Discover and refresh the latest Boubyan quarterly Sharia list
+        run: python scripts/sync-boubyan-sharia-universe.py
+      - name: Build the combined Boubyan plus EGX33 reference universe
+        run: python scripts/build-egx-sharia-universe.py
+      - name: Publish the verified reference snapshots to the working branch
         if: success()
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f public/data/sharia-screening-results.json public/data/sharia-review-queue.json public/data/egx-listed-stocks.json public/data/boubyan-sharia-universe.json public/data/egx-sharia-universe.json sharia-data/financialfilings-secondary-inbox.json
+          git add -f public/data/egx-listed-stocks.json public/data/boubyan-sharia-universe.json public/data/egx-sharia-universe.json
           if git diff --cached --quiet; then
-            echo "No public screening snapshot changes."
+            echo "No Sharia reference changes."
             exit 0
           fi
-          git commit -m "data: update evidence-gated Sharia ratio snapshot"
+          git commit -m "data: refresh trusted Sharia reference lists"
           if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
             git fetch origin "${GITHUB_REF_NAME}"
             if ! git rebase "origin/${GITHUB_REF_NAME}"; then
-              # These files are generated snapshots. When two scheduled/manual
-              # runs overlap, keep the snapshot from the run being published.
               for generated in \
-                public/data/sharia-screening-results.json \
-                public/data/sharia-review-queue.json \
                 public/data/egx-listed-stocks.json \
                 public/data/boubyan-sharia-universe.json \
-                public/data/egx-sharia-universe.json \
-                sharia-data/financialfilings-secondary-inbox.json; do
+                public/data/egx-sharia-universe.json; do
                 if git ls-files -u -- "$generated" | grep -q .; then
                   git checkout --theirs -- "$generated"
                   git add -- "$generated"
@@ -116,52 +82,15 @@ jobs:
             fi
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
-      - name: Publish official inbox and audit outputs to sharia-data branch
-        if: success()
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/sharia-publish
-          cd /tmp/sharia-publish
-          git init -q
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git fetch -q origin sharia-data
-          git checkout -q -B sharia-data FETCH_HEAD
-          cp "${GITHUB_WORKSPACE}/sharia-data/disclosures-inbox.json" ./disclosures-inbox.json
-          cp "${GITHUB_WORKSPACE}/financial-extraction.json" ./financial-extraction.json
-          cp "${GITHUB_WORKSPACE}/sharia-data/financial-summary-evidence.json" ./financial-summary-evidence.json
-          mkdir -p ratio-screen review-queue stock-universe
-          cp "${GITHUB_WORKSPACE}/sharia-data/ratio-screen-results.json" ./ratio-screen/results.json
-          cp "${GITHUB_WORKSPACE}/sharia-data/screening-review-queue.json" ./review-queue/queue.json
-          cp "${GITHUB_WORKSPACE}/public/data/egx-listed-stocks.json" ./stock-universe/egx-listed-stocks.json
-          cp "${GITHUB_WORKSPACE}/public/data/boubyan-sharia-universe.json" ./stock-universe/boubyan-sharia-universe.json
-          cp "${GITHUB_WORKSPACE}/public/data/egx-sharia-universe.json" ./stock-universe/egx-sharia-universe.json
-          cp "${GITHUB_WORKSPACE}/sharia-data/financialfilings-secondary-inbox.json" ./financialfilings-secondary-inbox.json
-          git add disclosures-inbox.json financial-extraction.json financial-summary-evidence.json ratio-screen/results.json review-queue/queue.json stock-universe/egx-listed-stocks.json stock-universe/boubyan-sharia-universe.json stock-universe/egx-sharia-universe.json financialfilings-secondary-inbox.json
-          if git diff --cached --quiet; then
-            echo "No evidence changes."
-          else
-            git commit -qm "chore: sync EGX filings and publish screening evidence"
-            git push -q origin HEAD:sharia-data
-          fi
-      - name: Upload auditable EGX evidence
+      - name: Upload verified Sharia reference snapshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: egx-sharia-screen-evidence
+          name: trusted-sharia-reference-snapshots
           path: |
-            sharia-data/disclosures-inbox.json
-            financial-extraction.json
-            sharia-data/financial-summary-evidence.json
-            sharia-data/ratio-screen-results.json
-            sharia-data/screening-review-queue.json
+            public/data/egx33-constituents.json
             public/data/egx-listed-stocks.json
             public/data/boubyan-sharia-universe.json
             public/data/egx-sharia-universe.json
-            sharia-data/financialfilings-secondary-inbox.json
           if-no-files-found: warn
           retention-days: 30
