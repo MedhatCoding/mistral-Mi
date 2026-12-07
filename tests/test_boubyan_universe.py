@@ -10,23 +10,30 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 class BoubyanUniverseTests(unittest.TestCase):
+    def source_snapshot(self):
+        return json.loads((ROOT / "public/data/boubyan-sharia-universe.json").read_text(encoding="utf-8"))
+
     def known_tickers(self):
-        data = json.loads((ROOT / "public/data/boubyan-sharia-universe.json").read_text(encoding="utf-8"))
-        return [row["ticker"] for row in data["entries"]]
+        return [row["ticker"] for row in self.source_snapshot()["entries"]]
 
     def make_pdf(self, tickers=None):
         tickers = tickers or self.known_tickers()
+        source = self.source_snapshot()
+        marked = {row["ticker"] for row in source["entries"] if row.get("operatesAccordingToShariahProvisions")}
+        new_entrants = [row["ticker"] for row in source["entries"] if row.get("newEntrant")]
         doc = fitz.open()
         page = doc.new_page()
         page.insert_text((40, 40), "List of Sharia Compliant Companies available for trading on the Egyptian Exchange as of Q3 2026")
         page.insert_text((40, 60), "Issue Date: 22/11/2026")
-        page.insert_text((40, 80), "Approved by Boubyan Capital’s Sharia Advisory Board")
+        page.insert_text((40, 80), "New Entrants " + " - ".join(new_entrants))
+        page.insert_text((40, 100), "Approved by Boubyan Capital’s Sharia Advisory Board")
         for start in range(0, len(tickers), 24):
             page = doc.new_page()
             for offset, ticker in enumerate(tickers[start:start + 24]):
                 row = start + offset + 1
                 y = 35 + offset * 28
-                page.insert_text((35, y), f"{row} Example Listed Company {row} {ticker} شركة اختبار {row} {row}")
+                marker = "▶ " if ticker in marked else ""
+                page.insert_text((35, y), f"{row} Example Listed Company {row} {marker}{ticker} شركة اختبار {row} {row}")
         return doc.tobytes()
 
     def test_parses_all_reviewed_tickers_and_source_metadata(self):
