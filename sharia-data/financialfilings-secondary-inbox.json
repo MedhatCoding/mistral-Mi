@@ -1,14 +1,19 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T00:10:45.289243+00:00",
+  "generatedAt": "2026-12-07T00:49:00.954754+00:00",
   "provider": "FinancialFilings",
-  "status": "disabled_missing_api_key",
+  "status": "quota_exceeded",
   "recordsFetched": 0,
+  "matchedCurrentEgxCount": 0,
+  "unmatchedProviderCount": 0,
   "records": [],
   "safety": {
     "secondarySourceOnly": true,
+    "officialEgxVerified": false,
     "eligibleForRatioExtraction": false,
-    "automaticShariahApprovalEnabled": false
+    "automaticShariahApprovalEnabled": false,
+    "note": "Optional secondary provider quota exhausted. Continue with official EGX sources; no FinancialFilings records are available in this run."
   },
-  "setup": "Add GitHub Actions secret FINANCIALFILINGS_API_KEY to enable the optional secondary metadata collector."
+  "providerError": "monthly_free_quota_exceeded",
+  "retryAfter": "2027-01-01"
 }

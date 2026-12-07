@@ -4,7 +4,7 @@
   "sourcePage": "https://beta.egx.com.eg/en/listed/stocks",
   "sourceApi": "https://beta.egx.com.eg/api/bff/egx/stock-info",
   "categorySourceApi": "https://beta.egx.com.eg/api/bff/egx/stock-categories",
-  "collectedAt": "2026-12-07T00:10:42.380408+00:00",
+  "collectedAt": "2026-12-07T00:48:56.953161+00:00",
   "universeType": "listed_equities",
   "stockCount": 265,
   "uniqueIsinCount": 265,
