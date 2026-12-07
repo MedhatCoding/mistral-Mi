@@ -9,9 +9,7 @@ import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON } from "@/lib/fetchJSON";
 
 type Alert = { t: number; sym: string; dir: string; price: number; hit?: number; hitAt?: number; hitPrice?: number };
-type Candle = { d?: string; c: number };
-type Hist = { stocks?: Record<string, Candle[]> };
-type Live = { quotes: { ticker: string; price?: number }[] };
+type Live = { t?: number; quotes: { ticker: string; price?: number }[] };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const alGet = (): Alert[] => { try { return JSON.parse(localStorage.getItem("egx_pricealerts") || "[]") } catch { return [] } };
@@ -23,7 +21,7 @@ export default function AlertsCard() {
   const [dir, setDir] = useState("above");
   const [price, setPrice] = useState("");
   const [state, setState] = useState("");
-  const [hasPermission, setHasPermission] = useState(true);
+  const [feedStatus, setFeedStatus] = useState("");
 
   useEffect(() => { setList(alGet()); setState(typeof Notification !== "undefined" ? Notification.permission : "unavailable"); }, []);
 
@@ -45,14 +43,14 @@ export default function AlertsCard() {
     const tick = async () => {
       const a = alGet().filter(x => x.hit !== 1);
       if (!a.length) return;
-      const [hist, live] = await Promise.all([
-        fetchJSON<Hist>(RAW(BRANCHES.hist, "hist.json"), 30000),
-        fetchJSON<Live>(RAW(BRANCHES.live, "live.json"), 10000),
-      ]);
+      const live = await fetchJSON<Live>(RAW(BRANCHES.live, "live.json"), 10000);
+      if (!live?.t || Date.now() - live.t > 30 * 60 * 1000) {
+        setFeedStatus("⚠️ مصدر الأسعار غير متاح أو أقدم من 30 دقيقة؛ تم تعليق فحص التنبيهات حتى تصل لقطة حديثة.");
+        return;
+      }
+      setFeedStatus("مصدر الأسعار محدث؛ آخر لقطة قبل " + Math.max(0, Math.round((Date.now() - live.t) / 60000)) + " دقيقة.");
       const P: Record<string, number> = {};
-      ((live && live.quotes) || []).forEach(q => { if (q.ticker && q.price) P[q.ticker] = q.price });
-      const stocks = (hist && hist.stocks) || {};
-      a.forEach(r => { if (P[r.sym] != null) return; const s = (stocks[r.sym] || []); if (s.length) P[r.sym] = s[s.length - 1].c; });
+      (live.quotes || []).forEach(q => { if (q.ticker && q.price) P[q.ticker] = q.price });
       let changed = false;
       a.forEach(r => {
         if (r.hit) return;
@@ -81,7 +79,8 @@ export default function AlertsCard() {
       </div>
       <p className="small muted" style={{ lineHeight: 1.8, margin: "6px 0 10px" }}>
         حدد سعر هدف لأي سهم — أول ما السعر يوصل توصلك إشعار متصفح فورًا. الفحص كل دقيقة طول ما الصفحة مفتوحة.
-        {state !== "granted" && <b style={{ color: "var(--amber)" }}> اسمح بالإشعارات من أول تنبيه تضيفه.</b>}
+        {state !== "granted" && <b style={{ color: "var(--amber)" }}> اسمح بإشعارات المتصفح من أول تنبيه تضيفه.</b>}
+        {feedStatus && <span className="block">{feedStatus}</span>}
       </p>
       <div className="row" style={{ margin: "10px 0" }}>
         <input placeholder="الرمز مثال COMI" value={sym} onChange={e => setSym(e.target.value.toUpperCase())} style={{ width: 120 }} />
