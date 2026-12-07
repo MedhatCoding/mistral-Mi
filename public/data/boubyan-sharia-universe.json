@@ -5,7 +5,7 @@
   "sourceName": "Boubyan Capital Sharia Advisory Board",
   "issueDate": "2026-11-22",
   "period": "Q3 2026",
-  "collectedAt": "2026-12-07T12:11:06.673346+00:00",
+  "collectedAt": "2026-12-07T13:06:51.437998+00:00",
   "pdfSha256": "4b77af2b30064f945b2bcba1586e1bb2765c3c4c99d932a97dcce452ec87872f",
   "totalCompanies": 111,
   "entries": [
@@ -1254,6 +1254,6 @@
   "matchedCurrentEgxCount": 89,
   "unmatchedEgxCount": 22,
   "egx33MatchedCount": 25,
-  "egxUniverseCollectedAt": "2026-12-07T12:11:02.687141+00:00",
+  "egxUniverseCollectedAt": "2026-12-07T13:06:48.828981+00:00",
   "reconciliationNote": "An unmatched ticker is flagged for manual reconciliation; it is not automatically labelled non-compliant or delisted."
 }

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T12:11:06.734436+00:00",
+  "generatedAt": "2026-12-07T13:06:51.492556+00:00",
   "purpose": "Unified discovery universe and source-membership monitor; not an independent Sharia ruling.",
   "sources": {
     "egxMarket": {
       "url": "https://beta.egx.com.eg/api/bff/egx/stock-info",
-      "collectedAt": "2026-12-07T12:11:02.687141+00:00",
+      "collectedAt": "2026-12-07T13:06:48.828981+00:00",
       "count": 265
     },
     "boubyan": {
@@ -16,7 +16,7 @@
     },
     "egx33": {
       "url": "https://beta.egx.com.eg/api/bff/egx/index-constituents?indexName=EGX_SHARIAH",
-      "collectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "collectedAt": "2026-12-07T12:58:15.007536+00:00",
       "count": 34
     }
   },
@@ -164,7 +164,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -244,7 +244,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": true,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -541,7 +541,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -649,7 +649,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -799,7 +799,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -1096,7 +1096,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -1568,7 +1568,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -1586,7 +1586,7 @@
       "sourceMembership": [
         "EGX33"
       ],
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
       "requiresIdentityReview": false
@@ -1610,7 +1610,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -1634,7 +1634,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -2016,7 +2016,7 @@
       "sourceMembership": [
         "EGX33"
       ],
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
       "requiresIdentityReview": false
@@ -2040,7 +2040,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -2078,7 +2078,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": true,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -2102,7 +2102,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": true,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -2288,7 +2288,7 @@
       "sourceMembership": [
         "EGX33"
       ],
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
       "requiresIdentityReview": false
@@ -2502,7 +2502,7 @@
       "sourceMembership": [
         "EGX33"
       ],
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
       "requiresIdentityReview": false
@@ -2610,7 +2610,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -2712,7 +2712,7 @@
       "sourceMembership": [
         "EGX33"
       ],
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
       "requiresIdentityReview": false
@@ -2736,7 +2736,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -2879,7 +2879,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -2938,7 +2938,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -3004,7 +3004,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -3343,7 +3343,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -3381,7 +3381,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -3693,7 +3693,7 @@
       "sourceMembership": [
         "EGX33"
       ],
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
       "requiresIdentityReview": false
@@ -3787,7 +3787,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -3805,7 +3805,7 @@
       "sourceMembership": [
         "EGX33"
       ],
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
       "requiresIdentityReview": false
@@ -3823,7 +3823,7 @@
       "sourceMembership": [
         "EGX33"
       ],
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
       "requiresIdentityReview": false
@@ -3882,7 +3882,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -4039,7 +4039,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -4091,7 +4091,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -4199,7 +4199,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -4391,7 +4391,7 @@
       "boubyanSourceUrl": "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf",
       "boubyanOperatingAccordingToShariahProvisions": false,
       "boubyanNewEntrant": false,
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "both_sources",
       "requiresIdentityReview": false
@@ -4668,7 +4668,7 @@
       "sourceMembership": [
         "EGX33"
       ],
-      "egx33CollectedAt": "2026-12-07T12:10:51.122515+00:00",
+      "egx33CollectedAt": "2026-12-07T12:58:15.007536+00:00",
       "egx33SourceUrl": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
       "referenceStatus": "egx33_only",
       "requiresIdentityReview": false
