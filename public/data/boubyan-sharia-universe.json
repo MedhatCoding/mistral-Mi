@@ -5,7 +5,7 @@
   "sourceName": "Boubyan Capital Sharia Advisory Board",
   "issueDate": "2026-11-22",
   "period": "Q3 2026",
-  "collectedAt": "2026-12-07T07:26:57.952954+00:00",
+  "collectedAt": "2026-12-07T12:11:06.673346+00:00",
   "pdfSha256": "4b77af2b30064f945b2bcba1586e1bb2765c3c4c99d932a97dcce452ec87872f",
   "totalCompanies": 111,
   "entries": [
@@ -17,7 +17,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS01081C016",
       "egxCompanyName": "General Company For Land Reclamation,Development & Reconstru",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 2,
@@ -27,7 +28,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS38191C010",
       "egxCompanyName": "Abou Kir Fertilizers",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 3,
@@ -37,7 +39,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS32221C011",
       "egxCompanyName": "Arab Cotton Ginning",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 4,
@@ -47,7 +50,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 5,
@@ -57,7 +61,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS38321C013",
       "egxCompanyName": "Arab Pharmaceuticals",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 6,
@@ -67,7 +72,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS60111C019",
       "egxCompanyName": "Abu Dhabi Islamic Bank- Egypt",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": true
     },
     {
       "number": 7,
@@ -77,7 +83,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS30471C014",
       "egxCompanyName": "Alexandria Flour Mills",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 8,
@@ -87,7 +94,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": true
     },
     {
       "number": 9,
@@ -97,7 +105,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 10,
@@ -107,7 +116,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3D031C018",
       "egxCompanyName": "Arab Aluminum",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 11,
@@ -117,7 +127,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS675S1C011",
       "egxCompanyName": "Amer Group Holding",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 12,
@@ -127,7 +138,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS72081C010",
       "egxCompanyName": "Alexandria New Medical Center",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 13,
@@ -137,7 +149,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS67221C019",
       "egxCompanyName": "Arab Moltaka Investments Co",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": true
     },
     {
       "number": 14,
@@ -147,7 +160,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS380P1C010",
       "egxCompanyName": "Alexandria Mineral Oils Company",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 15,
@@ -157,7 +171,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 16,
@@ -167,7 +182,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS32331C018",
       "egxCompanyName": "ARAB POLVARA SPINNING & WEAVING CO.",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 17,
@@ -177,7 +193,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3C0O1C016",
       "egxCompanyName": "Arabian Cement Company",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 18,
@@ -187,7 +204,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 19,
@@ -197,7 +215,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 20,
@@ -207,7 +226,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": true
     },
     {
       "number": 21,
@@ -217,7 +237,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS676N1C015",
       "egxCompanyName": "Al Tawfeek Leasing Company-A.T.LEASE",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 22,
@@ -227,7 +248,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3D0C1C018",
       "egxCompanyName": "Misr National Steel - Ataqa",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 23,
@@ -237,7 +259,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS38341C011",
       "egxCompanyName": "Alexandria Pharmaceuticals",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 24,
@@ -247,7 +270,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS38171C012",
       "egxCompanyName": "Glaxo Smith Kline",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 25,
@@ -257,7 +281,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS691G1C015",
       "egxCompanyName": "Beltone Holding",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": true
     },
     {
       "number": 26,
@@ -267,7 +292,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS72201C014",
       "egxCompanyName": "Cairo Educational Services",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 27,
@@ -277,7 +303,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS65541C012",
       "egxCompanyName": "Cairo For Investment And Real Estate Developments-CIRA Edu",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 28,
@@ -287,7 +314,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS729J1C018",
       "egxCompanyName": "Cleopatra Hospital Company",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 29,
@@ -297,7 +325,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS30581C010",
       "egxCompanyName": "Cairo Oils & Soap",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 30,
@@ -307,7 +336,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS38391C016",
       "egxCompanyName": "Cairo Pharmaceuticals",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 31,
@@ -317,7 +347,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS23141C012",
       "egxCompanyName": "Creast Mark For Contracting And Real Estate Development",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 32,
@@ -327,7 +358,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS65081C019",
       "egxCompanyName": "Development & Engineering Consultants",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 33,
@@ -337,7 +369,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 34,
@@ -347,7 +380,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS74F71C015",
       "egxCompanyName": "Digitize for Investment And Technology",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 35,
@@ -357,7 +391,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 36,
@@ -367,7 +402,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS65771C015",
       "egxCompanyName": "El Arabia for Land Reclamation",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 37,
@@ -377,7 +413,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS30351C018",
       "egxCompanyName": "East Delta Flour Mills",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 38,
@@ -387,7 +424,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS38381C017",
       "egxCompanyName": "Egyptian Financial & Industrial",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 39,
@@ -397,7 +435,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS305I1C011",
       "egxCompanyName": "Edita Food Industries S.A.E",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 40,
@@ -407,7 +446,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3E181C010",
       "egxCompanyName": "Egypt Aluminum",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 41,
@@ -417,7 +457,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS39011C019",
       "egxCompanyName": "Natural Gas & Mining Project (Egypt Gas)",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 42,
@@ -427,7 +468,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS65071C010",
       "egxCompanyName": "El Kahera Housing",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 43,
@@ -437,7 +479,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS300L1C011",
       "egxCompanyName": "El Nasr For Manufacturing Agricultural Crops",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 44,
@@ -447,7 +490,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 45,
@@ -457,7 +501,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3F021C017",
       "egxCompanyName": "Engineering Industries (ICON)",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 46,
@@ -467,7 +512,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS02211C018",
       "egxCompanyName": "Egypt for Poultry",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 47,
@@ -477,7 +523,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS360A1C011",
       "egxCompanyName": "El Ahram Co. For Printing And Packing",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 48,
@@ -487,7 +534,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS42051C010",
       "egxCompanyName": "Egyptian Transport & Commercial Services Co. -EGYTRANS NOSCO",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 49,
@@ -497,7 +545,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS60321C014",
       "egxCompanyName": "Faisal Islamic Bank of Egypt - In EGP",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": true
     },
     {
       "number": 50,
@@ -507,7 +556,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS60322C012",
       "egxCompanyName": "Faisal Islamic Bank of Egypt - In US Dollars",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": true
     },
     {
       "number": 51,
@@ -517,7 +567,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS21541C015",
       "egxCompanyName": "Giza General Contracting",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 52,
@@ -527,7 +578,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS07DR1C012",
       "egxCompanyName": "Gogreen for Agricultural Investment",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 53,
@@ -537,7 +589,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS65461C013",
       "egxCompanyName": "Gharbia Islamic Housing Development",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": true
     },
     {
       "number": 54,
@@ -547,7 +600,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS46051C016",
       "egxCompanyName": "GMC GROUP FOR INDUSTRIAL COMMERCIAL & FINANCIAL INVESTMENTS",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 55,
@@ -557,7 +611,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS30441C017",
       "egxCompanyName": "General Silos & Storage",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 56,
@@ -567,7 +622,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 57,
@@ -577,7 +633,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 58,
@@ -587,7 +644,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS22171C010",
       "egxCompanyName": "Industrial & Engineering Projects",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 59,
@@ -597,7 +655,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS07061C012",
       "egxCompanyName": "International Agricultural Products",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 60,
@@ -607,7 +666,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS01041C010",
       "egxCompanyName": "Ismailia National Food Industries",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 61,
@@ -617,7 +677,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3D061C015",
       "egxCompanyName": "Egyptian Iron & Steel",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 62,
@@ -627,7 +688,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS02021C011",
       "egxCompanyName": "Ismailia Misr Poultry",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 63,
@@ -637,7 +699,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS102S1C014",
       "egxCompanyName": "Iron And Steel for Mines and Quarries",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 64,
@@ -647,7 +710,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS30901C010",
       "egxCompanyName": "Juhayna Food Industries",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 65,
@@ -657,7 +721,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS33061C010",
       "egxCompanyName": "El Nasr Clothes & Textiles (Kabo)",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 66,
@@ -667,7 +732,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3C161C014",
       "egxCompanyName": "Lecico Egypt",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 67,
@@ -677,7 +743,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS739Z1C016",
       "egxCompanyName": "Egyptian Gulf Marseilia For Real Estate Investment",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 68,
@@ -687,7 +754,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS221V1C015",
       "egxCompanyName": "M.B Engineering",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 69,
@@ -697,7 +765,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS65571C019",
       "egxCompanyName": "Madinet Masr For Housing and Development",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 70,
@@ -707,7 +776,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3C371C019",
       "egxCompanyName": "Misr Beni Suef Cement",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 71,
@@ -717,7 +787,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3C391C017",
       "egxCompanyName": "Misr Cement (Qena)",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 72,
@@ -727,7 +798,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS7D971C011",
       "egxCompanyName": "Macro Group Pharmaceuticals -Macro Capital",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 73,
@@ -737,7 +809,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3C4L1C015",
       "egxCompanyName": "Medical Packaging Company",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 74,
@@ -747,7 +820,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS39061C014",
       "egxCompanyName": "Misr Fertilizers Production Company - Mopco",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 75,
@@ -757,7 +831,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS38211C016",
       "egxCompanyName": "Misr Chemical Industries",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 76,
@@ -767,7 +842,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS30361C017",
       "egxCompanyName": "North Cairo Mills",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 77,
@@ -777,7 +853,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS729F1C012",
       "egxCompanyName": "The Egyptian Modern Education Systems",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 78,
@@ -787,7 +864,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS44012C010",
       "egxCompanyName": "Maridive & oil services",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 79,
@@ -797,7 +875,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS02091C014",
       "egxCompanyName": "Mansourah Poultry",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 80,
@@ -807,7 +886,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS75011C014",
       "egxCompanyName": "MM Group For Industry And International Trade",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 81,
@@ -817,7 +897,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 82,
@@ -827,7 +908,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 83,
@@ -837,7 +919,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 84,
@@ -847,7 +930,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS52041C018",
       "egxCompanyName": "Northern Upper Egypt Development & Agricultural Production",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 85,
@@ -857,7 +941,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS38331C012",
       "egxCompanyName": "El-Nile Co. For Pharmaceuticals And Chemical Industries",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 86,
@@ -867,7 +952,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 87,
@@ -877,7 +963,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS95001C011",
       "egxCompanyName": "Orascom Construction PLC",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 88,
@@ -887,7 +974,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 89,
@@ -897,7 +985,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS655L1C012",
       "egxCompanyName": "Palm Hills Development Company",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 90,
@@ -907,7 +996,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS21FW1C015",
       "egxCompanyName": "Pioneers Properties For Urban Development - PRE Group",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 91,
@@ -917,7 +1007,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS74191C015",
       "egxCompanyName": "Raya Customer Experience",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 92,
@@ -927,7 +1018,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS381B1C015",
       "egxCompanyName": "Tenth Of Ramadan Pharmaceutical Industries&Diagnostic-Rameda",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 93,
@@ -937,7 +1029,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS65011C016",
       "egxCompanyName": "Arab Real Estate Investment CO.-ALICO",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 94,
@@ -947,7 +1040,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3A221C018",
       "egxCompanyName": "Rubex International for Plastic and Acrylic Manufacturing",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 95,
@@ -957,7 +1051,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS60101C010",
       "egxCompanyName": "Al Baraka Bank Egypt",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 96,
@@ -967,7 +1062,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3C401C014",
       "egxCompanyName": "Sinai Cement",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 97,
@@ -977,7 +1073,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS382M1C011",
       "egxCompanyName": "Sabaa International Company for Pharmaceutical and Chemical",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 98,
@@ -987,7 +1084,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS380S1C017",
       "egxCompanyName": "Sidi Kerir Petrochemicals - SIDPEC",
-      "isEGX33Member": true
+      "isEGX33Member": true,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 99,
@@ -997,7 +1095,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 100,
@@ -1007,7 +1106,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS51191C012",
       "egxCompanyName": "Samad Misr -EGYFERT",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 101,
@@ -1017,7 +1117,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS32041C013",
       "egxCompanyName": "Alexandria Spinning & Weaving (SPINALEX)",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 102,
@@ -1027,7 +1128,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS73BR1C013",
       "egxCompanyName": "Speed Medical",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 103,
@@ -1037,7 +1139,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 104,
@@ -1047,7 +1150,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS30201C015",
       "egxCompanyName": "Delta Sugar",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 105,
@@ -1057,7 +1161,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3C351C011",
       "egxCompanyName": "South Valley Cement",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 106,
@@ -1067,7 +1172,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS3G0Z1C014",
       "egxCompanyName": "ELSWEDY ELECTRIC",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 107,
@@ -1077,7 +1183,8 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS597R1C017",
       "egxCompanyName": "Taaleem Management Services",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 108,
@@ -1087,7 +1194,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 109,
@@ -1097,7 +1205,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 110,
@@ -1107,7 +1216,8 @@
       "egxListingStatus": "not_matched_to_current_egx_universe",
       "egxIsin": null,
       "egxCompanyName": null,
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     },
     {
       "number": 111,
@@ -1117,19 +1227,33 @@
       "egxListingStatus": "matched_current_egx_listing",
       "egxIsin": "EGS38251C012",
       "egxCompanyName": "Extracted Oils",
-      "isEGX33Member": false
+      "isEGX33Member": false,
+      "triangleMarkerDetectedInCurrentPdf": false
     }
   ],
+  "changeDetection": {
+    "baselineAvailable": true,
+    "addedTickers": [],
+    "removedTickers": [],
+    "changesDetected": false,
+    "previousTickerCount": 111
+  },
+  "legendExtraction": {
+    "triangleMarkersVerified": true,
+    "newEntrantsLegendVerified": true,
+    "triangleMarkerCount": 8,
+    "newEntrantCount": 2
+  },
   "legend": {
     "triangle": "Company operates in accordance with the provisions of Islamic law, as marked in the source PDF.",
     "green": "New entrant in the source quarter. Color is not a separate Sharia ruling."
   },
-  "matchingPolicy": "Match against EGX listed universe by ticker, then ISIN where available. Unmatched records require reconciliation.",
+  "matchingPolicy": "Match against the full EGX listed-equity universe by ticker, then ISIN where available. Unmatched records require reconciliation.",
   "automaticFatwaEnabled": false,
   "automaticShariahApprovalEnabled": false,
   "matchedCurrentEgxCount": 89,
   "unmatchedEgxCount": 22,
   "egx33MatchedCount": 25,
-  "egxUniverseCollectedAt": "2026-12-07T07:26:55.443959+00:00",
+  "egxUniverseCollectedAt": "2026-12-07T12:11:02.687141+00:00",
   "reconciliationNote": "An unmatched ticker is flagged for manual reconciliation; it is not automatically labelled non-compliant or delisted."
 }

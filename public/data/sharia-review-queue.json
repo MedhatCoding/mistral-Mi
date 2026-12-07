@@ -1,16 +1,25 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T07:30:44.929783+00:00",
-  "sourceExtractionGeneratedAt": "2026-12-07T07:30:44.872118+00:00",
+  "generatedAt": "2026-12-07T12:18:11.572254+00:00",
+  "sourceExtractionGeneratedAt": "2026-12-07T12:18:11.517472+00:00",
   "candidateCount": 0,
-  "reviewItemCount": 15,
-  "pendingHumanReviewCount": 15,
-  "blockedSourceCount": 15,
-  "financialDisclosureCount": 15,
-  "pdfAttachmentCount": 20,
-  "pdfUnavailableCount": 20,
+  "reviewItemCount": 20,
+  "pendingHumanReviewCount": 20,
+  "blockedSourceCount": 20,
+  "financialDisclosureCount": 20,
+  "pdfAttachmentCount": 29,
+  "pdfUnavailableCount": 29,
   "ocrRequiredCount": 0,
   "downloadErrorCounts": {
+    "official_egx_pdf_unavailable:beta.egx.com.eg:TimeoutError:APIRequestContext.get: Timeout 90000ms exceeded.\nCall log:\n  - → GET https://beta.egx.com.eg/downloads/Bulletins/348486_|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348486_1.pdf\n    -": 1,
+    "official_egx_pdf_unavailable:beta.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://beta.egx.com.eg/downloads/Bulletins/348481_1.pdf\n    |www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348481_1.pdf\n    -": 1,
+    "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348474_1.pdf\n    -": 1,
+    "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348474_2.pdf\n    -": 1,
+    "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348473_1.pdf\n    -": 1,
+    "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348473_2.pdf\n    -": 1,
+    "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348473_3.pdf\n    -": 1,
+    "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348471_1.pdf\n    -": 1,
+    "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348471_2.pdf\n    -": 1,
     "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348439_1.pdf\n    -": 1,
     "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348439_2.pdf\n    -": 1,
     "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348440_1.pdf\n    -": 1,
@@ -33,6 +42,200 @@
     "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/338794_1.pdf\n    -": 1
   },
   "items": [
+    {
+      "ticker": "SDTI",
+      "isin": "EGS70571C012",
+      "companyName": "شارم دريمز للاستثمار السياحى (SDTI.CA) تعلن نتائج أعمالها عن 9 أشهر",
+      "financialPeriod": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "unspecified",
+      "auditStatus": "المحدود : مرفق المصدر : شارم دريمز للاستثمار السياحى     القوائم المالية (1,524 KB)",
+      "publishedAt": "2026-12-07T12:58:29",
+      "candidateField": "financial_statement_evidence_unavailable",
+      "reviewMeaning": "obtain_and_verify_full_financial_statements_before_ratio_screening",
+      "source": {
+        "url": "https://beta.egx.com.eg/ar/news/299196",
+        "attachments": [
+          {
+            "url": "https://beta.egx.com.eg/downloads/Bulletins/348486_1.pdf",
+            "label": "القوائم المالية (1,524 KB)",
+            "status": "unavailable",
+            "error": "official_egx_pdf_unavailable:beta.egx.com.eg:TimeoutError:APIRequestContext.get: Timeout 90000ms exceeded.\nCall log:\n  - → GET https://beta.egx.com.eg/downloads/Bulletins/348486_|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348486_1.pdf\n    -"
+          }
+        ]
+      },
+      "blockers": [
+        "full_financial_statement_not_retrieved",
+        "headline_summary_is_insufficient_for_aaoifi_ratio_screen"
+      ],
+      "reviewStatus": "blocked_pending_source_retrieval",
+      "verifiedValue": null,
+      "humanVerified": false,
+      "canFeedRatioEngine": false
+    },
+    {
+      "ticker": "SVCE",
+      "isin": "EGS3C351C011",
+      "companyName": "جنوب الوادى للاسمنت (SVCE.CA) تعلن نتائج أعمالها غير المجمعة عن 9 أشهر",
+      "financialPeriod": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "standalone",
+      "auditStatus": "المحدود : مرفق المصدر : جنوب الوادى للاسمنت     القوائم المالية المستقلة (1,360 KB)",
+      "publishedAt": "2026-12-07T12:16:56",
+      "candidateField": "financial_statement_evidence_unavailable",
+      "reviewMeaning": "obtain_and_verify_full_financial_statements_before_ratio_screening",
+      "source": {
+        "url": "https://beta.egx.com.eg/ar/news/299182",
+        "attachments": [
+          {
+            "url": "https://beta.egx.com.eg/downloads/Bulletins/348481_1.pdf",
+            "label": "القوائم المالية المستقلة (1,360 KB)",
+            "status": "unavailable",
+            "error": "official_egx_pdf_unavailable:beta.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://beta.egx.com.eg/downloads/Bulletins/348481_1.pdf\n    |www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348481_1.pdf\n    -"
+          }
+        ]
+      },
+      "blockers": [
+        "full_financial_statement_not_retrieved",
+        "headline_summary_is_insufficient_for_aaoifi_ratio_screen"
+      ],
+      "reviewStatus": "blocked_pending_source_retrieval",
+      "verifiedValue": null,
+      "humanVerified": false,
+      "canFeedRatioEngine": false
+    },
+    {
+      "ticker": "CLHO",
+      "isin": "EGS729J1C018",
+      "companyName": "شركة مستشفى كليوباترا (CLHO.CA) تعلن نتائج أعمالها غير المجمعة عن 9 أشهر",
+      "financialPeriod": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "standalone",
+      "auditStatus": "المحدود : مرفق المصدر : شركة مستشفى كليوباترا     القوائم المالية المستقلة باللغة العربية (5,157 KB)     القوائم المالية المستقلة باللغة الإنجليزية (7,751 KB)",
+      "publishedAt": "2026-12-07T11:11:54",
+      "candidateField": "financial_statement_evidence_unavailable",
+      "reviewMeaning": "obtain_and_verify_full_financial_statements_before_ratio_screening",
+      "source": {
+        "url": "https://beta.egx.com.eg/ar/news/299161",
+        "attachments": [
+          {
+            "url": "https://beta.egx.com.eg/downloads/Bulletins/348474_1.pdf",
+            "label": "القوائم المالية المستقلة باللغة العربية (5,157 KB)",
+            "status": "unavailable",
+            "error": "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348474_1.pdf\n    -"
+          },
+          {
+            "url": "https://beta.egx.com.eg/downloads/Bulletins/348474_2.pdf",
+            "label": "القوائم المالية المستقلة باللغة الإنجليزية (7,751 KB)",
+            "status": "unavailable",
+            "error": "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348474_2.pdf\n    -"
+          }
+        ]
+      },
+      "blockers": [
+        "full_financial_statement_not_retrieved",
+        "headline_summary_is_insufficient_for_aaoifi_ratio_screen"
+      ],
+      "reviewStatus": "blocked_pending_source_retrieval",
+      "verifiedValue": null,
+      "humanVerified": false,
+      "canFeedRatioEngine": false
+    },
+    {
+      "ticker": "CLHO",
+      "isin": "EGS729J1C018",
+      "companyName": "شركة مستشفي كليوباترا (CLHO.CA) تعلن نتائج أعمالها المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026",
+      "financialPeriod": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "auditStatus": null,
+      "publishedAt": "2026-12-07T10:08:52",
+      "candidateField": "financial_statement_evidence_unavailable",
+      "reviewMeaning": "obtain_and_verify_full_financial_statements_before_ratio_screening",
+      "source": {
+        "url": "https://beta.egx.com.eg/ar/news/299149",
+        "attachments": [
+          {
+            "url": "https://beta.egx.com.eg/downloads/Bulletins/348473_1.pdf",
+            "label": "القوائم المالية المجمعة باللغة العربية (1,044 KB)",
+            "status": "unavailable",
+            "error": "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348473_1.pdf\n    -"
+          },
+          {
+            "url": "https://beta.egx.com.eg/downloads/Bulletins/348473_2.pdf",
+            "label": "بيان نتائج أعمال باللغة الإنجليزية (705 KB)",
+            "status": "unavailable",
+            "error": "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348473_2.pdf\n    -"
+          },
+          {
+            "url": "https://beta.egx.com.eg/downloads/Bulletins/348473_3.pdf",
+            "label": "القوائم المالية المجمعة باللغة الإنجليزية (9,751 KB)",
+            "status": "unavailable",
+            "error": "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348473_3.pdf\n    -"
+          }
+        ]
+      },
+      "blockers": [
+        "full_financial_statement_not_retrieved",
+        "headline_summary_is_insufficient_for_aaoifi_ratio_screen"
+      ],
+      "reviewStatus": "blocked_pending_source_retrieval",
+      "verifiedValue": null,
+      "humanVerified": false,
+      "canFeedRatioEngine": false
+    },
+    {
+      "ticker": "ISMQ",
+      "isin": "EGS102S1C014",
+      "companyName": "الحديد والصلب للمناجم والمحاجر (ISMQ.CA) تعلن نتائج أعمالها عن الفترة من 01/07/2026 إلى 30/09/2026",
+      "financialPeriod": {
+        "start": "2026-07-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "unspecified",
+      "auditStatus": null,
+      "publishedAt": "2026-12-07T10:02:22",
+      "candidateField": "financial_statement_evidence_unavailable",
+      "reviewMeaning": "obtain_and_verify_full_financial_statements_before_ratio_screening",
+      "source": {
+        "url": "https://beta.egx.com.eg/ar/news/299146",
+        "attachments": [
+          {
+            "url": "https://beta.egx.com.eg/downloads/Bulletins/348471_1.pdf",
+            "label": "تقرير مجلس الإدارة (8,014 KB)",
+            "status": "unavailable",
+            "error": "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348471_1.pdf\n    -"
+          },
+          {
+            "url": "https://beta.egx.com.eg/downloads/Bulletins/348471_2.pdf",
+            "label": "القوائم المالية (4,877 KB)",
+            "status": "unavailable",
+            "error": "official_egx_pdf_unavailable:beta.egx.com.eg:http_404|www.egx.com.eg:Error:APIRequestContext.get: read ECONNRESET\nCall log:\n  - → GET https://www.egx.com.eg/downloads/Bulletins/348471_2.pdf\n    -"
+          }
+        ]
+      },
+      "blockers": [
+        "full_financial_statement_not_retrieved",
+        "headline_summary_is_insufficient_for_aaoifi_ratio_screen"
+      ],
+      "reviewStatus": "blocked_pending_source_retrieval",
+      "verifiedValue": null,
+      "humanVerified": false,
+      "canFeedRatioEngine": false
+    },
     {
       "ticker": "CFGH",
       "isin": "EGS672I2C014",
