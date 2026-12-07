@@ -53,6 +53,7 @@ class BoubyanUniverseTests(unittest.TestCase):
 
     def test_reconciliation_marks_index_overlap_separately(self):
         snapshot = {
+            "period": "Q3 2026",
             "entries": [
                 {"ticker": "AAA", "number": 1},
                 {"ticker": "BBB", "number": 2},
