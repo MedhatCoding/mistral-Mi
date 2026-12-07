@@ -23,7 +23,9 @@ def make_tickers(count):
 
 def make_pdf(tickers, issue_date="22/11/2026", quarter="Q3 2026", approved=True, marked_tickers=(), new_entrants=()):
     doc = fitz.open()
-    pages = [doc.new_page(), doc.new_page()]
+    doc.new_page()
+    doc.new_page()
+    pages = [doc.load_page(0), doc.load_page(1)]
     header = f"Issue Date: {issue_date}\nList of Sharia Compliant Companies as of {quarter}\n"
     if new_entrants:
         header += "New Entrants " + " - ".join(new_entrants) + "\n"
