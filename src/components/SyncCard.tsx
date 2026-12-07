@@ -62,7 +62,7 @@ export default function SyncCard() {
 
   const save = async () => {
     if (accessToken.length < 32) { setState("⚠️ أدخل رمز وصول المزامنة الذي أُعد في Vercel."); return }
-    if (pass.length < 8) { setState("⚠️ الكلمة السرية قصيرة — خليها 8 حروف على الأقل؛ دي حمايتك الوحيدة."); return }
+    if (pass.length < 12) { setState("⚠️ كلمة السر قصيرة — استخدم 12 حرفًا على الأقل."); return }
     setBusy("save"); setState("");
     try {
       const blob = await encryptBackup(pass, buildBackup());
@@ -102,7 +102,7 @@ export default function SyncCard() {
       </p>
       <div className="row" style={{ margin: "10px 0" }}>
         <input type="password" placeholder="رمز وصول المزامنة" value={accessToken} onChange={e => { setAccessToken(e.target.value); try { localStorage.setItem("egx_sync_access", e.target.value); } catch {} }} style={{ width: 240 }} autoComplete="off" />
-        <input type="password" placeholder="كلمة السر السحابية (8+ حروف)" value={pass} onChange={e => setPass(e.target.value)} style={{ width: 220 }} autoComplete="new-password" />
+        <input type="password" placeholder="كلمة السر السحابية (12+ حرفًا)" value={pass} onChange={e => setPass(e.target.value)} style={{ width: 220 }} autoComplete="new-password" />
         <button className="btn ok mini" onClick={save} disabled={busy === "save" || accessToken.length < 32}>{busy === "save" ? "⏳ بيرفع…" : "☁️ ارفع نسخة الآن"}</button>
         <button className="btn mini" onClick={pull} disabled={busy === "pull" || accessToken.length < 32}>{busy === "pull" ? "⏳ بيرجّع…" : "↩️ استرجاع من السحابة"}</button>
       </div>
