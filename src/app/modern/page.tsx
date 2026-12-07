@@ -29,7 +29,7 @@ export default function ModernPage() {
         <a className="btn mini" href="/journal">📓 سجل القرارات</a>
         <a className="btn mini" href="/lab">🔬 المختبر الكمي</a>
         <a className="btn mini" href="/portfolio">💼 محفظتي</a>
-        <a className="btn mini" href="/">التطبيق الكامل</a>
+        <a className="btn mini" href="/">الرئيسية</a>
       </nav>
     </main>
   );
