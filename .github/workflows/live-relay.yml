@@ -1,5 +1,5 @@
-# 🤖 Live Relay v2.4 — Mansa أساسي + إصلاح الافتتاح الناقص حسابيًا + فحص مؤشر EGX30 من Mansa + oanor مكمل
-name: 🤖 Live Relay — أسعار EGX اللحظية
+# 🤖 Live Relay — لقطة أسعار دورية من Mansa مع فحص EGX30
+name: 🤖 تحديث دوري لأسعار EGX
 on:
   push:
     branches: [main]
