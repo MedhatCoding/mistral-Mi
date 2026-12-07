@@ -146,6 +146,31 @@ def collect(api_key, egx_universe, fetch=request_json):
         }
     }
 
+def quota_fallback(exc):
+    """Return a safe status document when the optional provider quota is exhausted."""
+    message = str(exc)
+    if "HTTP 429" not in message or "quota_limit_exceeded" not in message:
+        return None
+    return {
+        "schemaVersion": 1,
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "provider": "FinancialFilings",
+        "status": "quota_exceeded",
+        "recordsFetched": 0,
+        "matchedCurrentEgxCount": 0,
+        "unmatchedProviderCount": 0,
+        "records": [],
+        "safety": {
+            "secondarySourceOnly": True,
+            "officialEgxVerified": False,
+            "eligibleForRatioExtraction": False,
+            "automaticShariahApprovalEnabled": False,
+            "note": "Optional secondary provider quota exhausted. Continue with official EGX sources; no FinancialFilings records are available in this run."
+        },
+        "providerError": "monthly_free_quota_exceeded",
+        "retryAfter": "2027-01-01"
+    }
+
 def main():
     api_key = os.environ.get("FINANCIALFILINGS_API_KEY", "").strip()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -164,8 +189,14 @@ def main():
         if not EGX_FILE.exists():
             raise RuntimeError("Official EGX universe missing; refusing to collect without ISIN reconciliation")
         egx = json.loads(EGX_FILE.read_text(encoding="utf-8"))
-        result = collect(api_key, egx)
-        result["status"] = "connected"
+        try:
+            result = collect(api_key, egx)
+            result["status"] = "connected"
+        except RuntimeError as exc:
+            result = quota_fallback(exc)
+            if result is None:
+                raise
+            print("WARNING: FinancialFilings monthly quota exhausted; continuing with official EGX sources.")
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"FinancialFilings status: {result['status']}; filings: {result.get('recordsFetched', 0)}; EGX ISIN matches: {result.get('matchedCurrentEgxCount', 0)}")
 
