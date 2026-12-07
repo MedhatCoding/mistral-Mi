@@ -31,7 +31,7 @@ class BoubyanUniverseTests(unittest.TestCase):
             for offset, ticker in enumerate(tickers[start:start + 24]):
                 row = start + offset + 1
                 y = 35 + offset * 28
-                marker = "▶ " if ticker in marked else ""
+                marker = "> " if ticker in marked else ""
                 page.insert_text((35, y), f"{row} Example Listed Company {row} {marker}{ticker} شركة اختبار {row} {row}")
         if new_entrants:
             page.insert_text((35, 760), "New Entrants " + " - ".join(new_entrants))
