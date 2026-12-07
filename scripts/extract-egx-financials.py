@@ -111,13 +111,13 @@ def pdf_text(url: str, page) -> tuple[str, str | None, str | None]:
             )
             status = response.status
             if status != 200:
-                errors.append(f"{urlparse(candidate_url).hostname}:http_{status}")
+                errors.append(f"{urllib.parse.urlparse(candidate_url).hostname}:http_{status}")
                 continue
             data = response.body()
             if len(data) > MAX_PDF_BYTES:
                 return "", "pdf_exceeds_25mb_limit", candidate_url
             if not data.startswith(b"%PDF"):
-                errors.append(f"{urlparse(candidate_url).hostname}:not_pdf")
+                errors.append(f"{urllib.parse.urlparse(candidate_url).hostname}:not_pdf")
                 continue
             try:
                 import fitz
@@ -125,13 +125,13 @@ def pdf_text(url: str, page) -> tuple[str, str | None, str | None]:
                 pages = [page_obj.get_text("text", sort=True) for page_obj in document]
                 extracted = "\f".join(pages)
             except Exception as exc:
-                errors.append(f"{urlparse(candidate_url).hostname}:pdf_text_extraction_failed:{type(exc).__name__}")
+                errors.append(f"{urllib.parse.urlparse(candidate_url).hostname}:pdf_text_extraction_failed:{type(exc).__name__}")
                 continue
             if len(extracted.strip()) < 80:
                 return "", "pdf_has_no_extractable_text_ocr_required", candidate_url
             return extracted, None, candidate_url
         except Exception as exc:
-            errors.append(f"{urlparse(candidate_url).hostname}:{type(exc).__name__}:{str(exc)[:120]}")
+            errors.append(f"{urllib.parse.urlparse(candidate_url).hostname}:{type(exc).__name__}:{str(exc)[:120]}")
 
     return "", "official_egx_pdf_unavailable:" + "|".join(errors), None
 
