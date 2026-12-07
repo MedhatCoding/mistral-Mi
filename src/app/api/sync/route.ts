@@ -1,6 +1,6 @@
 /* ☁️ مزامنة سحابية للنسخة الاحتياطية — ملف واحد مشفر على فرع cloud في المستودع
    المفتاح = كلمة سر المستخدم (تشتق وتشفير على جهازه) — السيرفر بيلاقي نص مشفر مش بيفهمه
-   متغيرات Vercel المطلوبة: GITHUB_TOKEN (Fine-grained، صلاحية Contents: Read+Write على mistral-Mi فقط) */
+   متغيرات Vercel المطلوبة: SYNC_ACCESS_TOKEN للمصادقة وGITHUB_TOKEN (Fine-grained، صلاحية Contents: Read+Write على mistral-Mi فقط) */
 const OWNER = "MedhatCoding";
 const REPO = "mistral-Mi";
 const BRANCH = "cloud";
