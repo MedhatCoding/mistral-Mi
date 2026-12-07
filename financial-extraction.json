@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T06:58:23.159372+00:00",
+  "generatedAt": "2026-12-07T07:00:09.825954+00:00",
   "sourceInbox": "sharia-data/disclosures-inbox.json",
   "method": "PyMuPDF text extraction; label-based candidate extraction with page and line evidence",
   "recordsProcessed": 15,
