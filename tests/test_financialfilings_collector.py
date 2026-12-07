@@ -39,6 +39,36 @@ class FinancialFilingsTests(unittest.TestCase):
         result = mod.collect("secret", self.egx, Fake())
         self.assertEqual(result["recordsFetched"], 0)
 
+
+    def test_follows_opaque_cursor_until_next_is_null(self):
+        first_url = "https://api.financialreports.eu/filings/?cursor=&page_size=1000"
+        second_url = "https://api.financialreports.eu/filings/?cursor=opaque%2Btoken&page_size=1000"
+        class Fake:
+            def __init__(self): self.urls = []
+            def __call__(self, url, key):
+                self.urls.append(url)
+                if len(self.urls) == 1:
+                    return {
+                        "results": [{"id": 1, "company": {"country_code": "EG", "isins": ["EGS123456789"]}}],
+                        "next": second_url,
+                    }
+                return {
+                    "results": [{"id": 2, "company": {"country_code": "EG", "isins": ["EGS987654321"]}}],
+                    "next": None,
+                }
+        fake = Fake()
+        result = mod.collect("secret", self.egx, fake)
+        self.assertEqual(fake.urls, [first_url, second_url])
+        self.assertEqual(result["recordsFetched"], 2)
+
+    def test_repeated_cursor_url_fails_closed(self):
+        repeated_url = "https://api.financialreports.eu/filings/?cursor=loop"
+        class Fake:
+            def __call__(self, url, key):
+                return {"results": [{"id": 1, "company": {"country_code": "EG", "isins": []}}], "next": repeated_url}
+        with self.assertRaisesRegex(RuntimeError, "repeated cursor URL"):
+            mod.collect("secret", self.egx, Fake())
+
     def test_paginated_list_payload(self):
         rows, next_url = mod.rows_from_payload({"results": [[{"id": 1}], [{"id": 2}]], "next": None})
         self.assertEqual([x["id"] for x in rows], [1, 2])
