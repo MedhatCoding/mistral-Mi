@@ -31,28 +31,34 @@ jobs:
           curl -fsSL --retry 2 --max-time 60 -o hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json"             || { echo "❌ hist.json مش متاحة — البوت مش هينفع"; exit 1; }
           curl -fsSL --retry 2 --max-time 30 -o paper.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/paper/paper.json"             || echo '{"cash":100000,"start":100000,"pos":[],"hist":[],"curve":[],"day":""}' > paper.json
           curl -fsSL --retry 2 --max-time 30 -o picks.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/picks/picks.json"             || echo '{}' > picks.json
-      - name: استخراج محرك التحليل من index.html
+      - name: تجهيز محرك التحليل وقوائم المراجع المنشورة
         shell: bash
         run: |
           set -euo pipefail
           {
-            grep -m1 "^const NF=" index.html
-            grep -m1 "^const lastOf=" index.html
-            grep -m1 "^let SIGW=" index.html
-            grep -E "^function (sma|ema|rsi|macd|boll|atr)\(" index.html
-            awk '/^function analyze\(/{f=1} f{print} f&&/^}/{f=0}' index.html
+            grep -m1 "^const NF=" scripts/engine-source.js
+            grep -m1 "^const lastOf=" scripts/engine-source.js
+            grep -m1 "^let SIGW=" scripts/engine-source.js
+            grep -E "^function (sma|ema|rsi|macd|boll|atr)\\(" scripts/engine-source.js
+            awk '/^function analyze\\(/{f=1} f{print} f&&/^}/{f=0}' scripts/engine-source.js
           } > engine.js
-          awk '/^const S = \[/{f=1} f{print} f&&/\]\.map\(a=>/{f=0}' index.html > names.js
+          awk '/^const S = \\[/{f=1} f{print} f&&/^\\]\\.map\\(a=>/{f=0}' scripts/engine-source.js > names.js
           echo 'const NAMES=Object.fromEntries(S.map(x=>[x.t,x.n]));' >> names.js
-          grep -E "^const SHARIA_(IDX|EXTRA) ?=" index.html > sharia.js
-          echo 'const SHARIA=[...SHARIA_IDX,...SHARIA_EXTRA];' >> sharia.js
-          if ! grep -q "function analyze" engine.js; then echo "❌ استخراج المحرك فشل"; exit 1; fi
-          echo "✅ المحرك جاهز"
+          node - <<'NODE'
+          const fs = require("fs");
+          const boubyan = JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json", "utf8"));
+          const egx33 = JSON.parse(fs.readFileSync("public/data/egx33-constituents.json", "utf8"));
+          const idx = [...new Set((egx33.constituents || []).map(x => x.ticker).filter(Boolean))];
+          const idxSet = new Set(idx);
+          const extra = [...new Set((boubyan.entries || []).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
+          if (!idx.length || !extra.length) throw new Error("Trusted source lists are missing or empty");
+          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";\\nconst SHARIA_EXTRA=" + JSON.stringify(extra) + ";\\nconst SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];\\n");
+          console.log("EGX33=" + idx.length + " · Boubyan-only=" + extra.length);
+          NODE
+          grep -q "function analyze" engine.js || { echo "❌ محرك التحليل غير مكتمل"; exit 1; }
+          grep -q "const SHARIA_IDX" sharia.js || { echo "❌ فشل تحميل مرجع الشريعة"; exit 1; }
       - name: بناء وتشغيل البوت
         shell: bash
-        env:
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
           set -euo pipefail
           cat > bot_body.js <<'BOT_EOF'
@@ -133,18 +139,6 @@ jobs:
           w.val=val;w.t=Date.now();
           fs.writeFileSync('paper.json',JSON.stringify(w));
           console.log('🛰️ المحفظة: '+val.toFixed(0)+' ج.م · رصيد '+w.cash.toFixed(0)+' · مراكز '+w.pos.length+' · صفقات مقفولة '+w.hist.length+(acted.length?' · حركة النهاردة: '+acted.join(' | '):' — مفيش حركة جديدة'));
-          /* 4) إشعار تليجرام لو فيه حركة */
-          const TOK=(process.env.TG_BOT_TOKEN||'').trim(),CHAT=(process.env.TG_CHAT_ID||'').trim();
-          if(acted.length&&TOK&&CHAT){
-            var NL=String.fromCharCode(10);
-            (async function(){
-              try{
-                const r=await fetch('https://api.telegram.org/bot'+TOK+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT,text:'🛰️ المتداول الوهمي (السيرفر — شغال حتى لو التطبيق مقفول):'+NL+acted.join(NL)+NL+NL+'قيمة المحفظة: '+val.toFixed(0)+' ج.م'})});
-                const j=await r.json();
-                console.log(j.ok?'✅ اتبعت على تليجرام':'⚠️ تليجرام: '+(j.description||'خطأ'));
-              }catch(e){console.log('⚠️ '+e.message)}
-            })();
-          }
           BOT_EOF
           cat engine.js names.js sharia.js bot_body.js > bot.js
           node bot.js
