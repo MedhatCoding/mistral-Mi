@@ -3,7 +3,6 @@
 /* Sharia reference membership, market quotes, purification calculator, and fund catalogue. */
 
 import { useEffect, useState } from "react";
-import { FUNDS_CATALOG } from "@/lib/shariaData";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 
@@ -119,7 +118,7 @@ export default function ShariaSection() {
   const calcTahrir = () => {
     const a = +amount, r = +rate;
     if (!a || r < 0) { setTahrir("أدخل مبالغ صحيحة"); return }
-    setTahrir("مبلغ التطهير الواجب إخراجه: " + NF(a * r / 100) + " ج.م — أخرجه للصدقات بنية التخلص من المال الحرام.");
+    setTahrir("الناتج الحسابي للنسبة التي أدخلتها: " + NF(a * r / 100) + " ج.م. التطبيق لا يحدد نسبة التطهير ولا يصدر حكمًا شرعيًا.");
   };
 
   return (
@@ -231,29 +230,13 @@ export default function ShariaSection() {
       </div>
 
       <div className="card">
-        <h3>🧮 حاسبة تطهير رأس المال</h3>
+        <h3>🧮 حاسبة مبلغ باستخدام نسبة تُدخلها</h3>
         <div className="row" style={{ margin: "10px 0" }}>
           <input placeholder="قيمة المحفظة (ج.م)" type="number" value={amount} onChange={e => setAmount(e.target.value)} style={{ width: 180 }} />
           <input placeholder="نسبة التطهير %" type="number" step="0.01" value={rate} onChange={e => setRate(e.target.value)} style={{ width: 140 }} />
           <button className="btn primary mini" onClick={calcTahrir}>احسب</button>
         </div>
         {tahrir && <p className="small" style={{ color: "var(--accent2)" }}>{tahrir}</p>}
-      </div>
-
-      <div className="card">
-        <h3>🕋 صناديق الشريعة (كتالوج مرجعي)</h3>
-        <table style={{ marginTop: 8 }}>
-          <thead><tr><th>الصندوق</th><th>النوع</th><th>آخر NAV مرجعي</th></tr></thead>
-          <tbody>
-            {FUNDS_CATALOG.filter(f => f.sh).map(f => (
-              <tr key={f.name}>
-                <td><b>{f.name}</b></td>
-                <td>{f.type}</td>
-                <td className="num">{f.nav != null ? NF(f.nav) : "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
 
       <p className="muted small" style={{ textAlign: "center" }}>
