@@ -1,6 +1,6 @@
 "use client";
 
-/* Sharia reference membership, market quotes, purification calculator, and fund catalogue. */
+/* Independent published Sharia reference lists and market quotes. */
 
 import { useEffect, useState } from "react";
 import { RAW, BRANCHES } from "@/lib/repo";
@@ -12,12 +12,9 @@ type Quote = { ticker: string; price?: number; open?: number; high?: number; low
 type Live = { quotes: Quote[] };
 type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string; egxShariahFlag: string };
 type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
-type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { ticker?: string; companyName?: string; companyNameArabic?: string; isin?: string; isEGX33Member?: boolean; marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
-type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxListingStatus?: string; egxIsin?: string | null; egxCompanyName?: string | null; isEGX33Member?: boolean; boubyanCompanyName?: string | null; boubyanCompanyNameArabic?: string | null; boubyanEgxAvailability?: string | null; egxFeedMatchStatus?: string | null };
-type BoubyanSnapshot = { schemaVersion: number; source: string; sourceUrl: string; issueDate: string; period: string; totalCompanies: number; entries: BoubyanEntry[]; automaticShariahApprovalEnabled?: false };
-type CombinedStock = { identity: string; isin?: string | null; ticker?: string | null; companyName?: string | null; companyNameArabic?: string | null; boubyanCompanyName?: string | null; boubyanCompanyNameArabic?: string | null; boubyanEgxAvailability?: string | null; egxStockInfoFeedMatched?: boolean; egxListed: boolean; boubyanListed: boolean; egx33Member: boolean; referenceStatus: string; requiresIdentityReview: boolean; identityReviewReason?: string };
-type ReconciliationIssue = { source: string; ticker?: string | null; isin?: string | null; companyName?: string | null; companyNameArabic?: string | null; reason: string; detail: string; sourceIssueDate?: string; sourcePeriod?: string; sourceUrl?: string; sourceAvailabilityStatement?: string };
-type CombinedSnapshot = { schemaVersion: number; generatedAt: string; publicationStatus: string; reconciliationComplete: boolean; counts: { totalUniqueSecurities: number; egxListed: number; boubyanReferenceEntries: number; boubyanListed: number; egx33ReferenceEntries: number; egx33Members: number; inBothSources: number; boubyanOnly: number; egx33Only: number; unmatchedSourceIdentities: number; unmatchedBoubyanReferences: number; unmatchedEGX33References: number }; sourceReconciliationIssues: ReconciliationIssue[]; changeDetection: { baselineAvailable: boolean; changes: { boubyan: { added: string[]; removed: string[] }; egx33: { added: string[]; removed: string[] }; egx_market: { added: string[]; removed: string[] }; newly_in_combined_reference: string[]; no_longer_in_combined_reference: string[] } }; classificationPolicy: { referenceListsAreAcceptedAsExternalShariahSources: boolean; absenceFromBothListsMeansNonCompliant: boolean }; stocks: CombinedStock[] };
+type StockUniverseSnapshot = { schemaVersion: number; stocks: { ticker?: string; companyName?: string; companyNameArabic?: string }[] };
+type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxCompanyName?: string | null; boubyanCompanyName?: string | null; boubyanCompanyNameArabic?: string | null };
+type BoubyanSnapshot = { schemaVersion: number; source: string; sourceUrl: string; issueDate: string; period: string; totalCompanies: number; entries: BoubyanEntry[] };
 
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
