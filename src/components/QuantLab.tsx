@@ -39,7 +39,7 @@ export default function QuantLab() {
     if (held.length >= 2) return { syms: held, mode: "محفظتك الفعلية" };
     const ranked = Object.keys(closes).filter(s => shariaSet.has(s)).sort((a, b) => closes[b].length - closes[a].length).slice(0, 15);
     return { syms: held.length >= 2 ? held : ranked, mode: held.length >= 2 ? "محفظتك الفعلية" : "نموذج عرض لأشهر 15 سهمًا متوافقًا — أضف أسهمك في المحفظة عشان نحللها هي" };
-  }, [closes, holdings]);
+  }, [closes, holdings, shariaSet]);
 
   const runCorr = () => { setBusy("corr"); setTimeout(() => { setCorr(corrLab(pickSyms.syms, closes, holdings.length >= 2 ? holdings : null, null)); setBusy("") }, 50) };
   const runMc = () => {
