@@ -33,6 +33,8 @@ class CombinedUniverseTests(unittest.TestCase):
         self.assertEqual(by_ticker["CCC"]["referenceStatus"], "boubyan_only")
         self.assertEqual(by_ticker["DDD"]["referenceStatus"], "egx33_only")
         self.assertFalse(result["classificationPolicy"]["boubyanAndEgx33AreEquivalent"])
+        self.assertTrue(result["classificationPolicy"]["referenceListsAreAcceptedAsExternalShariahSources"])
+        self.assertFalse(result["classificationPolicy"]["absenceFromBothListsMeansNonCompliant"])
 
     def test_detects_additions_and_removals_per_source(self):
         first = mod.build_universe(self.egx, self.boubyan, self.egx33)
