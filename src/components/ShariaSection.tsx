@@ -7,9 +7,9 @@ import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
-type Hist = { stocks?: Record<string, Candle[]> };
+type Hist = { t?: number; stocks?: Record<string, Candle[]> };
 type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null };
-type Live = { quotes: Quote[] };
+type Live = { t?: number; quotes: Quote[] };
 type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string; egxShariahFlag: string };
 type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
 type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { ticker?: string; companyName?: string; companyNameArabic?: string; marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
@@ -40,8 +40,9 @@ export default function ShariaSection() {
       fetchJSON<Live>(RAW(BRANCHES.live, "live.json"), 10000),
     ]);
     const stocks = (hist && hist.stocks) || {};
+    const freshLive = !!live?.t && Date.now() - live.t <= 30 * 60 * 1000;
     const LQ: Record<string, Quote> = {};
-    ((live && live.quotes) || []).forEach(q => { if (q.ticker && q.price) LQ[q.ticker] = q });
+    (freshLive ? (live?.quotes || []) : []).forEach(q => { if (q.ticker && q.price) LQ[q.ticker] = q });
     const out: Record<string, { price: number; chg: number }> = {};
     Object.keys(stocks).forEach(sym => {
       const arr = (stocks[sym] || []).filter(c => c && c.c > 0);
@@ -56,8 +57,8 @@ export default function ShariaSection() {
       const chg = prev.c ? ((price - prev.c) / prev.c) * 100 : 0;
       out[sym] = { price, chg };
     });
-    setRows(out); setAt(Date.now());
-    setStale(!hist);
+    setRows(out); setAt(freshLive ? live!.t! : (hist?.t || 0));
+    setStale(!freshLive);
   };
 
   useEffect(() => {
