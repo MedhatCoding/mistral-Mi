@@ -39,10 +39,10 @@ jobs:
             grep -m1 "^const NF=" scripts/engine-source.js
             grep -m1 "^const lastOf=" scripts/engine-source.js
             grep -m1 "^let SIGW=" scripts/engine-source.js
-            grep -E "^function (sma|ema|rsi|macd|boll|atr)\\(" scripts/engine-source.js
-            awk '/^function analyze\\(/{f=1} f{print} f&&/^}/{f=0}' scripts/engine-source.js
+            grep -E "^function (sma|ema|rsi|macd|boll|atr)\(" scripts/engine-source.js
+            awk '/^function analyze\(/{f=1} f{print} f&&/^}/{f=0}' scripts/engine-source.js
           } > engine.js
-          awk '/^const S = \\[/{f=1} f{print} f&&/^\\]\\.map\\(a=>/{f=0}' scripts/engine-source.js > names.js
+          awk '/^const S = \[/{f=1} f{print} f&&/^\]\\.map\(a=>/{f=0}' scripts/engine-source.js > names.js
           echo 'const NAMES=Object.fromEntries(S.map(x=>[x.t,x.n]));' >> names.js
           node - <<'NODE'
           const fs = require("fs");
@@ -52,7 +52,7 @@ jobs:
           const idxSet = new Set(idx);
           const extra = [...new Set((boubyan.entries || []).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
           if (!idx.length || !extra.length) throw new Error("Trusted source lists are missing or empty");
-          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";\\nconst SHARIA_EXTRA=" + JSON.stringify(extra) + ";\\nconst SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];\\n");
+          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";\nconst SHARIA_EXTRA=" + JSON.stringify(extra) + ";\nconst SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];\n");
           console.log("EGX33=" + idx.length + " · Boubyan-only=" + extra.length);
           NODE
           grep -q "function analyze" engine.js || { echo "❌ محرك التحليل غير مكتمل"; exit 1; }
