@@ -37,8 +37,6 @@ export default function ShariaSection() {
   const [boubyan, setBoubyan] = useState<BoubyanSnapshot | null>(null);
   const [boubyanError, setBoubyanError] = useState(false);
   const [boubyanQuery, setBoubyanQuery] = useState("");
-  const [combinedUniverse, setCombinedUniverse] = useState<CombinedSnapshot | null>(null);
-  const [combinedQuery, setCombinedQuery] = useState("");
 
   const load = async () => {
     const [hist, live] = await Promise.all([
@@ -82,13 +80,6 @@ export default function ShariaSection() {
         setStockUniverse(data);
       })
       .catch(() => setStockUniverse(null));
-    fetch("/data/egx-sharia-universe.json", { cache: "no-store" })
-      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
-      .then((data: CombinedSnapshot) => {
-        if (data.schemaVersion !== 2 || !Array.isArray(data.stocks) || !Array.isArray(data.sourceReconciliationIssues) || data.counts.totalUniqueSecurities !== data.stocks.length || data.classificationPolicy?.referenceListsAreAcceptedAsExternalShariahSources !== true || data.classificationPolicy?.absenceFromBothListsMeansNonCompliant !== false) throw new Error("invalid combined universe");
-        setCombinedUniverse(data);
-      })
-      .catch(() => setCombinedUniverse(null));
     fetch("/data/boubyan-sharia-universe.json", { cache: "no-store" })
       .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
       .then((data: BoubyanSnapshot) => {
@@ -99,16 +90,20 @@ export default function ShariaSection() {
       .catch(() => setBoubyanError(true));
   }, []);
 
-  const combinedCandidates = (combinedUniverse?.stocks || []).filter(item => item.boubyanListed || item.egx33Member);
-  const filteredCombined = combinedCandidates.filter(item => {
-    const q = combinedQuery.trim().toUpperCase();
-    return !q || String(item.ticker || "").includes(q) || String(item.companyName || "").toUpperCase().includes(q) || String(item.companyNameArabic || "").toUpperCase().includes(q) || String(item.boubyanCompanyName || "").toUpperCase().includes(q) || String(item.boubyanCompanyNameArabic || "").toUpperCase().includes(q) || String(item.isin || "").includes(q);
-  });
-
-  const formatChangedIdentities = (identities: string[]) => identities.map(identity => {
-    const match = combinedUniverse?.stocks.find(stock => stock.identity === identity);
-    return match?.ticker || identity;
-  }).join("، ");
+  // Keep each source list authoritative and independent; this union is used only for displaying market quotes.
+  const boubyanTickers = new Set((boubyan?.entries || []).map(item => item.ticker));
+  const egx33Tickers = new Set((officialIndex?.constituents || []).map(item => item.ticker));
+  const referenceCandidates = [
+    ...(boubyan?.entries || []).map(item => ({
+      ticker: item.ticker,
+      companyName: item.boubyanCompanyNameArabic || item.boubyanCompanyName || item.egxCompanyName || item.ticker,
+      boubyanListed: true,
+      egx33Member: egx33Tickers.has(item.ticker),
+    })),
+    ...(officialIndex?.constituents || [])
+      .filter(item => !boubyanTickers.has(item.ticker))
+      .map(item => ({ ticker: item.ticker, companyName: item.companyName || item.ticker, boubyanListed: false, egx33Member: true })),
+  ];
 
   const filteredBoubyan = (boubyan?.entries || []).filter(item => {
     const q = boubyanQuery.trim().toUpperCase();
@@ -170,53 +165,6 @@ export default function ShariaSection() {
 
       <div className="card">
         <div className="row-between">
-          <h3>القائمة الموحدة: بويبيان + EGX33</h3>
-          <span className="muted small">{combinedUniverse ? new Date(combinedUniverse.generatedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}</span>
-        </div>
-        {combinedUniverse ? <>
-          {combinedUniverse.publicationStatus !== "complete" && <p className="small muted" style={{ lineHeight: 1.8 }}>حالة اللقطة: تحتاج استكمال مطابقة ({combinedUniverse.sourceReconciliationIssues.length} مرجعًا غير مربوط بسجل EGX). القائمة أدناه تعرض هذه المراجع منفصلة ولا تضيفها إلى عدد الأوراق المقيدة.</p>}
-          <p className="small muted" style={{ lineHeight: 1.8 }}>نعتمد EGX33 وقائمة بويبيان كمرجعين خارجيين موثوقين للتوافق الشرعي. يحتفظ التطبيق بعضوية كل مصدر منفصلة حتى لا ينسب اعتماد أحدهما للآخر. السهم الموجود في أي منهما يظهر كمدرج في ذلك المرجع؛ وعدم وجوده في الاثنين لا يعني تلقائيًا أنه غير متوافق.</p>
-          <div className="grid grid-3">
-            <div><strong className="num">{NF(combinedUniverse.counts.boubyanReferenceEntries)}</strong><div className="small muted">قائمة بويبيان</div></div>
-            <div><strong className="num">{NF(combinedUniverse.counts.egx33ReferenceEntries)}</strong><div className="small muted">مكونات EGX33</div></div>
-            <div><strong className="num">{NF(combinedUniverse.counts.inBothSources)}</strong><div className="small muted">مشتركة بين المصدرين</div></div>
-          </div>
-          <p className="small muted">مطابق في سجل EGX: بويبيان {NF(combinedUniverse.counts.boubyanListed)} · EGX33 {NF(combinedUniverse.counts.egx33Members)} · مراجع غير مطابقة: {NF(combinedUniverse.counts.unmatchedSourceIdentities)}</p>
-          <div className="row" style={{ margin: "10px 0" }}>
-            <input placeholder="ابحث بالاسم أو الرمز أو ISIN" value={combinedQuery} onChange={e => setCombinedQuery(e.target.value)} style={{ width: "min(100%, 320px)" }} />
-            <span className="small muted">{filteredCombined.length} من {combinedCandidates.length}</span>
-          </div>
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ marginTop: 8 }}>
-              <thead><tr><th>الشركة</th><th>الرمز</th><th>المصدر</th><th>ISIN</th></tr></thead>
-              <tbody>{filteredCombined.map(item => <tr key={item.identity}>
-                <td><b>{item.companyNameArabic || item.boubyanCompanyNameArabic || item.companyName || item.boubyanCompanyName || item.ticker || "—"}</b>{item.requiresIdentityReview && <div className="small muted">اسم بوبيان محفوظ؛ مطابقة ISIN مع تغذية EGX ما زالت مطلوبة</div>}</td>
-                <td className="num">{item.ticker || "—"}</td>
-                <td>{item.referenceStatus === "both_sources" ? "بويبيان + EGX33" : item.referenceStatus === "boubyan_only" ? "بويبيان فقط" : "EGX33 فقط"}</td>
-                <td className="num">{item.isin || "مطلوب مراجعة"}</td>
-              </tr>)}</tbody>
-            </table>
-          </div>
-          {combinedUniverse.sourceReconciliationIssues.length > 0 && <div style={{ marginTop: 10, padding: 10, border: "1px solid var(--border)", borderRadius: 10 }}>
-            <b>مراجع تحتاج مطابقة مع سجل البورصة الرسمي ({combinedUniverse.sourceReconciliationIssues.length})</b>
-            <p className="small muted">هذه السجلات محفوظة كمشكلات مطابقة فقط، وليست جزءًا من إجمالي الأوراق المقيدة في EGX. لا نستنتج من عدم المطابقة أنها غير مقيدة أو ملغاة.</p>
-            <div style={{ overflowX: "auto" }}><table><thead><tr><th>المصدر</th><th>الرمز</th><th>الاسم</th><th>ISIN</th></tr></thead><tbody>{combinedUniverse.sourceReconciliationIssues.map((issue, i) => <tr key={issue.source + "-" + (issue.ticker || i)}><td>{issue.source}</td><td className="num">{issue.ticker || "—"}</td><td>{issue.companyNameArabic || issue.companyName || "—"}</td><td className="num">{issue.isin || "غير متاح"}</td></tr>)}</tbody></table></div>
-          </div>}
-          <div style={{ marginTop: 10, padding: 10, border: "1px solid var(--border)", borderRadius: 10 }}>
-            <b>تقرير التغييرات منذ آخر لقطة</b>
-            {combinedUniverse.changeDetection.baselineAvailable ? <>
-              <p className="small muted">بويبيان: +{combinedUniverse.changeDetection.changes.boubyan.added.length} / -{combinedUniverse.changeDetection.changes.boubyan.removed.length} · EGX33: +{combinedUniverse.changeDetection.changes.egx33.added.length} / -{combinedUniverse.changeDetection.changes.egx33.removed.length}</p>
-              <p className="small muted">القائمة الموحدة: +{combinedUniverse.changeDetection.changes.newly_in_combined_reference.length} / -{combinedUniverse.changeDetection.changes.no_longer_in_combined_reference.length}</p>
-              {(combinedUniverse.changeDetection.changes.boubyan.added.length > 0 || combinedUniverse.changeDetection.changes.boubyan.removed.length > 0) && <p className="small muted">تغييرات بويبيان — إضافة: {formatChangedIdentities(combinedUniverse.changeDetection.changes.boubyan.added)} · استبعاد: {formatChangedIdentities(combinedUniverse.changeDetection.changes.boubyan.removed)}</p>}
-              {(combinedUniverse.changeDetection.changes.egx33.added.length > 0 || combinedUniverse.changeDetection.changes.egx33.removed.length > 0) && <p className="small muted">تغييرات EGX33 — إضافة: {formatChangedIdentities(combinedUniverse.changeDetection.changes.egx33.added)} · استبعاد: {formatChangedIdentities(combinedUniverse.changeDetection.changes.egx33.removed)}</p>}
-            </> : <p className="small muted">أول لقطة؛ ستبدأ المقارنة من التحديث التالي.</p>}
-          </div>
-          <a className="small" href="/data/egx-sharia-universe.json" target="_blank" rel="noreferrer">فتح ملف القائمة الموحدة وسجل التغييرات</a>
-        </> : <p className="small muted">ملف القائمة الموحدة لم يُنشر بعد.</p>}
-      </div>
-
-      <div className="card">
-        <div className="row-between">
           <h3>قائمة بويبيان كابيتال للأسهم المتوافقة مع الشريعة</h3>
           <span className="muted small">{boubyan ? `${boubyan.totalCompanies} رمزًا · ${boubyan.period} · ${boubyan.issueDate}` : "بانتظار المزامنة"}</span>
         </div>
@@ -233,9 +181,8 @@ export default function ShariaSection() {
             <table style={{ marginTop: 8 }}>
               <thead><tr><th>الشركة</th><th>الرمز</th><th>علاقتها بـ EGX33</th><th>ملاحظة المصدر</th></tr></thead>
               <tbody>{filteredBoubyan.map(item => {
-                const match = stockUniverse?.stocks.find(stock => stock.ticker === item.ticker);
-                const name = match?.companyNameArabic || match?.companyName || item.egxCompanyName || item.boubyanCompanyNameArabic || item.boubyanCompanyName || item.ticker;
-                const indexStatus = match ? (match.isEGX33Member ? "ضمن EGX33" : "خارج EGX33") : item.boubyanEgxAvailability === "available_for_trading_per_boubyan_q3_2026" ? "بوبيان تدرجه ضمن المتاح للتداول في EGX — Q3 2026؛ غير مطابق في تغذية EGX الحالية فقط" : !stockUniverse ? "بانتظار المطابقة" : "غير مطابق في تغذية EGX الحالية — يحتاج مراجعة هوية";
+                const name = item.boubyanCompanyNameArabic || item.boubyanCompanyName || item.egxCompanyName || stockUniverse?.stocks.find(stock => stock.ticker === item.ticker)?.companyNameArabic || item.ticker;
+                const indexStatus = egx33Tickers.has(item.ticker) ? "مدرج أيضًا في قائمة EGX33" : "غير وارد في قائمة EGX33";
                 return <tr key={item.ticker}>
                   <td><b>{name}</b></td>
                   <td className="num">{item.ticker}</td>
@@ -246,7 +193,7 @@ export default function ShariaSection() {
             </table>
           </div>
           <p className="small muted" style={{ marginTop: 8 }}>
-            تمت مطابقة {boubyan.entries.filter(item => stockUniverse?.stocks.some(stock => stock.ticker === item.ticker)).length} من {boubyan.totalCompanies} رمزًا مع تغذية بيانات EGX الحالية. عدم المطابقة لا يعني أن السهم غير مقيد أو ملغى؛ قائمة بوبيان Q3 2026 تصف هذه الشركات بأنها متاحة للتداول في البورصة المصرية، مع استمرار مراجعة ربط ISIN.
+            هذه هي عضوية بوبيان كما وردت في ملفها الأصلي وعددها {boubyan.totalCompanies} سجلًا. المقارنة مع EGX33 هنا لإظهار التداخل بين القائمتين فقط، ولا تغيّر محتوى قائمة بوبيان.
           </p>
           <a className="small" href={boubyan.sourceUrl} target="_blank" rel="noreferrer">فتح ملف بويبيان الأصلي</a>
         </> : <p className="small muted">{boubyanError ? "ملف قائمة بويبيان غير متاح أو لم يجتز التحقق؛ لم نعرض قائمة تخمينية." : "جارٍ تحميل القائمة..."}</p>}
@@ -262,10 +209,10 @@ export default function ShariaSection() {
           <table style={{ marginTop: 8 }}>
             <thead><tr><th>الشركة</th><th>الرمز</th><th>المصدر الشرعي</th><th>السعر</th><th>التغير</th></tr></thead>
             <tbody>
-              {combinedCandidates.map(item => {
+              {referenceCandidates.map(item => {
                 const quote = item.ticker ? rows[item.ticker] : undefined;
                 const source = item.boubyanListed && item.egx33Member ? "بويبيان + EGX33" : item.boubyanListed ? "بويبيان" : "EGX33";
-                return <tr key={item.identity}>
+                return <tr key={item.ticker}>
                   <td><b>{item.companyName || item.ticker || "—"}</b></td>
                   <td className="num">{item.ticker || "—"}</td>
                   <td>{source}</td>
