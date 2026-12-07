@@ -97,6 +97,10 @@ def build_universe(egx, boubyan, egx33, previous=None, collected_at=None):
         before={k for k,v in old.items() if v.get(field)}; after={k for k,v in new.items() if v.get(field)}
         changes[source]={"added":sorted(after-before),"removed":sorted(before-after)}
     reconciliation_complete=not issues
+    old_combined={k for k,v in old.items() if v.get("boubyanListed") or v.get("egx33Member")}
+    new_combined={k for k,v in new.items() if v.get("boubyanListed") or v.get("egx33Member")}
+    changes["newly_in_combined_reference"]=sorted(new_combined-old_combined)
+    changes["no_longer_in_combined_reference"]=sorted(old_combined-new_combined)
     return {"schemaVersion":2,"generatedAt":collected_at or datetime.now(timezone.utc).isoformat(),
         "publicationStatus":"complete" if reconciliation_complete else "needs_reconciliation",
         "reconciliationComplete":reconciliation_complete,
