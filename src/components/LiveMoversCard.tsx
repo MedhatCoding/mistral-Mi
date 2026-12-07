@@ -1,6 +1,6 @@
 "use client";
 
-/* 📡 كارت الريليه اللحظي — من live.json على فرع live: أكبر صاعد وآخر أسعار */
+/* 📡 كارت حركة السوق — من آخر لقطة أسعار موثوقة على فرع live */
 import { useEffect, useState } from "react";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
@@ -19,10 +19,11 @@ export default function LiveMoversCard() {
     const load = async () => {
       const j = await fetchJSON<Live>(URL, 10000);
       if (!alive) return;
-      if (j && j.t) { setData(j); setStale(false); }
+      if (j && j.t && Date.now() - j.t <= 30 * 60 * 1000) { setData(j); setStale(false); }
       else {
         const c = cachedJSON<Live>(URL);
-        if (c) { setData(c.j); setStale(true); }
+        if (c && c.j?.t && Date.now() - c.j.t <= 30 * 60 * 1000) { setData(c.j); setStale(true); }
+        else { setData(null); setStale(true); }
       }
     };
     load();
@@ -30,7 +31,7 @@ export default function LiveMoversCard() {
     return () => { alive = false; clearInterval(id); };
   }, []);
 
-  if (!data) return <div className="card"><p className="muted small">⏳ جارٍ جلب الأسعار اللحظية…</p></div>;
+  if (!data) return <div className="card"><p className="muted small">⚠️ لا توجد لقطة أسعار حديثة (آخر 30 دقيقة)؛ أخفينا التحركات القديمة.</p></div>;
 
   const q = (data.quotes || []).filter((x) => x.change_percent != null);
   const top = [...q].sort((a, b) => (b.change_percent || 0) - (a.change_percent || 0)).slice(0, 8);
@@ -39,7 +40,7 @@ export default function LiveMoversCard() {
   return (
     <div className="card">
       <div className="row-between">
-        <h3>📡 ريليه اللحظي — أكبر التحركات</h3>
+        <h3>📡 حركة السوق — أكبر التحركات</h3>
         <span className="muted small" title={stale ? "نسخة محفوظة" : "حي"}>{stale ? "💾 " : "🛰️ "}{timeAgoAr(data.t)} · {q.length} سهم</span>
       </div>
       {stale && <p className="muted small">⚠️ السيرفر مش رد — أسعار آخر لقطة محفوظة</p>}
