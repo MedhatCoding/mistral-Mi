@@ -1,11 +1,226 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T07:27:20.790904+00:00",
+  "generatedAt": "2026-12-07T12:11:16.776930+00:00",
   "source": "EGX official disclosure metadata rawSummary",
   "method": "Conservative label-based extraction; source summary only, not full statements",
-  "recordsProcessed": 15,
-  "candidateValueCount": 15,
+  "recordsProcessed": 20,
+  "candidateValueCount": 20,
   "records": [
+    {
+      "disclosureId": "299196",
+      "companySymbols": [
+        "SDTI"
+      ],
+      "isin": "EGS70571C012",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299196",
+      "publishedAt": "2026-12-07T12:58:29",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "unspecified",
+      "rawSummary": "اسم الشركة       : شارم دريمز للاستثمار السياحى كود الترقيم الدولي : EGS70571C012 العملة           : جنيه مصري القوائم المالية عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 14,463 القيمة بالالف  ارقام المقارنة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الربح لفترة المقارنة   : 181,521 القيمة بالالف  تقرير الفحص المحدود : مرفق المصدر : شارم دريمز للاستثمار السياحى     القوائم المالية (1,524 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "14,463",
+          "parsedValue": 14463.0,
+          "normalizedValue": 14463000.0,
+          "currency": "EGP",
+          "unitScale": "thousand",
+          "unitStatus": "explicit_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "unspecified",
+          "sourceDisclosureId": "299196",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299196",
+          "publishedAt": "2026-12-07T12:58:29",
+          "sourceRawText": "اسم الشركة       : شارم دريمز للاستثمار السياحى كود الترقيم الدولي : EGS70571C012 العملة           : جنيه مصري القوائم المالية عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 14,463 القيمة بالالف  ارقام المقارنة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الربح لفترة المقارنة   : 181,521 القيمة بالالف  تقرير الفحص المحدود : مرفق المصدر : شارم دريمز للاستثمار السياحى     القوائم المالية (1,524 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "medium",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "299182",
+      "companySymbols": [
+        "SVCE"
+      ],
+      "isin": "EGS3C351C011",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299182",
+      "publishedAt": "2026-12-07T12:16:56",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "standalone",
+      "rawSummary": "اسم الشركة       : جنوب الوادى للاسمنت كود الترقيم الدولي : EGS3C351C011 العملة           : جنيه مصري القوائم المالية غير المجمعة عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 330,839,096  ارقام المقارنة غير المجمعة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الخسارة لفترة المقارنة   : 134,846,327  تقرير الفحص المحدود : مرفق المصدر : جنوب الوادى للاسمنت     القوائم المالية المستقلة (1,360 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "330,839,096",
+          "parsedValue": 330839096.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "standalone",
+          "sourceDisclosureId": "299182",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299182",
+          "publishedAt": "2026-12-07T12:16:56",
+          "sourceRawText": "اسم الشركة       : جنوب الوادى للاسمنت كود الترقيم الدولي : EGS3C351C011 العملة           : جنيه مصري القوائم المالية غير المجمعة عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 330,839,096  ارقام المقارنة غير المجمعة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الخسارة لفترة المقارنة   : 134,846,327  تقرير الفحص المحدود : مرفق المصدر : جنوب الوادى للاسمنت     القوائم المالية المستقلة (1,360 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "299161",
+      "companySymbols": [
+        "CLHO"
+      ],
+      "isin": "EGS729J1C018",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299161",
+      "publishedAt": "2026-12-07T11:11:54",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "standalone",
+      "rawSummary": "اسم الشركة       : شركة مستشفى كليوباترا كود الترقيم الدولي : EGS729J1C018 العملة           : جنيه مصري القوائم المالية غير المجمعة عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 423,031,529  ارقام المقارنة غير المجمعة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الربح لفترة المقارنة   : 409,869,432  تقرير الفحص المحدود : مرفق المصدر : شركة مستشفى كليوباترا     القوائم المالية المستقلة باللغة العربية (5,157 KB)     القوائم المالية المستقلة باللغة الإنجليزية (7,751 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "423,031,529",
+          "parsedValue": 423031529.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "standalone",
+          "sourceDisclosureId": "299161",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299161",
+          "publishedAt": "2026-12-07T11:11:54",
+          "sourceRawText": "اسم الشركة       : شركة مستشفى كليوباترا كود الترقيم الدولي : EGS729J1C018 العملة           : جنيه مصري القوائم المالية غير المجمعة عن الفترة :من 01/01/2026 الى 30/09/2026 صافي الربح   : 423,031,529  ارقام المقارنة غير المجمعة عن الفترة  : من 01/01/2025 الى 30/09/2025 صافي الربح لفترة المقارنة   : 409,869,432  تقرير الفحص المحدود : مرفق المصدر : شركة مستشفى كليوباترا     القوائم المالية المستقلة باللغة العربية (5,157 KB)     القوائم المالية المستقلة باللغة الإنجليزية (7,751 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "299149",
+      "companySymbols": [
+        "CLHO"
+      ],
+      "isin": "EGS729J1C018",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299149",
+      "publishedAt": "2026-12-07T10:08:52",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "consolidated",
+      "rawSummary": "اسم الشركة: شركة مستشفي كليوباترا كود الترقيم الدولي: EGS729J1C018 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 647,795,224  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 838,919,134  تقرير فحص محدود: مرفق المصدر: شركة مستشفي كليوباترا مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة باللغة العربية (1,044 KB)     بيان نتائج أعمال باللغة الإنجليزية (705 KB)     القوائم المالية المجمعة باللغة الإنجليزية (9,751 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "647,795,224",
+          "parsedValue": 647795224.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "consolidated",
+          "sourceDisclosureId": "299149",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299149",
+          "publishedAt": "2026-12-07T10:08:52",
+          "sourceRawText": "اسم الشركة: شركة مستشفي كليوباترا كود الترقيم الدولي: EGS729J1C018 العملة: جنيه مصرى القوائم المالية المجمعة عن الفترة: من 01/01/2026 إلى 30/09/2026 صافي الربح: 647,795,224  أرقام المقارنة المجمعة عن الفترة: من 01/01/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 838,919,134  تقرير فحص محدود: مرفق المصدر: شركة مستشفي كليوباترا مع الأخذ في الإعتبار حقوق الأقلية    القوائم المالية المجمعة باللغة العربية (1,044 KB)     بيان نتائج أعمال باللغة الإنجليزية (705 KB)     القوائم المالية المجمعة باللغة الإنجليزية (9,751 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
+    {
+      "disclosureId": "299146",
+      "companySymbols": [
+        "ISMQ"
+      ],
+      "isin": "EGS102S1C014",
+      "sourceUrl": "https://beta.egx.com.eg/ar/news/299146",
+      "publishedAt": "2026-12-07T10:02:22",
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-09-30"
+      },
+      "currency": "EGP",
+      "statementScope": "unspecified",
+      "rawSummary": "اسم الشركة: الحديد والصلب للمناجم والمحاجر كود الترقيم الدولي: EGS102S1C014 العملة: جنيه مصرى القوائم المالية  عن الفترة: من 01/07/2026 إلى 30/09/2026 صافي الربح: 208,842,580  أرقام المقارنة  عن الفترة: من 01/07/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 80,495,693  تقرير فحص محدود: مرفق المصدر: الحديد والصلب للمناجم والمحاجر    تقرير مجلس الإدارة  (8,014 KB)     القوائم المالية  (4,877 KB) ",
+      "candidateValues": [
+        {
+          "metric": "net_profit",
+          "rawValue": "208,842,580",
+          "parsedValue": 208842580.0,
+          "normalizedValue": null,
+          "currency": "EGP",
+          "unitScale": null,
+          "unitStatus": "missing_scale",
+          "period": {
+            "start": "2026-07-01",
+            "end": "2026-09-30"
+          },
+          "statementScope": "unspecified",
+          "sourceDisclosureId": "299146",
+          "sourceUrl": "https://beta.egx.com.eg/ar/news/299146",
+          "publishedAt": "2026-12-07T10:02:22",
+          "sourceRawText": "اسم الشركة: الحديد والصلب للمناجم والمحاجر كود الترقيم الدولي: EGS102S1C014 العملة: جنيه مصرى القوائم المالية  عن الفترة: من 01/07/2026 إلى 30/09/2026 صافي الربح: 208,842,580  أرقام المقارنة  عن الفترة: من 01/07/2025 إلى 30/09/2025 صافي الربح لفترة المقارنة: 80,495,693  تقرير فحص محدود: مرفق المصدر: الحديد والصلب للمناجم والمحاجر    تقرير مجلس الإدارة  (8,014 KB)     القوائم المالية  (4,877 KB) ",
+          "extractionMethod": "conservative_label_regex_v1",
+          "confidence": "low",
+          "status": "needs_review",
+          "eligibleForRatioCalculation": false
+        }
+      ],
+      "status": "needs_review",
+      "reviewRequired": true,
+      "fullFinancialStatements": false
+    },
     {
       "disclosureId": "299126",
       "companySymbols": [
