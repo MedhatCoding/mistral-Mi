@@ -39,6 +39,9 @@ jobs:
           mkdir -p sharia-data
           git show FETCH_HEAD:disclosures-inbox.json > sharia-data/previous-disclosures-inbox.json
           git show FETCH_HEAD:verified-screening-input.json > sharia-data/verified-screening-input.json
+          if git cat-file -e FETCH_HEAD:financialfilings-secondary-inbox.json 2>/dev/null; then
+            git show FETCH_HEAD:financialfilings-secondary-inbox.json > sharia-data/previous-financialfilings-secondary-inbox.json
+          fi
       - name: Sync the full official EGX listed-equity universe
         run: .venv/bin/python scripts/sync-egx-listed-stocks.py
       - name: Refresh Boubyan Capital quarterly Sharia universe and reconcile with EGX
