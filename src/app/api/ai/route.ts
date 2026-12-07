@@ -5,7 +5,7 @@ export async function POST(req: Request) {
   try { body = await req.json() } catch {}
   if (typeof body.user !== "string" || !body.user.trim()) return Response.json({ error: "طلب فاضي" }, { status: 400 });
   if (body.user.length > 20000 || (typeof body.system === "string" && body.system.length > 12000)) return Response.json({ error: "حجم الطلب أكبر من الحد المسموح" }, { status: 413 });
-  const system = body.system || "أنت محلل أسهم محترف متخصص في البورصة المصرية.";
+  const system = typeof body.system === "string" && body.system.trim() ? body.system : "أنت محلل أسهم محترف متخصص في البورصة المصرية.";
 
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
