@@ -10,7 +10,7 @@
 - The black triangle marks companies stated by the source to operate in accordance with Sharia provisions. The green marking means a new entrant for that quarter; it is not a separate approval.
 - The source is a third-party Sharia screening list, not an Egyptian regulator ruling and not a permanent certification.
 
-The sync job discovers the Egypt PDF link from the official brokerage page, downloads it, extracts numbered rows, validates the sequence and uniqueness, then reconciles tickers against the official EGX listed-equity universe. It fails closed if the document cannot be parsed safely; the previous snapshot is not overwritten by partial data.
+The sync job discovers the Egypt PDF link from the official brokerage page, downloads it, extracts the ticker sequence, and validates it against the previously reviewed 111-symbol reference before reconciling against the official EGX listed-equity universe. It fails closed if the source changes its symbols or order; this intentionally requires review before a newly added/removed ticker or a changed legend is accepted. The last good snapshot is not overwritten by partial or changed data.
 
 A Boubyan-list ticker not found in the latest EGX universe is flagged for reconciliation. It is not automatically labelled non-compliant or delisted. EGX33 membership remains a separate index-membership field.
 
