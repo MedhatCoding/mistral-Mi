@@ -1,6 +1,8 @@
-# Sharia data sources and operating rules
+# Sharia reference sources and operating rules
 
-## 1. Primary Sharia-list reference: Boubyan Capital
+The application uses two external Sharia references selected by the project owner: Boubyan Capital's Sharia-reviewed quarterly Egypt list and the Egyptian Exchange's EGX33 Sharia Index constituents. The application records source membership and update dates; it does not replace either source with an internally generated ruling.
+
+## 1. Boubyan Capital quarterly Sharia list
 
 - Official source page: https://boubyancapital.com/brokerage/
 - Current verified PDF snapshot: https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf
@@ -18,30 +20,29 @@ The PDF's triangle and new-entrant legends are read from the current document ra
 
 A Boubyan-list ticker not found in the latest EGX universe is flagged for reconciliation. It is not automatically labelled non-compliant or delisted. EGX33 membership remains a separate index-membership field.
 
-## 2. Official Egyptian Exchange data
+## 2. EGX33 Sharia Index
 
-EGX remains the authoritative source for the current listed-equity universe, ISINs, tickers, listing state, market data and official disclosure metadata. EGX33 is recorded separately and must never be treated as the complete universe of Sharia-screened companies.
+- Source: the official Egyptian Exchange EGX33 Sharia Index constituents feed and constituent page.
+- The application accepts inclusion in the published EGX33 Sharia Index as an external Sharia reference, records the source snapshot and timestamp, and monitors changes in the constituents.
+- EGX33 membership is recorded independently from Boubyan membership. A security present in both is shown as present in both; one source's membership is never attributed to the other.
+- EGX33 is not treated as the complete universe of Egyptian securities that may appear in a Sharia-reviewed list; Boubyan-only securities remain in the combined reference universe.
 
-## 3. Optional secondary filing metadata: FinancialFilings
+EGX remains the authoritative source for the current listed-equity universe, ISINs, tickers, listing state, market data and official disclosure metadata.
+
+## 3. Archived optional filing metadata: FinancialFilings
 
 The collector uses the documented `GET https://api.financialreports.eu/filings/?countries=EG` endpoint and the `X-API-Key` header. Documentation: https://financialfilings.com/developers/reference/
 
-To enable it:
-1. Create an API key with FinancialFilings.
-2. In GitHub, open the repository **Settings → Secrets and variables → Actions**.
-3. Add a repository secret named `FINANCIALFILINGS_API_KEY`.
-4. Re-run the **EGX financial extraction and evidence checks** workflow.
-
-Do not paste the key into source code, commit it, or send it in chat. Without the secret, the workflow writes a clear `disabled_missing_api_key` status and continues.
+This collector is retained as historical/optional research code only. It is not part of the scheduled trusted-reference workflow, does not determine the application's Sharia status, and is not required for the EGX33/Boubyan source-list monitoring. Do not enable it or add a paid API key for the current project scope.
 
 Cost and access: the provider documents credits, rate limits and tiered access. The current collector retrieves filing metadata only; it does not automatically request Markdown or other content endpoints, which may incur additional credits (the documented Markdown endpoint is priced separately). Check the provider's current plan and remaining credits before enabling.
 
-Every secondary filing is matched to the current EGX universe by exact ISIN. Name/ticker similarity alone is not enough. Even a matched filing remains `officialEgxVerified: false` and `eligibleForRatioExtraction: false` until its issuer, ISIN, date, period, currency, statement scope and underlying source document are checked against EGX. Secondary metadata never enters the AAOIFI ratio engine automatically.
+Any archived secondary filing metadata is non-authoritative and is not used to include or exclude securities from either Sharia reference.
 
 ## 4. Decision boundaries
 
-- A Boubyan-list match is a dated source-list classification, not a permanent status.
-- An EGX33 match means index membership only.
-- A numerical AAOIFI screen is not a fatwa.
-- Missing, stale, mismatched or unverified financial evidence remains incomplete.
-- No automatic Sharia approval or fatwa is issued by this project.
+- A Boubyan-list match means the security is included in that dated Boubyan Sharia-reviewed list edition.
+- An EGX33 match means the security is included in the official EGX33 Sharia Index constituent snapshot.
+- The two memberships are shown separately and are both accepted as external reference statuses by the application.
+- Absence from both lists means only that the security is not present in either current reference snapshot; it is not an automatic non-compliance ruling.
+- The application does not issue its own fatwa, and its former internal ratio screen is not part of the active classification or scheduled update process.
