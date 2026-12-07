@@ -3,10 +3,10 @@
 /* ☁️ المزامنة السحابية — كلمة سر واحدة بتحميك من ضياع البيانات للأبد
    التشفير AES-GCM على جهازك: السيرفر وGitHub ما بيشوفوا بياناتك أبدًا */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /* كل إعداداتك وبياناتك (أي مفتاح egx_) — ما عدا الأسرار (توكنات ومفاتيح) دي عمرها ما بتسافر */
-const SECRET_KEYS = new Set(["egx_tg", "egx_ghpat", "egx_ai_cfg", "egx_oanor"]);
+const SECRET_KEYS = new Set(["egx_tg", "egx_ghpat", "egx_ai_cfg", "egx_oanor", "egx_sync_access"]);
 
 const backupKeys = () => {
   const out: string[] = [];
@@ -48,6 +48,8 @@ async function decryptBackup(pass: string, blob: string) {
 
 export default function SyncCard() {
   const [pass, setPass] = useState("");
+  const [accessToken, setAccessToken] = useState("");
+  useEffect(() => { try { setAccessToken(localStorage.getItem("egx_sync_access") || ""); } catch {} }, []);
   const [state, setState] = useState("");
   const [restore, setRestore] = useState("");
   const [busy, setBusy] = useState("");
@@ -59,11 +61,12 @@ export default function SyncCard() {
   };
 
   const save = async () => {
+    if (accessToken.length < 32) { setState("⚠️ أدخل رمز وصول المزامنة الذي أُعد في Vercel."); return }
     if (pass.length < 8) { setState("⚠️ الكلمة السرية قصيرة — خليها 8 حروف على الأقل؛ دي حمايتك الوحيدة."); return }
     setBusy("save"); setState("");
     try {
       const blob = await encryptBackup(pass, buildBackup());
-      const r = await fetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ blob }) });
+      const r = await fetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + accessToken }, body: JSON.stringify({ blob }) });
       const j = await r.json();
       if (!r.ok) throw new Error((j && j.error) || "HTTP " + r.status);
       try { localStorage.setItem("mmi_last_sync", j.at) } catch {}
@@ -73,10 +76,11 @@ export default function SyncCard() {
   };
 
   const pull = async () => {
+    if (accessToken.length < 32) { setState("⚠️ أدخل رمز وصول المزامنة الذي أُعد في Vercel."); return }
     if (!pass) { setState("⚠️ اكتب كلمة السر الأول."); return }
     setBusy("pull"); setState("");
     try {
-      const r = await fetch("/api/sync");
+      const r = await fetch("/api/sync", { headers: { "Authorization": "Bearer " + accessToken }, cache: "no-store" });
       const j = await r.json();
       if (!j || !j.blob) throw new Error("مفيش نسخة على السحابة لسه — ارفع واحدة الأول.");
       const data = await decryptBackup(pass, j.blob);
@@ -89,19 +93,20 @@ export default function SyncCard() {
 
   return (
     <div className="card" style={{ borderColor: "rgba(34,211,165,.35)" }}>
-      <h3>☁️ المزامنة السحابية — ضمان ضد ضياع البيانات</h3>
+      <h3>☁️ المزامنة السحابية — نسخة مشفرة ومحمية</h3>
       <p className="small muted" style={{ lineHeight: 1.8, margin: "6px 0 10px" }}>
         كل إعداداتك وبياناتك بتنقل: المحفظة والصناديق وسجل القرارات والتنبيهات والمتداول الوهمي وقاعدة الـ ML
         والمتابعة والتفضيلات — أي حاجة محفوظة على جهازك. بتتشفير على جهازك (AES-GCM) وترتفع مشفرة،
-        ولا السيرفر ولا GitHub بيشوفوا أرقامك. التوكنات والمفاتيح السرية عمرها ما بتدخل النسخة.
+        ولا السيرفر ولا GitHub بيشوفوا أرقامك. الوصول للنسخة محمي برمز مستقل، ورمز الوصول نفسه لا يدخل النسخة الاحتياطية.
       </p>
       <div className="row" style={{ margin: "10px 0" }}>
-        <input type="password" placeholder="كلمة السر السحابية (8+ حروف)" value={pass} onChange={e => setPass(e.target.value)} style={{ width: 220 }} />
-        <button className="btn ok mini" onClick={save} disabled={busy === "save"}>{busy === "save" ? "⏳ بيرفع…" : "☁️ ارفع نسخة الآن"}</button>
-        <button className="btn mini" onClick={pull} disabled={busy === "pull"}>{busy === "pull" ? "⏳ بيرجّع…" : "↩️ استرجاع من السحابة"}</button>
+        <input type="password" placeholder="رمز وصول المزامنة" value={accessToken} onChange={e => { setAccessToken(e.target.value); try { localStorage.setItem("egx_sync_access", e.target.value); } catch {} }} style={{ width: 240 }} autoComplete="off" />
+        <input type="password" placeholder="كلمة السر السحابية (8+ حروف)" value={pass} onChange={e => setPass(e.target.value)} style={{ width: 220 }} autoComplete="new-password" />
+        <button className="btn ok mini" onClick={save} disabled={busy === "save" || accessToken.length < 32}>{busy === "save" ? "⏳ بيرفع…" : "☁️ ارفع نسخة الآن"}</button>
+        <button className="btn mini" onClick={pull} disabled={busy === "pull" || accessToken.length < 32}>{busy === "pull" ? "⏳ بيرجّع…" : "↩️ استرجاع من السحابة"}</button>
       </div>
       {state && <p className="small" style={{ color: state.indexOf("✅") === 0 ? "var(--green)" : "var(--amber)" }}>{state}</p>}
-      <p className="small muted" style={{ marginTop: 8 }}>نصيحة: ارفع نسخة بعد أي تغيير مهم في المحفظة، وكلمة السر احفظها بره الجهاز — لو نسيتها النسخة ما تفتحش (ده التشفير، مش عيب).</p>
+      <p className="small muted" style={{ marginTop: 8 }}>نصيحة: أدخل رمز الوصول نفسه على كل جهاز، واحفظه مع كلمة السر في مكان آمن. لو نسيت كلمة السر فلن يمكن فك التشفير.</p>
     </div>
   );
 }
