@@ -52,7 +52,9 @@ jobs:
           const rows2=(raw2&&raw2.data&&Array.isArray(raw2.data))?raw2.data:((raw2&&Array.isArray(raw2))?raw2:null);
           const rows=rows0?(rows2?rows0.concat(rows2):rows0):null;
           const pick=(o,keys)=>{for(const k of keys){if(o[k]!=null)return o[k]}return null};
-          const SHARIA=["ACGC","ETEL","OCDI","PHDC","SKPC","TMGH","ETRS","IFAP","LCSW","MASR","MPCO","ORWE","SAUD","MCQE","AMOC","EGAS","FAIT","ATQA","CIRA","EGAL","FAITA","JUFO","ORHD","ADIB","ARCC","ORAS","EFID","OLFI","MTIE","RACC","ICFC","ISPH","RMDA","EFIH","GOUR","CLHO","ABUK","SWDY","MFPC","FWRY","POUL","EGCH","EGTS","ELKA","EMFD","TAQA","MNHD"];
+          const b=JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json","utf8"));
+          const e=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));
+          const SHARIA=[...new Set([...(e.constituents||[]).map(x=>x.ticker),...(b.entries||[]).map(x=>x.ticker)].filter(Boolean))];
           const rep={ok:false,error:null,http:code,total:0,covered:[],missing:[],sample:null};
           if(!rows){rep.error=(raw?(raw.message||raw.error||'empty'):'no_json');}
           else{
@@ -83,10 +85,10 @@ jobs:
             grep -m1 "^const NF=" scripts/engine-source.js
             grep -m1 "^const lastOf=" scripts/engine-source.js
             grep -m1 "^let SIGW=" scripts/engine-source.js
-            grep -E "^function (sma|ema|rsi|macd|boll|atr)\\(" scripts/engine-source.js
-            awk '/^function analyze\\(/{f=1} f{print} f&&/^}/{f=0}' scripts/engine-source.js
+            grep -E "^function (sma|ema|rsi|macd|boll|atr)\(" scripts/engine-source.js
+            awk '/^function analyze\(/{f=1} f{print} f&&/^}/{f=0}' scripts/engine-source.js
           } > engine.js
-          awk '/^const S = \\[/{f=1} f{print} f&&/^\\]\\.map\\(a=>/{f=0}' scripts/engine-source.js > names.js
+          awk '/^const S = \[/{f=1} f{print} f&&/^\]\\.map\(a=>/{f=0}' scripts/engine-source.js > names.js
           echo 'const NAMES=Object.fromEntries(S.map(x=>[x.t,x.n]));' >> names.js
           node - <<'NODE'
           const fs = require("fs");
@@ -96,35 +98,11 @@ jobs:
           const idxSet = new Set(idx);
           const extra = [...new Set((boubyan.entries || []).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
           if (!idx.length || !extra.length) throw new Error("Trusted source lists are missing or empty");
-          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";\\nconst SHARIA_EXTRA=" + JSON.stringify(extra) + ";\\nconst SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];\\n");
+          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";\nconst SHARIA_EXTRA=" + JSON.stringify(extra) + ";\nconst SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];\n");
           console.log("EGX33=" + idx.length + " · Boubyan-only=" + extra.length);
           NODE
           grep -q "function analyze" engine.js || { echo "❌ محرك التحليل غير مكتمل"; exit 1; }
           grep -q "const SHARIA_IDX" sharia.js || { echo "❌ فشل تحميل مرجع الشريعة"; exit 1; }
-      - name: الشريعة التلقائية (10 مصادر فحص)
-        shell: bash
-        run: |
-          set -uo pipefail
-          curl -fsSL --retry 2 --max-time 30 -o sharia_eg.json "https://raw.githubusercontent.com/mhassoun500/mo-stocks/main/app/data/sharia_eg.json" || echo "⚠️ sharia_eg.json مش متاحة"
-          cat > sa_build.js <<'SA_EOF'
-          const fs=require('fs');
-          let auto=[];
-          let mk=[];
-          let sdate=null;
-          try{
-            const j=JSON.parse(fs.readFileSync('sharia_eg.json','utf8'));
-            sdate=j.date||null;
-            if(j&&j.rows){auto=Object.keys(j.rows).filter(function(t){return /-1$/.test((j.rows[t]||{}).v||'')});mk=Object.keys(j.rows).filter(function(t){const vv=(j.rows[t]||{}).v||'';return /-0$/.test(vv)&&/1/.test(vv.replace(/-0$/,''))});}
-          }catch(e){auto=[];}
-          if(auto.length>=30){
-            console.log('Sharia auto: '+auto.length+' متوافق + '+mk.length+' مختلف فيه + مكونات EGX33 دايمًا — '+sdate);
-            fs.writeFileSync('sharia_auto.js','SHARIA=Array.from(new Set([].concat('+JSON.stringify(auto)+',SHARIA_IDX,'+JSON.stringify(mk)+')));var MKTHTF='+JSON.stringify(mk)+';');
-          }else{
-            console.log('Sharia auto FAILED — fallback to static 47');
-            fs.writeFileSync('sharia_auto.js','');
-          }
-          SA_EOF
-          node sa_build.js || true
       - name: بناء توصيات السيرفر
         shell: bash
         run: |
@@ -148,7 +126,7 @@ jobs:
               const nv=analyze(arrL);if(nv)v=nv;
               prev=price;price=q.price;chg=(q.chg!=null?q.chg:chg);if(q.vol)vol=q.vol;
             }
-            res.push({sym:sym,name:(NAMES[sym]||sym),price:price,prev:prev,chg:chg,vol:vol,v:v,sh:SHARIA.includes(sym),mk:(typeof MKTHTF!=="undefined"&&MKTHTF.indexOf(sym)>=0),arr:arr});
+            res.push({sym:sym,name:(NAMES[sym]||sym),price:price,prev:prev,chg:chg,vol:vol,v:v,sh:SHARIA.includes(sym),arr:arr});
           });
           /* نفس محرك التطبيق: الشريعة فقط ☪️ · عتبة شراء sc>=2 · أفضل 3 + أعلى 6 تحذيرات · فلتر سيولة مليون ج.م */
           const liq=res.filter(function(r){return r.vol==null||r.price*r.vol>=1000000});
@@ -182,7 +160,7 @@ jobs:
           };
           const mk=function(r,withBt){
             const v=r.v;
-            const o={s:r.sym,n:r.name,pr:v.rec,cls:v.cls,em:v.em,st:v.stars,sc:Math.round(v.sc*100)/100,conf:v.conf,p:r.price,chg:Math.round(r.chg*100)/100,sup:v.sup,res:v.res,stop:v.stop,t1:v.t1,risk:v.risk,rs:(v.rs||[]).slice(0,3),mk:!!r.mk,bt:null};
+            const o={s:r.sym,n:r.name,pr:v.rec,cls:v.cls,em:v.em,st:v.stars,sc:Math.round(v.sc*100)/100,conf:v.conf,p:r.price,chg:Math.round(r.chg*100)/100,sup:v.sup,res:v.res,stop:v.stop,t1:v.t1,risk:v.risk,rs:(v.rs||[]).slice(0,3),bt:null};
             if(withBt)o.bt=btOne(r);
             return o;
           };
@@ -204,7 +182,7 @@ jobs:
               if(q.price*(q.vol||0)<5000000)return;
               const stop=Math.min((q.low>0?q.low:q.price*0.98),q.price*0.985);
               const target=q.price+(q.price-stop)*1.6;
-              intraday.push({s:r.sym,n:r.name,mk:(typeof MKTHTF!=="undefined"&&MKTHTF.indexOf(r.sym)>=0),p:q.price,o:q.open,h:q.high,l:q.low,chg:q.chg,gap:Math.round(gap*100)/100,mom:Math.round(mom*100)/100,vmul:Math.round(vmul*10)/10,stop:Math.round(stop*100)/100,target:Math.round(target*100)/100,d:(q.td||null),sc:Math.round((mom*2+Math.min(vmul,4))*10)/10});
+              intraday.push({s:r.sym,n:r.name,p:q.price,o:q.open,h:q.high,l:q.low,chg:q.chg,gap:Math.round(gap*100)/100,mom:Math.round(mom*100)/100,vmul:Math.round(vmul*10)/10,stop:Math.round(stop*100)/100,target:Math.round(target*100)/100,d:(q.td||null),sc:Math.round((mom*2+Math.min(vmul,4))*10)/10});
             }catch(e){}
           });
           intraday.sort(function(a,b){return b.sc-a.sc});
@@ -213,7 +191,7 @@ jobs:
           fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)})}));
           console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير (فحص شريعة '+res.filter(function(r){return r.sh}).length+' سهم)');
           PICKS_EOF
-          cat engine.js names.js sharia.js sharia_auto.js picks_body.js > picks.js
+          cat engine.js names.js sharia.js picks_body.js > picks.js
           node picks.js
 
       - name: نشر التوصيات على فرع picks
