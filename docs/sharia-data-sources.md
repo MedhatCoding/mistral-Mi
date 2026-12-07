@@ -1,48 +1,39 @@
-# Sharia reference sources and operating rules
+# مراجع الشريعة ومصادر بيانات السوق
 
-The application uses two external Sharia references selected by the project owner: Boubyan Capital's Sharia-reviewed quarterly Egypt list and the Egyptian Exchange's EGX33 Sharia Index constituents. The application records source membership and update dates; it does not replace either source with an internally generated ruling.
+يعرض التطبيق قائمتين خارجيتين مستقلتين اختارهما مالك المشروع. لا يكوّن التطبيق قائمة توافق خاصة به، ولا يصدر فتوى أو قرارًا شرعيًا مستقلًا، ولا يستخدم سجل EGX لتصفية أي مدخل من القائمتين.
 
-## 1. Boubyan Capital quarterly Sharia list
+## 1. قائمة بويبيان كابيتال
 
-- Official source page: https://boubyancapital.com/brokerage/
-- Current verified PDF snapshot: https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf
-- Snapshot issue date: 2026-11-22 (Q3 2026).
-- The published document contains 111 numbered Egyptian Exchange company/security entries.
-- The PDF says the list is approved by Boubyan Capital's Sharia Advisory Board.
-- The black triangle marks companies stated by the source to operate in accordance with Sharia provisions. The green marking means a new entrant for that quarter; it is not a separate approval.
-- The source is a third-party Sharia screening list, not an Egyptian regulator ruling and not a permanent certification.
+- صفحة المصدر: https://boubyancapital.com/brokerage/
+- نسخة PDF موثقة: https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf
+- تاريخ الإصدار المسجل: 2026-11-22 (Q3 2026).
+- تحتوي النسخة المسجلة على 111 مدخلًا.
+- ينقل التطبيق أسماء/رموز القائمة وبيانات الإصدار والعلامات كما وردت في الملف المنشور. المثلث الأسود علامة مصدرية وفق شرح PDF، والعلامة الخضراء تعني دخولًا جديدًا في الإصدار؛ لا يعيد التطبيق تفسير العلامات.
 
-The scheduled workflow checks the official brokerage page on EGX business days (06:15 UTC), discovers the Egypt PDF link, downloads it, and reconciles the extracted list against both the prior reviewed snapshot and the current official EGX ticker universe.
+## 2. مؤشر EGX33 للشريعة
 
-The sync accepts bounded, verifiable quarterly membership changes and records added/removed tickers. It fails closed and preserves the last good snapshot if fewer than 80 tickers are extracted, more than 30% of the prior membership changes, less than 70% of the prior list is retained, the PDF contains an unknown 4–5 letter uppercase token that may be a new ticker outside the current EGX universe, approval/date metadata is missing, the issue date moves backwards, membership changes appear without a newer issue date, or the Sharia triangle legend cannot be verified. This avoids silently dropping new securities or carrying forward stale source markers.
+- المصدر: صفحة وموجز مكونات مؤشر EGX33 الرسمي لدى البورصة المصرية.
+- endpoint المستخدم للمزامنة: https://beta.egx.com.eg/api/bff/egx/index-constituents?indexName=EGX_SHARIAH
+- تحفظ المزامنة قائمة المكونات كما يعلنها EGX، مع وقت الجمع وعدد السجلات وأرقام ISIN.
+- عضوية EGX33 مستقلة عن قائمة بويبيان؛ قد يظهر السهم في مصدر واحد أو المصدرين.
 
-The PDF's triangle and new-entrant legends are read from the current document rather than treated as permanent hard-coded lists. The generated snapshot records source additions/removals; the combined Boubyan + EGX33 snapshot independently tracks each source, and the Sharia page displays the changed symbols after a comparison baseline exists. The first combined snapshot has no historical baseline; comparisons begin with the next successful run.
+## 3. سجل الأسهم الرسمي لدى EGX
 
-The official EGX stock-info response is the only source allowed to populate the EGX-listed security master. Its ISIN count must equal the returned row count. Boubyan and EGX33 memberships are reconciled independently to that master (ISIN first; exact ticker only when the reference has no ISIN). An unmatched or conflicting external row is stored in sourceReconciliationIssues and is never added as a synthetic TICKER identity. The generated snapshot is marked needs_reconciliation while any such issue remains, and the UI displays the issue queue separately from the official EGX-listed total. A miss is not evidence of delisting or non-compliance. Boubyan's dated availability statement and source names are retained for investigation; EDRs, preferred-share classes, ticker changes and incomplete feed coverage must be resolved against the EGX security register before claiming full reconciliation. EGX33 membership remains a separate index-membership field.
+- endpoint: https://beta.egx.com.eg/api/bff/egx/stock-info
+- الصفحة: https://beta.egx.com.eg/en/listed/stocks
+- هذا السجل مرجع منفصل لتعريف الأوراق المالية وأرقام ISIN وأسماء الشركات. لا يُستخدم لحذف أو استبعاد أي مدخل من قائمة بويبيان أو EGX33، ولا يعني عدم المطابقة مع سجل الأسهم أن الورقة غير مدرجة أو غير متوافقة.
 
-## 2. EGX33 Sharia Index
+## 4. التحديث الآلي
 
-- Source: the official Egyptian Exchange EGX33 Sharia Index constituents feed and constituent page.
-- The application accepts inclusion in the published EGX33 Sharia Index as an external Sharia reference, records the source snapshot and timestamp, and monitors changes in the constituents.
-- EGX33 membership is recorded independently from Boubyan membership. A security present in both is shown as present in both; one source's membership is never attributed to the other.
-- EGX33 is not treated as the complete universe of Egyptian securities that may appear in a Sharia-reviewed list; Boubyan-only securities remain in the combined reference universe.
+- مزامنة بويبيان وسجل الأسهم الرسمي تعمل عبر GitHub Actions في أيام العمل حسب الجدول المحدد في workflow.
+- مزامنة EGX33 لها workflow مستقل.
+- إذا فشل استخراج مصدر أو اجتياز فحوص سلامة البيانات، تحتفظ العملية بآخر نسخة ناجحة بدل نشر ملف ناقص.
+- جدولة GitHub Actions تعمل على الفرع الافتراضي للمستودع؛ تشغيل الجداول على هذا الفرع يتطلب دمج التغييرات بعد مراجعتها. تشغيل workflow يدويًا على فرع العمل متاح للاختبار.
 
-EGX remains the authoritative source for the current listed-equity universe, ISINs, tickers, listing state, market data and official disclosure metadata.
+## 5. حدود الاستخدام
 
-## 3. Archived optional filing metadata: FinancialFilings
-
-The collector uses the documented `GET https://api.financialreports.eu/filings/?countries=EG` endpoint and the `X-API-Key` header. Documentation: https://financialfilings.com/developers/reference/
-
-This collector is retained as historical/optional research code only. It is not part of the scheduled trusted-reference workflow, does not determine the application's Sharia status, and is not required for the EGX33/Boubyan source-list monitoring. Do not enable it or add a paid API key for the current project scope.
-
-Cost and access: the provider documents credits, rate limits and tiered access. The current collector retrieves filing metadata only; it does not automatically request Markdown or other content endpoints, which may incur additional credits (the documented Markdown endpoint is priced separately). Check the provider's current plan and remaining credits before enabling.
-
-Any archived secondary filing metadata is non-authoritative and is not used to include or exclude securities from either Sharia reference.
-
-## 4. Decision boundaries
-
-- A Boubyan-list match means the security is included in that dated Boubyan Sharia-reviewed list edition.
-- An EGX33 match means the security is included in the official EGX33 Sharia Index constituent snapshot.
-- The two memberships are shown separately and are both accepted as external reference statuses by the application.
-- Absence from both lists means only that the security is not present in either current reference snapshot; it is not an automatic non-compliance ruling.
-- The application does not issue its own fatwa, and its former internal ratio screen is not part of the active classification or scheduled update process.
+- وجود السهم في قائمة بويبيان يعني أنه مدرج في إصدار بويبيان المحدد بتاريخ الإصدار.
+- وجود السهم في EGX33 يعني أنه ضمن لقطة مكونات المؤشر الرسمية المحفوظة.
+- عدم ظهور السهم في إحدى القائمتين أو كلتيهما لا يعني تلقائيًا عدم التوافق.
+- بيانات الأسعار والتحليل الفني لا تغيّر عضوية المصدرين ولا تُعد رأيًا شرعيًا.
+- لا يعرض التطبيق نسب تطهير مشتقة داخليًا ولا يضع علامة «مختلف فيه» من مصادر فحص خارجية غير معتمدة في نطاق المشروع.
