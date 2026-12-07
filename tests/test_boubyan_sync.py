@@ -121,6 +121,23 @@ class BoubyanSyncTests(unittest.TestCase):
         self.assertTrue(entrant["triangleMarkerDetectedInCurrentPdf"])
         self.assertTrue(entrant["newEntrant"])
 
+
+    def test_rejects_partial_triangle_marker_extraction(self):
+        old = make_tickers(90)
+        previous = [
+            {"ticker": ticker, "operatesAccordingToShariahProvisions": index < 8}
+            for index, ticker in enumerate(old)
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(mod, "OUTPUT", Path(tmp) / "not-yet-created.json"):
+                with self.assertRaisesRegex(ValueError, "Too few Sharia triangle markers"):
+                    mod.parse_boubyan_pdf(
+                        make_pdf(old, marked_tickers=[old[0]]),
+                        known_tickers=old,
+                        eligible_tickers=old,
+                        previous_entries=previous,
+                    )
+
     def test_rejects_pdf_without_sharia_board_approval(self):
         old = make_tickers(90)
         with tempfile.TemporaryDirectory() as tmp:
