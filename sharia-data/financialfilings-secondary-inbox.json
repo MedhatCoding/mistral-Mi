@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T00:08:45.812812+00:00",
+  "provider": "FinancialFilings",
+  "status": "disabled_missing_api_key",
+  "recordsFetched": 0,
+  "records": [],
+  "safety": {
+    "secondarySourceOnly": true,
+    "eligibleForRatioExtraction": false,
+    "automaticShariahApprovalEnabled": false
+  },
+  "setup": "Add GitHub Actions secret FINANCIALFILINGS_API_KEY to enable the optional secondary metadata collector."
+}
