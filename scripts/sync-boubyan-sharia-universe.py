@@ -261,7 +261,7 @@ def reconcile(snapshot, egx_universe):
         result.append(item)
     snapshot = dict(snapshot)
     snapshot["entries"] = result
-    snapshot["matchedCurrentEgxCount"] = sum(x["egxListingStatus"] == "matched_current_egx_listing" for x in result)
+    snapshot["matchedCurrentEgxCount"] = sum(x["egxListingStatus"] == "matched_current_egx_stock_info_feed" for x in result)
     snapshot["unmatchedEgxCount"] = len(result) - snapshot["matchedCurrentEgxCount"]
     snapshot["unmatchedCurrentEgxStockInfoFeedCount"] = snapshot["unmatchedEgxCount"]
     snapshot["egx33MatchedCount"] = sum(x["isEGX33Member"] for x in result)
