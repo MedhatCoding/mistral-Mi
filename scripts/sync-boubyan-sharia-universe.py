@@ -17,7 +17,7 @@ SOURCE_URL = "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-
 OUTPUT = Path("public/data/boubyan-sharia-universe.json")
 TRIANGLE_TICKERS = {"ADIB", "AITG", "AMIA", "ASHC", "BTFH", "FAIT", "FAITA", "GIHD"}
 NEW_ENTRANTS = {"ABUK", "ADCI"}
-TICKER_TOKEN_RE = re.compile(r"\\b[A-Z]{4,5}\\b")
+TICKER_TOKEN_RE = re.compile(r"\b[A-Z]{4,5}\b")
 TRIANGLE_TICKERS = {"ADIB", "AITG", "AMIA", "ASHC", "BTFH", "FAIT", "FAITA", "GIHD"}
 NEW_ENTRANTS = {"ABUK", "ADCI"}
 
@@ -61,7 +61,7 @@ def discover_source_pdf():
 def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None, source_url: str = SOURCE_URL, known_tickers: list[str] | None = None):
     document = fitz.open(stream=pdf_bytes, filetype="pdf")
     page_texts = [page.get_text("text", sort=True) for page in document]
-    text = re.sub(r"\\s+", " ", " ".join(page_texts))
+    text = re.sub(r"\s+", " ", " ".join(page_texts))
     if known_tickers is None:
         if not OUTPUT.exists():
             raise ValueError("A previously reviewed ticker snapshot is required to validate PDF extraction")
@@ -79,9 +79,9 @@ def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None, source_
     if found != known_tickers:
         missing = [ticker for ticker in known_tickers if ticker not in seen]
         raise ValueError(f"PDF ticker sequence differs from the reviewed reference; found={len(found)}, expected={len(known_tickers)}, missing={missing[:20]}. Manual source review is required before changing the universe.")
-    issue = re.search(r"Issue Date\\s*:?\\s*(\\d{2}/\\d{2}/\\d{4})", text, re.I)
+    issue = re.search(r"Issue Date\s*:?\s*(\d{2}/\d{2}/\d{4})", text, re.I)
     issue_date = datetime.strptime(issue.group(1), "%d/%m/%Y").date().isoformat() if issue else None
-    quarter = re.search(r"as of\\s+(Q[1-4]\\s+\\d{4})", text, re.I)
+    quarter = re.search(r"as of\s+(Q[1-4]\s+\d{4})", text, re.I)
     if not issue_date or not quarter:
         raise ValueError("Source PDF does not contain a recognizable issue date and quarter")
     if "Approved by" not in text or "Sharia Advisory Board" not in text:
