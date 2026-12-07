@@ -13,7 +13,7 @@ from pathlib import Path
 BASE = "https://api.financialreports.eu"
 OUTPUT = Path("sharia-data/financialfilings-secondary-inbox.json")
 EGX_FILE = Path("public/data/egx-listed-stocks.json")
-PAGE_SIZE = 1000
+PAGE_SIZE = 100
 MAX_PAGES = 1000
 
 def request_json(url, api_key):
@@ -22,10 +22,16 @@ def request_json(url, api_key):
         "Accept": "application/json",
         "User-Agent": "MeAI-ShariaResearch/1.0",
     })
-    with urllib.request.urlopen(req, timeout=45) as response:
-        if response.status != 200:
-            raise RuntimeError(f"FinancialFilings returned HTTP {response.status}")
-        return json.loads(response.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=45) as response:
+            if response.status != 200:
+                raise RuntimeError(f"FinancialFilings returned HTTP {response.status}")
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        # Include the provider's safe error message to make schema/parameter
+        # failures diagnosable; never log request headers or the API key.
+        detail = exc.read(4096).decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"FinancialFilings returned HTTP {exc.code}: {detail[:1500]}") from exc
 
 def rows_from_payload(payload):
     if isinstance(payload, list):
