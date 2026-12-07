@@ -166,6 +166,12 @@ def parse_boubyan_pdf(
                 if MARKER_RE.search(prefix):
                     marked_tickers.add(ticker)
 
+    marker_extraction_verified = bool(marked_tickers)
+    if not marker_extraction_verified and any(
+        bool(row.get("operatesAccordingToShariahProvisions")) for row in previous_entries
+    ):
+        raise ValueError("Could not verify Sharia triangle markers in the new PDF; preserving the last good snapshot")
+
     entries = []
     for number, ticker in enumerate(found, start=1):
         old = dict(old_by_ticker.get(ticker, {}))
@@ -174,9 +180,10 @@ def parse_boubyan_pdf(
             "number": number,
             "ticker": ticker,
             "operatesAccordingToShariahProvisions": (
-                True if marker_detected else bool(old.get("operatesAccordingToShariahProvisions", False))
+                marker_detected if marker_extraction_verified
+                else bool(old.get("operatesAccordingToShariahProvisions", False))
             ),
-            "triangleMarkerDetectedInCurrentPdf": marker_detected,
+            "triangleMarkerDetectedInCurrentPdf": marker_detected if marker_extraction_verified else None,
             "newEntrant": ticker in new_entrants,
         })
         entries.append(old)
