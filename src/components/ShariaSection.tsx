@@ -13,9 +13,6 @@ type Quote = { ticker: string; price?: number; open?: number; high?: number; low
 type Live = { quotes: Quote[] };
 type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string; egxShariahFlag: string };
 type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
-type RatioRow = { ticker: string | null; assessmentStatus: string; ratios: Record<string, { value: number; limit: number; passesNumericThreshold: boolean }>; businessActivity: { status: string }; limitations: string[] };
-type RatioSnapshot = { schemaVersion: number; generatedAt: string | null; recordsProcessed: number; records: RatioRow[]; thresholds: Record<string, number>; automaticShariahApprovalEnabled: false; fatwaIssued: false };
-type ReviewQueueSnapshot = { schemaVersion: number; generatedAt: string | null; candidateCount: number; pendingHumanReviewCount: number; financialDisclosureCount: number; pdfAttachmentCount: number; pdfUnavailableCount: number; ocrRequiredCount: number; downloadErrorCounts: Record<string, number>; items: unknown[]; automaticShariahApprovalEnabled: false };
 type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { ticker?: string; companyName?: string; isin?: string; isEGX33Member?: boolean; marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
 type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxListingStatus?: string; egxIsin?: string | null; egxCompanyName?: string | null; isEGX33Member?: boolean };
 type BoubyanSnapshot = { schemaVersion: number; source: string; sourceUrl: string; issueDate: string; period: string; totalCompanies: number; entries: BoubyanEntry[]; automaticShariahApprovalEnabled?: false };
@@ -35,9 +32,6 @@ export default function ShariaSection() {
   const [tahrir, setTahrir] = useState("");
   const [officialIndex, setOfficialIndex] = useState<OfficialIndexSnapshot | null>(null);
   const [officialIndexError, setOfficialIndexError] = useState(false);
-  const [ratioSnapshot, setRatioSnapshot] = useState<RatioSnapshot | null>(null);
-  const [ratioSnapshotError, setRatioSnapshotError] = useState(false);
-  const [reviewQueue, setReviewQueue] = useState<ReviewQueueSnapshot | null>(null);
   const [stockUniverse, setStockUniverse] = useState<StockUniverseSnapshot | null>(null);
   const [boubyan, setBoubyan] = useState<BoubyanSnapshot | null>(null);
   const [boubyanError, setBoubyanError] = useState(false);
@@ -80,20 +74,6 @@ export default function ShariaSection() {
         setOfficialIndex(data);
       })
       .catch(() => setOfficialIndexError(true));
-    fetch("/data/sharia-screening-results.json", { cache: "no-store" })
-      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
-      .then((data: RatioSnapshot) => {
-        if (data.schemaVersion !== 1 || !Array.isArray(data.records) || data.automaticShariahApprovalEnabled !== false || data.fatwaIssued !== false) throw new Error("invalid ratio snapshot");
-        setRatioSnapshot(data);
-      })
-      .catch(() => setRatioSnapshotError(true));
-    fetch("/data/sharia-review-queue.json", { cache: "no-store" })
-      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
-      .then((data: ReviewQueueSnapshot) => {
-        if (data.schemaVersion !== 1 || !Array.isArray(data.items) || data.automaticShariahApprovalEnabled !== false) throw new Error("invalid review queue");
-        setReviewQueue(data);
-      })
-      .catch(() => setReviewQueue(null));
     fetch("/data/egx-listed-stocks.json", { cache: "no-store" })
       .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
       .then((data: StockUniverseSnapshot) => {
@@ -263,29 +243,6 @@ export default function ShariaSection() {
           </p>
           <a className="small" href={boubyan.sourceUrl} target="_blank" rel="noreferrer">فتح ملف بويبيان الأصلي</a>
         </> : <p className="small muted">{boubyanError ? "ملف قائمة بويبيان غير متاح أو لم يجتز التحقق؛ لم نعرض قائمة تخمينية." : "جارٍ تحميل القائمة..."}</p>}
-      </div>
-
-      <div className="card">
-        <div className="row-between">
-          <h3>أدلة مالية مساعدة — لا تستبدل المرجعين</h3>
-          <span className="muted small">{ratioSnapshot?.generatedAt ? new Date(ratioSnapshot.generatedAt).toLocaleString("ar-EG") : "لا توجد نتائج موثقة بعد"}</span>
-        </div>
-        {ratioSnapshot ? <>
-          <p className="small muted">هذه البيانات أرشيف فني مساعد فقط. لا نستخدمها لإلغاء إدراج سهم في EGX33 أو قائمة بويبيان، ولا لتصنيف سهم خارج المرجعين.</p>
-          <p className="small muted">لا تُستخدم حدود النسب أو نتائج المحرك لإصدار حكم شرعي داخل هذا التطبيق.</p>
-          {ratioSnapshot.records.length ? <table style={{ marginTop: 8 }}>
-            <thead><tr><th>الرمز</th><th>الديون %</th><th>الودائع %</th><th>الدخل غير المتوافق %</th><th>حالة الفحص</th></tr></thead>
-            <tbody>{ratioSnapshot.records.map((item, idx) => <tr key={(item.ticker || "unknown") + idx}>
-              <td className="num">{item.ticker || "—"}</td>
-              <td className="num">{item.ratios.interestBearingDebtPctOfMarketCap ? NF(item.ratios.interestBearingDebtPctOfMarketCap.value) : "—"}</td>
-              <td className="num">{item.ratios.interestTakingDepositsPctOfMarketCap ? NF(item.ratios.interestTakingDepositsPctOfMarketCap.value) : "—"}</td>
-              <td className="num">{item.ratios.prohibitedIncomePctOfTotalIncome ? NF(item.ratios.prohibitedIncomePctOfTotalIncome.value) : "—"}</td>
-              <td>{item.assessmentStatus === "screen_failed" ? "لم يجتز الفحص" : item.assessmentStatus === "screen_passes_numeric_and_documented_activity_review" ? "اجتاز النسب — يحتاج مراجعة شرعية" : "بيانات غير مكتملة"}</td>
-            </tr>)}</tbody>
-          </table> : <p className="small muted">لم تُسجل بعد قيم مالية موثقة ومراجعة لأي شركة. لا توجد حاليًا نتيجة توافق مالي يمكن اعتمادها.</p>}
-        </> : <p className="small muted">{ratioSnapshotError ? "لم تُنشر لقطة فحص موثقة بعد." : "جارٍ تحميل نتائج الفحص..."}</p>}
-        <p className="small muted" style={{ marginTop: 8 }}>إفصاحات مالية مجمعة: {reviewQueue ? reviewQueue.financialDisclosureCount : "—"} · ملفات PDF غير متاحة حاليًا: {reviewQueue ? reviewQueue.pdfUnavailableCount : "—"} · بنود مرشحة للمراجعة: {reviewQueue ? reviewQueue.pendingHumanReviewCount : "—"} · <a href="/data/sharia-review-queue.json" target="_blank" rel="noreferrer">فتح قائمة أدلة المراجعة</a></p>
-        <p className="small muted">هذه الأدلة لا تغيّر حالة المرجع الخارجي. <a href="/data/sharia-screening-policy.json" target="_blank" rel="noreferrer">تفاصيل الأرشيف الفني</a></p>
       </div>
 
       <div className="card">
