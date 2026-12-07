@@ -17,8 +17,9 @@ SOURCE_URL = "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-
 OUTPUT = Path("public/data/boubyan-sharia-universe.json")
 TRIANGLE_TICKERS = {"ADIB", "AITG", "AMIA", "ASHC", "BTFH", "FAIT", "FAITA", "GIHD"}
 NEW_ENTRANTS = {"ABUK", "ADCI"}
-ROW_RE = re.compile(r"^\s*(\d{1,3})\s+(.{3,220}?)\s+([A-Z]{3,5})\s+(.{0,220}?)\s+\1\s*$")
-
+TICKER_TOKEN_RE = re.compile(r"\\b[A-Z]{4,5}\\b")
+TRIANGLE_TICKERS = {"ADIB", "AITG", "AMIA", "ASHC", "BTFH", "FAIT", "FAITA", "GIHD"}
+NEW_ENTRANTS = {"ABUK", "ADCI"}
 
 class BoubyanLinkParser(HTMLParser):
     def __init__(self):
@@ -57,47 +58,48 @@ def discover_source_pdf():
         raise RuntimeError("Could not find the Egypt Sharia-compliant stocks PDF link on Boubyan's official brokerage page")
     return candidates[0]
 
-def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None, source_url: str = SOURCE_URL):
+def parse_boubyan_pdf(pdf_bytes: bytes, collected_at: str | None = None, source_url: str = SOURCE_URL, known_tickers: list[str] | None = None):
     document = fitz.open(stream=pdf_bytes, filetype="pdf")
     page_texts = [page.get_text("text", sort=True) for page in document]
-    text = re.sub(r"\s+", " ", " ".join(page_texts))
-    matches = []
+    text = re.sub(r"\\s+", " ", " ".join(page_texts))
+    if known_tickers is None:
+        if not OUTPUT.exists():
+            raise ValueError("A previously reviewed ticker snapshot is required to validate PDF extraction")
+        previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        known_tickers = [str(row.get("ticker", "")).upper() for row in previous.get("entries", [])]
+    known = set(known_tickers)
+    if len(known_tickers) < 80 or len(known) != len(known_tickers):
+        raise ValueError("Known Boubyan ticker reference is missing, too small, or contains duplicates")
+    found = []
     seen = set()
-    for page_text in page_texts:
-        for line in page_text.splitlines():
-            match = ROW_RE.match(line.strip())
-            if not match:
-                continue
-            number = int(match.group(1))
-            ticker = match.group(3).upper()
-            if not 1 <= number <= 150 or ticker in seen:
-                continue
-            matches.append((number, match.group(2).strip(), ticker, match.group(4).strip()))
-            seen.add(ticker)
-    matches.sort(key=lambda row: row[0])
-    numbers = [row[0] for row in matches]
-    if len(matches) < 80 or len(matches) > 150 or numbers != list(range(1, len(matches) + 1)):
-        for page_number, page_text in enumerate(page_texts, start=1):
-            print(f"BOUBYAN_PDF_DEBUG_PAGE_{page_number}")
-            print("\\n".join(page_text.splitlines()[:55]))
-        raise ValueError(f"Could not safely parse the complete Boubyan list: rows={len(matches)}, first/last={numbers[:3]}/{numbers[-3:]}")
-    entries = []
-    for number, company, ticker, arabic_name in matches:
-        entries.append({
-            "number": number,
-            "companyName": company,
-            "ticker": ticker,
-            "arabicName": arabic_name,
-            "operatesAccordingToShariahProvisions": ticker in TRIANGLE_TICKERS,
-            "newEntrant": ticker in NEW_ENTRANTS,
-        })
-    issue = re.search(r"Issue Date\s*:?\s*(\d{2}/\d{2}/\d{4})", text, re.I)
+    for token in TICKER_TOKEN_RE.findall(text):
+        if token in known and token not in seen:
+            found.append(token)
+            seen.add(token)
+    if found != known_tickers:
+        missing = [ticker for ticker in known_tickers if ticker not in seen]
+        raise ValueError(f"PDF ticker sequence differs from the reviewed reference; found={len(found)}, expected={len(known_tickers)}, missing={missing[:20]}. Manual source review is required before changing the universe.")
+    issue = re.search(r"Issue Date\\s*:?\\s*(\\d{2}/\\d{2}/\\d{4})", text, re.I)
     issue_date = datetime.strptime(issue.group(1), "%d/%m/%Y").date().isoformat() if issue else None
-    quarter = re.search(r"as of\s+(Q[1-4]\s+\d{4})", text, re.I)
+    quarter = re.search(r"as of\\s+(Q[1-4]\\s+\\d{4})", text, re.I)
     if not issue_date or not quarter:
         raise ValueError("Source PDF does not contain a recognizable issue date and quarter")
     if "Approved by" not in text or "Sharia Advisory Board" not in text:
         raise ValueError("Source PDF is missing the Sharia Advisory Board approval statement")
+    previous_entries = []
+    if OUTPUT.exists():
+        previous_entries = json.loads(OUTPUT.read_text(encoding="utf-8")).get("entries", [])
+    by_ticker = {str(row.get("ticker", "")).upper(): row for row in previous_entries}
+    entries = []
+    for number, ticker in enumerate(found, start=1):
+        old = dict(by_ticker.get(ticker, {}))
+        old.update({
+            "number": number,
+            "ticker": ticker,
+            "operatesAccordingToShariahProvisions": ticker in TRIANGLE_TICKERS,
+            "newEntrant": ticker in NEW_ENTRANTS,
+        })
+        entries.append(old)
     return {
         "schemaVersion": 1,
         "source": "Boubyan Capital — List of Sharia Compliant Companies available for trading on the Egyptian Exchange",
