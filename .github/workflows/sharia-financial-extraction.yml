@@ -60,8 +60,7 @@ jobs:
             if ! git rebase "origin/${GITHUB_REF_NAME}"; then
               for generated in \
                 public/data/egx-listed-stocks.json \
-                public/data/boubyan-sharia-universe.json \
-                public/data/egx-sharia-universe.json; do
+                public/data/boubyan-sharia-universe.json; do
                 if git ls-files -u -- "$generated" | grep -q .; then
                   git checkout --theirs -- "$generated"
                   git add -- "$generated"
