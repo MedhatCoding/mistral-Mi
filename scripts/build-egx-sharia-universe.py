@@ -130,7 +130,7 @@ def main():
     previous=json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else None
     result=build_universe(egx,boubyan,egx33,previous=previous)
     OUTPUT.parent.mkdir(parents=True,exist_ok=True)
-    OUTPUT.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    OUTPUT.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"output":str(OUTPUT),**result["counts"],"publicationStatus":result["publicationStatus"]},ensure_ascii=False))
     if args.require_complete and not result["reconciliationComplete"]:
         raise SystemExit("Refusing to publish a complete snapshot: unresolved external reference identities remain.")
