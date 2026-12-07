@@ -27,8 +27,6 @@ def make_pdf(tickers, issue_date="22/11/2026", quarter="Q3 2026", approved=True,
     doc.new_page()
     pages = [doc.load_page(0), doc.load_page(1)]
     header = f"Issue Date: {issue_date}\nList of Sharia Compliant Companies as of {quarter}\n"
-    if new_entrants:
-        header += "New Entrants " + " - ".join(new_entrants) + "\n"
     if approved:
         header += "Approved by Boubyan Capital's Sharia Advisory Board\n"
     y = 50
@@ -40,6 +38,8 @@ def make_pdf(tickers, issue_date="22/11/2026", quarter="Q3 2026", approved=True,
         row = index % 45
         line = ("▶ " if ticker in set(marked_tickers) else "") + ticker
         page.insert_text((40, 150 + row * 13), line, fontsize=9)
+    if new_entrants:
+        pages[1].insert_text((40, 800), "New Entrants " + " - ".join(new_entrants), fontsize=9)
     return doc.tobytes()
 
 
