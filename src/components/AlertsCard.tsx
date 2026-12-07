@@ -1,6 +1,6 @@
 "use client";
 
-/* 🚨 تنبيهات سعرية — إشعارات متصفح فقط، من غير تليجرام بخرفش
+/* 🚨 تنبيهات سعرية — إشعارات المتصفح فقط
    نفس مفتاح egx_pricealerts، الفحص كل دقيقة من الريليه (live.json + hist.json) */
 
 import { useEffect, useState } from "react";
