@@ -21,10 +21,10 @@ import fitz
 SOURCE_PAGE = "https://boubyancapital.com/brokerage/"
 SOURCE_URL = "https://boubyancapital.com/media/filer_public/76/dd/76dda210-42c6-47a6-8ca5-73ea2507af50/egypt-list-q3-2026.pdf"
 OUTPUT = Path("public/data/boubyan-sharia-universe.json")
-TICKER_TOKEN_RE = re.compile(r"\\b[A-Z]{4,5}\\b")
-ISSUE_DATE_RE = re.compile(r"Issue Date\\s*:?\\s*(\\d{2}/\\d{2}/\\d{4})", re.I)
-QUARTER_RE = re.compile(r"as of\\s+(Q[1-4]\\s+\\d{4})", re.I)
-NEW_ENTRANTS_RE = re.compile(r"New Entrants\\s+([A-Z]{4,5}(?:\\s*-\\s*[A-Z]{4,5})*)", re.I)
+TICKER_TOKEN_RE = re.compile(r"\b[A-Z]{4,5}\b")
+ISSUE_DATE_RE = re.compile(r"Issue Date\s*:?\s*(\d{2}/\d{2}/\d{4})", re.I)
+QUARTER_RE = re.compile(r"as of\s+(Q[1-4]\s+\d{4})", re.I)
+NEW_ENTRANTS_RE = re.compile(r"New Entrants\s+([A-Z]{4,5}(?:\s*-\s*[A-Z]{4,5})*)", re.I)
 MARKER_RE = re.compile(r"[▶◀►◄]")
 
 class BoubyanLinkParser(HTMLParser):
@@ -95,7 +95,7 @@ def parse_boubyan_pdf(
     document = fitz.open(stream=pdf_bytes, filetype="pdf")
     page_texts = [page.get_text("text", sort=True) for page in document]
     full_text = " ".join(page_texts)
-    normalized_text = re.sub(r"\\s+", " ", full_text)
+    normalized_text = re.sub(r"\s+", " ", full_text)
 
     previous_entries = _read_previous_entries(previous_entries)
     if known_tickers is None:
@@ -252,7 +252,7 @@ def main():
     )
     snapshot = reconcile(snapshot, egx)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    OUTPUT.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Boubyan quarter: {snapshot['period']} / {snapshot['issueDate']}")
     print(
         f"Companies parsed: {snapshot['totalCompanies']}; matched EGX: "
