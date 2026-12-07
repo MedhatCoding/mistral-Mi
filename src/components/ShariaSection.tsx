@@ -20,7 +20,7 @@ type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null
 type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxListingStatus?: string; egxIsin?: string | null; egxCompanyName?: string | null; isEGX33Member?: boolean };
 type BoubyanSnapshot = { schemaVersion: number; source: string; sourceUrl: string; issueDate: string; period: string; totalCompanies: number; entries: BoubyanEntry[]; automaticShariahApprovalEnabled?: false };
 type CombinedStock = { identity: string; isin?: string | null; ticker?: string | null; companyName?: string | null; egxListed: boolean; boubyanListed: boolean; egx33Member: boolean; referenceStatus: string; requiresIdentityReview: boolean };
-type CombinedSnapshot = { schemaVersion: number; generatedAt: string; counts: { totalUniqueSecurities: number; egxListed: number; boubyanListed: number; egx33Members: number; inBothSources: number; boubyanOnly: number; egx33Only: number; unmatchedSourceIdentities: number }; changeDetection: { baselineAvailable: boolean; changes: { boubyan: { added: string[]; removed: string[] }; egx33: { added: string[]; removed: string[] }; egx_market: { added: string[]; removed: string[] }; newly_in_combined_reference: string[]; no_longer_in_combined_reference: string[] } }; classificationPolicy: { automaticShariahApprovalEnabled: boolean }; stocks: CombinedStock[] };
+type CombinedSnapshot = { schemaVersion: number; generatedAt: string; counts: { totalUniqueSecurities: number; egxListed: number; boubyanListed: number; egx33Members: number; inBothSources: number; boubyanOnly: number; egx33Only: number; unmatchedSourceIdentities: number }; changeDetection: { baselineAvailable: boolean; changes: { boubyan: { added: string[]; removed: string[] }; egx33: { added: string[]; removed: string[] }; egx_market: { added: string[]; removed: string[] }; newly_in_combined_reference: string[]; no_longer_in_combined_reference: string[] } }; classificationPolicy: { referenceListsAreAcceptedAsExternalShariahSources: boolean; absenceFromBothListsMeansNonCompliant: boolean }; stocks: CombinedStock[] };
 
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
@@ -104,7 +104,7 @@ export default function ShariaSection() {
     fetch("/data/egx-sharia-universe.json", { cache: "no-store" })
       .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
       .then((data: CombinedSnapshot) => {
-        if (data.schemaVersion !== 1 || !Array.isArray(data.stocks) || data.counts.totalUniqueSecurities !== data.stocks.length || data.classificationPolicy?.automaticShariahApprovalEnabled !== false) throw new Error("invalid combined universe");
+        if (data.schemaVersion !== 1 || !Array.isArray(data.stocks) || data.counts.totalUniqueSecurities !== data.stocks.length || data.classificationPolicy?.referenceListsAreAcceptedAsExternalShariahSources !== true || data.classificationPolicy?.absenceFromBothListsMeansNonCompliant !== false) throw new Error("invalid combined universe");
         setCombinedUniverse(data);
       })
       .catch(() => setCombinedUniverse(null));
@@ -168,10 +168,10 @@ export default function ShariaSection() {
               <td><b>{item.companyName}</b></td><td className="num">{item.ticker}</td><td className="num">{item.isin}</td>
             </tr>)}</tbody>
           </table>
-          <p className="muted small" style={{ marginTop: 8 }}>هذه عضوية وعلامة المصدر الرسمي لدى EGX فقط؛ ليست فتوى مستقلة أو فحصًا للنسب المالية أو توصية شراء أو بيع.</p>
+          <p className="muted small" style={{ marginTop: 8 }}>نعتمد عضوية السهم في مؤشر EGX33 للشريعة كمرجع شرعي صادر عن البورصة. التطبيق يعرض حالة العضوية وتاريخ المزامنة، ولا يصدر فتوى مستقلة أو توصية شراء وبيع.</p>
           <a className="small" href={officialIndex.source} target="_blank" rel="noreferrer">فتح صفحة المكونات الرسمية في البورصة</a>
         </> : <p className="small muted">{officialIndexError ? "لم تُنشر لقطة موثقة بعد. لن نعرض قائمة ثابتة على أنها القائمة الحالية." : "جارٍ تحميل القائمة الرسمية..."}</p>}
-        <p className="small muted" style={{ marginTop: 8 }}>الأسهم خارج EGX33: غير مُقيّمة بواسطة هذا المؤشر؛ يلزم فحص مستقل قبل أي تصنيف.</p>
+        <p className="small muted" style={{ marginTop: 8 }}>الأسهم خارج EGX33: غير مدرجة في هذا المرجع تحديدًا. قد تكون مدرجة في قائمة بويبيان أو مرجع آخر، ولا يعني غيابها من EGX33 عدم التوافق.</p>
       </div>
 
       <div className="card">
