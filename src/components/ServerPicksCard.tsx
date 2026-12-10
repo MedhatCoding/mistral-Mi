@@ -49,7 +49,8 @@ export default function ServerPicksCard() {
     const load = async () => {
       const j = await fetchJSON<Picks>(URL, 15000);
       if (!alive) return;
-      if (j && j.t && Date.now() - j.t <= 30 * 60 * 1000) { setData(j); setStale(false); setState("ok"); }
+      const maxAge = j?.recommendationType === "end_of_day_and_swing" ? 36 * 60 * 60 * 1000 : 30 * 60 * 1000;
+      if (j && j.t && Date.now() - j.t >= 0 && Date.now() - j.t <= maxAge) { setData(j); setStale(false); setState("ok"); }
       else if (j && j.t) { setData(null); setStale(true); setState("stale"); }
       else {
         const c = cachedJSON<Picks>(URL);
