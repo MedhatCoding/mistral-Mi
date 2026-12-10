@@ -16,7 +16,6 @@ PAGE_URL = "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHA
 API_PATH = "/api/bff/egx/index-constituents?indexName=EGX_SHARIAH"
 API_URL = "https://beta.egx.com.eg" + API_PATH
 OUT = Path("public/data/egx33-constituents.json")
-EXPECTED_SECURITIES = 34
 TICKER_RE = re.compile(r"^([A-Z0-9]+)\.CA$", re.I)
 ISIN_RE = re.compile(r"^EGS[A-Z0-9]{8,}$", re.I)
 
@@ -29,10 +28,10 @@ def normalize_payload(payload: dict[str, Any]) -> list[dict[str, str]]:
     if not isinstance(data, list):
         raise ValueError("EGX API data field is not an array")
     total = payload.get("totalCount")
-    if total != len(data):
+    if not data:
+        raise ValueError("EGX API returned an empty constituents list")
+    if type(total) is not int or total != len(data):
         raise ValueError(f"EGX totalCount mismatch: totalCount={total!r}, data={len(data)}")
-    if len(data) != EXPECTED_SECURITIES:
-        raise ValueError(f"Expected {EXPECTED_SECURITIES} securities, received {len(data)}")
 
     rows: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
