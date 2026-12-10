@@ -123,6 +123,8 @@ jobs:
             Q[q.ticker]={price:+q.price,chg:(q.change_percent!=null?+q.change_percent:0),vol:(q.volume!=null?+q.volume:null),open:(q.open!=null?+q.open:null),high:(q.high!=null?+q.high:null),low:(q.low!=null?+q.low:null),td:td,quoteTimestamp:new Date(ts).toISOString(),source:(live.src||'unknown')};
           });
           const liveFresh=Object.keys(Q).length>0;
+          const historyDates=Object.values(hist.stocks).flat().map(function(x){return x&&x.d?String(x.d):''}).filter(function(d){return d&&d<cairoToday}).sort();
+          const historyAsOf=historyDates.length?historyDates[historyDates.length-1]:null;
           const res=[];
           Object.keys(hist.stocks).forEach(function(sym){
             const raw=hist.stocks[sym]||[];
@@ -138,6 +140,8 @@ jobs:
           const buys=liq.filter(function(r){return r.sh&&r.v.sc>=2}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,3);
           const bs={};buys.forEach(function(b){bs[b.sym]=1});
           const sells=liq.filter(function(r){return r.sh&&r.v.sc<=-1.5}).sort(function(a,b){return a.v.sc-b.v.sc}).filter(function(r){return !bs[r.sym]}).slice(0,6);
+          const swingBuys=liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc>=2&&r.v.s20>r.v.s50}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,5);
+          const swingSells=liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc<=-1.5&&r.v.s20<r.v.s50}).sort(function(a,b){return a.v.sc-b.v.sc}).slice(0,5);
           /* ⏱️ نفس الاختبار التاريخي بتاع تقرير تليجرام: وسيط الجلسات للهدف + احتمال التحقق */
           const btOne=function(r){
             try{
@@ -173,7 +177,7 @@ jobs:
           const intraday=[];
           fs.writeFileSync('intraday.json',JSON.stringify({t:Date.now(),src:'disabled_until_intraday_bars',eligible:false,reason:'لا توجد شموع Intraday تاريخية لمقارنة الحجم عند نفس توقيت الجلسة؛ تم إيقاف إشارات المضاربة بدل استخدام متوسط حجم يوم كامل.',list:intraday}));
           console.log('intraday.json: disabled pending timestamped intraday bars');
-          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:(hist.t||null),priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,intradayEnabled:false,buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)})}));
+          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,intradayEnabled:false,buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)}),swingBuys:swingBuys.map(function(r){return mk(r,true)}),swingSells:swingSells.map(function(r){return mk(r,false)})}));
           console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير (فحص شريعة '+res.filter(function(r){return r.sh}).length+' سهم)');
           PICKS_EOF
           cat engine.js names.js sharia.js picks_body.js > picks.js
