@@ -130,11 +130,6 @@ jobs:
             let v=analyze(arr);if(!v)return;
             let price=arr[arr.length-1].c,prev=arr.length>1?arr[arr.length-2].c:price,chg=arr.length>1?(price-prev)/prev*100:0,vol=arr[arr.length-1].v||0;
             const q=Q[sym];
-            if(q&&q.price>0&&Math.abs(q.price-price)/price>0.001){
-              const arrL=arr.concat([{d:new Date().toISOString().slice(0,10),o:price,h:Math.max(price,q.price),l:Math.min(price,q.price),c:q.price,v:(q.vol||0)}]);
-              const nv=analyze(arrL);if(nv)v=nv;
-              prev=price;price=q.price;chg=(q.chg!=null?q.chg:chg);if(q.vol)vol=q.vol;
-            }
             res.push({sym:sym,name:(NAMES[sym]||sym),price:price,prev:prev,chg:chg,vol:vol,v:v,sh:SHARIA.includes(sym),freshQuote:!!(q&&q.price>0),arr:arr});
           });
           /* نفس محرك التطبيق: الشريعة فقط ☪️ · عتبة شراء sc>=2 · أفضل 3 + أعلى 6 تحذيرات · فلتر سيولة مليون ج.م */
