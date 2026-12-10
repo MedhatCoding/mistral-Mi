@@ -18,8 +18,8 @@ def sample_row(index=1, isin=None, ticker=None, flag="Y"):
     }
 
 
-def valid_rows():
-    return [sample_row(i) for i in range(1, 35)]
+def valid_rows(count=34):
+    return [sample_row(i) for i in range(1, count + 1)]
 
 
 def sample_payload(rows=None, total=None):
@@ -33,7 +33,7 @@ def sample_payload(rows=None, total=None):
 
 
 class EGX33PayloadTests(unittest.TestCase):
-    """Regression checks for the official 34-security EGX API contract."""
+    """Regression checks for the official EGX API contract and changing membership size."""
     def test_normalizes_official_rows(self):
         rows = mod.normalize_payload(sample_payload())
         self.assertEqual(len(rows), 34)
@@ -41,6 +41,14 @@ class EGX33PayloadTests(unittest.TestCase):
         self.assertEqual(rows[0]["ticker"], "T001")
         self.assertEqual(rows[0]["reutersCode"], "T001.CA")
         self.assertEqual(rows[0]["egxShariahFlag"], "Y")
+
+    def test_accepts_changed_index_constituent_count(self):
+        rows = mod.normalize_payload(sample_payload(rows=valid_rows(35)))
+        self.assertEqual(len(rows), 35)
+
+    def test_rejects_empty_constituent_list(self):
+        with self.assertRaisesRegex(ValueError, "empty constituents list"):
+            mod.normalize_payload(sample_payload(rows=[]))
 
     def test_rejects_unsuccessful_response(self):
         payload = sample_payload()
