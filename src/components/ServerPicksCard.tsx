@@ -11,7 +11,7 @@ export type SPick = {
   stop?: number; t1?: number; sup?: number | null; res?: number | null;
   risk?: string; bt?: { d: string; sc: number } | null;
 };
-export type Picks = { t: number; src?: string; buys: SPick[]; sells: SPick[] };
+export type Picks = { t: number; src?: string; recommendationType?: string; priceSource?: string; historyAsOf?: number | null; intradayEnabled?: boolean; buys: SPick[]; sells: SPick[] };
 
 const URL = RAW(BRANCHES.picks, "picks.json");
 
@@ -53,7 +53,7 @@ export default function ServerPicksCard() {
       else if (j && j.t) { setData(null); setStale(true); setState("stale"); }
       else {
         const c = cachedJSON<Picks>(URL);
-        if (c && c.j?.t && Date.now() - c.j.t <= 30 * 60 * 1000) { setData(c.j); setStale(true); setState("ok"); }
+        const cachedAge = c?.j?.recommendationType === "end_of_day_and_swing" ? 36 * 60 * 60 * 1000 : 30 * 60 * 1000;\n        if (c && c.j?.t && Date.now() - c.j.t >= 0 && Date.now() - c.j.t <= cachedAge) { setData(c.j); setStale(true); setState("ok"); }
         else if (c) { setData(null); setStale(true); setState("stale"); }
         else setState("fail");
       }
@@ -66,7 +66,7 @@ export default function ServerPicksCard() {
   return (
     <div className="card">
       <div className="row-between">
-        <h3>🛰️ توصيات السيرفر</h3>
+        <h3>📊 توصيات الإغلاق والاتجاه</h3>
         {data && <span className="muted small">{stale ? "💾 " : "🛰️ "}{timeAgoAr(data.t)}</span>}
       </div>
       {state === "loading" && <p className="muted small">⏳ جارٍ جلب توصيات السيرفر…</p>}
@@ -78,7 +78,7 @@ export default function ServerPicksCard() {
       )}
       {state === "ok" && data && (
         <>
-          {stale && <p className="muted small">⚠️ السيرفر مش رد — دي آخر نسخة محفوظة ({timeAgoAr(data.t)})</p>}
+          <p className="muted small">هذه توصيات مبنية على آخر شموع يومية مكتملة، وليست إشارات لحظية. {data.historyAsOf ? "مرجع تحديث التاريخ: " + new Date(data.historyAsOf).toLocaleString("ar-EG") : ""}</p>\n          {stale && <p className="muted small">⚠️ السيرفر مش رد — دي آخر نسخة محفوظة ({timeAgoAr(data.t)})</p>}
           <h4 style={{ color: "var(--green)", margin: "8px 0" }}>🟢 فرص الشراء ({data.buys?.length || 0})</h4>
           <div className="grid3">
             {(data.buys || []).map((x) => <PickCard key={x.s} x={x} />)}
