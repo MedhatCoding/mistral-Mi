@@ -32,6 +32,7 @@ export default function ScannerCard() {
   const [rows, setRows] = useState<Row[]>([]);
   const [state, setState] = useState<"loading" | "ok" | "fail">("loading");
   const [at, setAt] = useState(0);
+  const [historyDate, setHistoryDate] = useState<string | null>(null);
   const [onlySharia, setOnlySharia] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -45,12 +46,15 @@ export default function ScannerCard() {
         if (c) h = c.j;
       }
 
+      const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      let latestCompletedDate = "";
       const out: Row[] = [];
       const stocks = h?.stocks || {};
       for (const sym of Object.keys(stocks)) {
-        const arr = toCandles(stocks[sym]);
+        const arr = toCandles(stocks[sym]).filter((c) => !!c.d && c.d < cairoToday);
         if (arr.length < 60) continue;
         const last = arr[arr.length - 1];
+        if (last.d && last.d > latestCompletedDate) latestCompletedDate = last.d;
         const prev = arr.length > 1 ? arr[arr.length - 2] : last;
         const price = last.c;
         const chg = prev.c ? ((price - prev.c) / prev.c) * 100 : 0;
@@ -67,6 +71,7 @@ export default function ScannerCard() {
       out.sort((a, b) => (b.sc || 0) - (a.sc || 0));
       setRows(out);
       setAt(h?.t || Date.now());
+      setHistoryDate(latestCompletedDate || null);
       setState("ok");
     } catch {
       setState("fail");
@@ -83,7 +88,7 @@ export default function ScannerCard() {
     <div className="card">
       <div className="row-between">
         <h3>🔍 فحص السوق — محرك التحليل الفني</h3>
-        <span className="muted small">{at ? "📊 بيانات إغلاق تاريخية · " + timeAgoAr(at) : ""}</span>
+        <span className="muted small">{historyDate ? "📊 إغلاق حتى " + historyDate + " · تحديث الملف " + timeAgoAr(at) : "لا يوجد إغلاق يومي مكتمل متاح"}</span>
       </div>
       {state === "loading" && <p className="muted small">⏳ جارٍ تنزيل التاريخ الكامل وتشغيل المحرك… (بياخد ثواني)</p>}
       {state === "fail" && <p className="muted small">⚠️ تعذر جلب التاريخ — جرّب تاني.</p>}
