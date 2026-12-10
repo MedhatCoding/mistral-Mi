@@ -8,7 +8,7 @@ on:
       - "public/data/boubyan-sharia-universe.json"
       - "public/data/egx33-constituents.json"
   schedule:
-    - cron: "*/20 7-12 * * 0-4"
+    - cron: "*/30 7-12 * * 0-4"
   workflow_dispatch:
 
 permissions:
@@ -180,7 +180,7 @@ jobs:
           echo "✅ اتنشر على فرع live"
           if [ ! -f live.json ]; then exit 1; fi
 
-      - name: 🔗 سلسلة الدورة التالية كل 15 دقيقة أثناء الجلسة
+      - name: 🔗 سلسلة الدورة التالية كل 30 دقيقة أثناء الجلسة
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -189,7 +189,7 @@ jobs:
           inDays=$([ "$D" -eq 7 ] || ([ "$D" -ge 1 ] && [ "$D" -le 4 ]) && echo yes || echo no)
           inHours=$([ "${HH#0}" -ge 7 ] && [ "${HH#0}" -lt 13 ] && echo yes || echo no)
           if [ "$inDays" = "yes" ] && [ "$inHours" = "yes" ]; then
-            WAIT=$(( 900 - $(date +%s) % 900 + 10 )); echo "🕒 هنرأخر الدورة التالية بعد $WAIT ثانية"; sleep $WAIT
+            WAIT=$(( 1800 - $(date +%s) % 1800 + 10 )); echo "🕒 هنرأخر الدورة التالية بعد $WAIT ثانية"; sleep $WAIT
             HH2=$(date +%H); D2=$(date +%u)
             ok2=$([ "$D2" -eq 7 ] || ([ "$D2" -ge 1 ] && [ "$D2" -le 4 ]) && echo yes || echo no)
             ok3=$([ "${HH2#0}" -ge 7 ] && [ "${HH2#0}" -lt 13 ] && echo yes || echo no)
