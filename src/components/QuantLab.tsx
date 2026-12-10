@@ -38,7 +38,7 @@ export default function QuantLab() {
     const held = holdings.map(h => h.t).filter(s => closes[s]);
     if (held.length >= 2) return { syms: held, mode: "محفظتك الفعلية" };
     const ranked = Object.keys(closes).filter(s => shariaSet.has(s)).sort((a, b) => closes[b].length - closes[a].length).slice(0, 15);
-    return { syms: held.length >= 2 ? held : ranked, mode: held.length >= 2 ? "محفظتك الفعلية" : "نموذج عرض لأشهر 15 سهمًا متوافقًا — أضف أسهمك في المحفظة عشان نحللها هي" };
+    return { syms: held.length >= 2 ? held : ranked, mode: held.length >= 2 ? "محفظتك الفعلية" : "نموذج عرض لأسهم مدرجة في أحد المرجعين — أضف أسهمك في المحفظة عشان نحللها هي" };
   }, [closes, holdings, shariaSet]);
 
   const runCorr = () => { setBusy("corr"); setTimeout(() => { setCorr(corrLab(pickSyms.syms, closes, holdings.length >= 2 ? holdings : null, null)); setBusy("") }, 50) };
@@ -73,7 +73,7 @@ export default function QuantLab() {
             <p className="muted small" style={{ marginTop: 6 }}>🟢 ارتباط منخفض = تنويع حقيقي · 🟠 متوسط · 🔴 مرتفع</p>
             {corr.grade && <p className="small" style={{ marginTop: 8 }}>تركيز المحفظة (HHI): <b>{NF(corr.hhi)}</b> · درجة التنويع: <b>{corr.grade}</b></p>}
             {corr.cands.length > 0 && (
-              <p className="small" style={{ marginTop: 8, lineHeight: 2 }}>💡 <b>أسهم شريعة تقلل المخاطر</b> (أقل ارتباط بما تملك): {corr.cands.map((x: any) => (NAMES[x.s] || x.s) + " · " + x.avg.toFixed(2)).join(" · ")}</p>
+              <p className="small" style={{ marginTop: 8, lineHeight: 2 }}>💡 <b>أسهم من المرجعين لتقليل الارتباط</b> (أقل ارتباط بما تملك): {corr.cands.map((x: any) => (NAMES[x.s] || x.s) + " · " + x.avg.toFixed(2)).join(" · ")}</p>
             )}
             <p className="small" style={{ color: "var(--amber)", marginTop: 8 }}>⚠️ الارتباط تاريخي وبيتغير مع الوقت — راجعه دوريًا.</p>
           </div>
