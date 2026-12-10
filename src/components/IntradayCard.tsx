@@ -9,7 +9,7 @@ type Pick = {
   s: string; n: string; p: number; mom: number; vmul: number;
   stop: number; target: number; gap: number; d?: string; sc?: number;
 };
-type Intraday = { t: number; src?: string; list: Pick[] };
+type Intraday = { t: number; src?: string; eligible?: boolean; reason?: string; list: Pick[] };
 
 const URL = RAW(BRANCHES.picks, "intraday.json");
 
@@ -40,7 +40,7 @@ export default function IntradayCard() {
 
   return (
     <div className="card" style={{ borderColor: "rgba(255,180,84,.4)" }}>
-      <h3>⚡ مضاربة الجلسة — دخول وخروج نفس اليوم</h3>
+      <h3>⚡ فرص أثناء الجلسة</h3>
       {state === "loading" && <p className="muted">⏳ جارٍ جلب مرشحي المضاربة من السيرفر…</p>}
       {state === "fail" && (
         <p className="muted">⚠️ تعذر جلب مرشحي المضاربة — لا توجد توصيات مؤكدة حاليًا.</p>
@@ -48,7 +48,7 @@ export default function IntradayCard() {
       {state === "stale" && (
         <p className="muted">⚠️ آخر بيانات المضاربة أقدم من 30 دقيقة؛ أخفيناها حتى لا تظهر كتوصيات صالحة للتنفيذ.</p>
       )}
-      {state === "empty" && <p className="muted">مفيش مرشح مضاربة قوي دلوقتي — الانتظار أحسن من الدخول القسري.</p>}
+      {state === "empty" && <p className="muted">{data?.eligible === false ? (data.reason || "تم إيقاف إشارات المضاربة حتى تتوفر شموع لحظية موثقة.") : "مفيش مرشح مضاربة قوي دلوقتي — الانتظار أحسن من الدخول القسري."}</p>}
       {state === "ok" && data && (
         <>
           <div className="row-between">
