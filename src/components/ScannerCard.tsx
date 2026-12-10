@@ -52,15 +52,7 @@ export default function ScannerCard() {
         const c = cachedJSON<Hist>(HIST_URL);
         if (c) { h = c.j; historyStale = true; }
       }
-      const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-      const Q: Record<string, Quote> = {};
-      (live?.quotes || []).forEach((q) => {
-        const ts = Date.parse(q.quote_timestamp || q.last_trade_time || q.updated_at || q.timestamp || "");
-        const age = (Date.now() - ts) / 60000;
-        if (q.ticker && q.price && Number.isFinite(ts) && age >= -2 && age <= 40 && (q.trade_date || "").slice(0, 10) === cairoToday) Q[q.ticker] = q;
-      });
-      const freshLive = Object.keys(Q).length > 0;
-      setStale(historyStale || !freshLive);
+      setStale(true);
 
       const out: Row[] = [];
       const stocks = h?.stocks || {};
@@ -69,23 +61,15 @@ export default function ScannerCard() {
         if (arr.length < 60) continue;
         const last = arr[arr.length - 1];
         const prev = arr.length > 1 ? arr[arr.length - 2] : last;
-        let price = last.c, o = last.o, hi = last.h, lo = last.l, vol = last.v || 0;
-        const td = Q[sym];
-        if (td && td.price && td.trade_date !== (last.d || null)) {
-          price = td.price;
-          o = td.open ?? price;
-          hi = td.high ?? Math.max(price, last.c);
-          lo = td.low ?? Math.min(price, last.c);
-          vol = td.volume ?? 0;
-        }
+        const price = last.c;
         const chg = prev.c ? ((price - prev.c) / prev.c) * 100 : 0;
         try {
-          const v = analyze([...arr.slice(0, -1), { d: null, o, h: hi, l: lo, c: price, v: vol }]);
+          const v = analyze(arr);
           if (!v) continue;
           out.push({
             sym, name: NAMES[sym] || sym, price, chg,
             rec: v.rec, cls: v.cls, sc: v.sc, stop: v.stop, t1: v.t1, risk: v.risk,
-            sharia: shariaSet.has(sym), boubyan: boubyanSet.has(sym), egx33: egx33Set.has(sym), stale: !freshLive,
+            sharia: shariaSet.has(sym), boubyan: boubyanSet.has(sym), egx33: egx33Set.has(sym), stale: true,
           });
         } catch {}
       }
