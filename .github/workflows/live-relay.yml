@@ -55,11 +55,11 @@ jobs:
           const SYMS=[...new Set([...boubyan.entries.map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
           if(!SYMS.length)throw new Error("No published Sharia reference symbols loaded");
           if(!rows||!rows.length){console.log("❌ Mansa ما رجّعش أسعار (http="+code+")");process.exit(1)}
-          const quotes=rows.map(r=>{const t=String(pick(r,["ticker","symbol","canonical_symbol"])||"").toUpperCase();return {ticker:t,name:(r.name||null),price:pick(r,["close","price","last_price","current_price"]),change_percent:pick(r,["change_percentage","change_pct","changePercent"]),volume:pick(r,["volume","vol"]),open:pick(r,["open"]),high:pick(r,["high"]),low:pick(r,["low"]),trade_date:pick(r,["trade_date","date"])}}).filter(q=>q.ticker&&q.price>0&&SYMS.indexOf(q.ticker)>=0);
+          const quotes=rows.map(r=>{const t=String(pick(r,["ticker","symbol","canonical_symbol"])||"").toUpperCase();return {ticker:t,name:(r.name||null),price:pick(r,["price","last_price","current_price","close"]),change_percent:pick(r,["change_percentage","change_pct","changePercent"]),volume:pick(r,["volume","vol"]),open:pick(r,["open"]),high:pick(r,["high"]),low:pick(r,["low"]),trade_date:pick(r,["trade_date","date"]),quote_timestamp:pick(r,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])}}).filter(q=>q.ticker&&q.price>0&&SYMS.indexOf(q.ticker)>=0);
           if(!quotes.length){console.log("❌ مفيش أي سهم من قائمة التطبيق في رد Mansa");process.exit(1)}
           /* 💡 Mansa change_pct = (price-open)/open — اتأكدنا من 38 سهم → نحسب الافتتاح الناقص منه */
           let dOpen=0;quotes.forEach(q=>{if(!(q.open>0)&&q.change_percent!=null&&q.price>0){q.open=Math.round(q.price/(1+q.change_percent/100)*100)/100;dOpen++}});
-          fs.writeFileSync("live.json",JSON.stringify({t:Date.now(),src:"mansa",quotes:quotes,idx:null}));
+          fs.writeFileSync("live.json",JSON.stringify({schemaVersion:2,t:Date.now(),retrieved_at:new Date().toISOString(),src:"mansa",quotes:quotes,idx:null}));
           console.log("✅ Mansa: "+quotes.length+" سهم (من "+rows.length+") + اتحسب افتتاح "+dOpen+" سهم → live.json");
           MANSA_EOF
           node mansa_live.js
@@ -87,7 +87,7 @@ jobs:
           if(A.egx30)j.idx=A.egx30;
           const rest={};Object.keys(A).forEach(k=>{if(k!=="egx30")rest[k]=A[k]});
           if(Object.keys(rest).length)j.idxA=rest;
-          fs.writeFileSync("live.json",JSON.stringify(j));
+          j.schemaVersion=2;j.retrieved_at=new Date().toISOString();fs.writeFileSync("live.json",JSON.stringify(j));
           console.log("✅ idx="+(j.idx?"EGX30":"none")+" · idxA keys: "+Object.keys(j.idxA||{}).join(","));
           IXALL_EOF
           node idxall_build.js || echo "⚠️ بناء المؤشرات فشل"
@@ -139,8 +139,8 @@ jobs:
           let added=0;
           add.forEach(oq=>{
           const t=String(pick(oq,["ticker","symbol"])||"").toUpperCase();if(!t||have[t])return;
-          const price=pick(oq,["price","close","last_price"]);
-          if(price>0){j.quotes.push({ticker:t,name:(oq.name||null),price:price,change_percent:pick(oq,["change_percent","changePercent","change_percentage"]),volume:pick(oq,["volume","vol"]),open:pick(oq,["open"]),high:pick(oq,["high"]),low:pick(oq,["low"]),trade_date:pick(oq,["trade_date","date"])});have[t]=1;added++}
+          const price=pick(oq,["price","last_price","close"]);
+          if(price>0){j.quotes.push({ticker:t,name:(oq.name||null),price:price,change_percent:pick(oq,["change_percent","changePercent","change_percentage"]),volume:pick(oq,["volume","vol"]),open:pick(oq,["open"]),high:pick(oq,["high"]),low:pick(oq,["low"]),trade_date:pick(oq,["trade_date","date"]),quote_timestamp:pick(oq,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])});have[t]=1;added++}
           });
           fs.writeFileSync("live.json",JSON.stringify(j));
           console.log("🩻 oanor مكمل: اتضاف "+added+" سهم");
