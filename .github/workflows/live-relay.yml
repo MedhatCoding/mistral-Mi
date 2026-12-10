@@ -3,7 +3,10 @@ name: 🤖 تحديث دوري لأسعار EGX
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/live-relay.yml"]
+    paths:
+      - ".github/workflows/live-relay.yml"
+      - "public/data/boubyan-sharia-universe.json"
+      - "public/data/egx33-constituents.json"
   schedule:
     - cron: "*/20 7-12 * * 0-4"
   workflow_dispatch:
@@ -45,7 +48,12 @@ jobs:
           const rows2=(raw2&&raw2.data&&Array.isArray(raw2.data))?raw2.data:((raw2&&Array.isArray(raw2))?raw2:null);
           const rows=rows0?(rows2?rows0.concat(rows2):rows0):null;
           const pick=(o,keys)=>{for(const k of keys){if(o[k]!=null)return o[k]}return null};
-          const SYMS="ABUK ACGC ADIB AMOC ARCC ATQA CIEB CIRA CLHO COMI EAST EFID EFIH EGAL EGAS EGCH EGTS ELKA EMFD ETEL ETRS FAIT FAITA FWRY GBCO GOUR HDBK HRHO ICFC IFAP ISPH JUFO LCSW MASR MBSC MCQE MFPC MNHD MPCI MPCO MTIE OCDI OLFI ORAS ORHD ORWE PHDC POUL RACC RMDA SAUD SKPC SWDY TAQA TMGH".split(" ");
+          const boubyan=JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json","utf8"));
+          const egx33=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));
+          if(!Array.isArray(boubyan.entries)||boubyan.totalCompanies!==boubyan.entries.length||boubyan.entries.length<80)throw new Error("Boubyan reference snapshot failed validation");
+          if(!Array.isArray(egx33.constituents)||egx33.securityCount!==egx33.constituents.length||egx33.constituents.length<10)throw new Error("EGX33 reference snapshot failed validation");
+          const SYMS=[...new Set([...boubyan.entries.map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
+          if(!SYMS.length)throw new Error("No published Sharia reference symbols loaded");
           if(!rows||!rows.length){console.log("❌ Mansa ما رجّعش أسعار (http="+code+")");process.exit(1)}
           const quotes=rows.map(r=>{const t=String(pick(r,["ticker","symbol","canonical_symbol"])||"").toUpperCase();return {ticker:t,name:(r.name||null),price:pick(r,["close","price","last_price","current_price"]),change_percent:pick(r,["change_percentage","change_pct","changePercent"]),volume:pick(r,["volume","vol"]),open:pick(r,["open"]),high:pick(r,["high"]),low:pick(r,["low"]),trade_date:pick(r,["trade_date","date"])}}).filter(q=>q.ticker&&q.price>0&&SYMS.indexOf(q.ticker)>=0);
           if(!quotes.length){console.log("❌ مفيش أي سهم من قائمة التطبيق في رد Mansa");process.exit(1)}
@@ -92,7 +100,12 @@ jobs:
           cat > need_patch.js <<'PATCH_EOF'
           const fs=require("fs");
           const j=JSON.parse(fs.readFileSync("live.json","utf8"));
-          const SYMS="ABUK ACGC ADIB AMOC ARCC ATQA CIEB CIRA CLHO COMI EAST EFID EFIH EGAL EGAS EGCH EGTS ELKA EMFD ETEL ETRS FAIT FAITA FWRY GBCO GOUR HDBK HRHO ICFC IFAP ISPH JUFO LCSW MASR MBSC MCQE MFPC MNHD MPCI MPCO MTIE OCDI OLFI ORAS ORHD ORWE PHDC POUL RACC RMDA SAUD SKPC SWDY TAQA TMGH".split(" ");
+          const boubyan=JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json","utf8"));
+          const egx33=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));
+          if(!Array.isArray(boubyan.entries)||boubyan.totalCompanies!==boubyan.entries.length||boubyan.entries.length<80)throw new Error("Boubyan reference snapshot failed validation");
+          if(!Array.isArray(egx33.constituents)||egx33.securityCount!==egx33.constituents.length||egx33.constituents.length<10)throw new Error("EGX33 reference snapshot failed validation");
+          const SYMS=[...new Set([...boubyan.entries.map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
+          if(!SYMS.length)throw new Error("No published Sharia reference symbols loaded");
           const have={};(j.quotes||[]).forEach(q=>{have[q.ticker]=q});
           const need=SYMS.filter(s=>!have[s]);
           fs.writeFileSync("/tmp/need.txt",need.join(","));
