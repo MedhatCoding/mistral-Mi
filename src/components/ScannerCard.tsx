@@ -40,7 +40,6 @@ export default function ScannerCard() {
     try {
       const hist = await fetchJSON<Hist>(HIST_URL, 30000);
       let h = hist;
-      let historyStale = false;
       if (!h || !h.stocks) {
         const c = cachedJSON<Hist>(HIST_URL);
         if (c) h = c.j;
