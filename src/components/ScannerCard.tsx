@@ -12,11 +12,9 @@ import { RAW, BRANCHES } from "@/lib/repo";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
 type Hist = { t?: number; stocks?: Record<string, Candle[]> };
-type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null; quote_timestamp?: string | null; timestamp?: string | null; updated_at?: string | null; last_trade_time?: string | null };
-type Live = { t: number; quotes: Quote[] };
+type Hist = { t?: number; stocks?: Record<string, Candle[]> };
 
 const HIST_URL = RAW(BRANCHES.hist, "hist.json");
-const LIVE_URL = RAW(BRANCHES.live, "live.json");
 
 const toCandles = (raw: Candle[] | undefined) =>
   (raw || []).filter((c) => c && c.c > 0).map((c) => ({
@@ -50,7 +48,7 @@ export default function ScannerCard() {
       let historyStale = false;
       if (!h || !h.stocks) {
         const c = cachedJSON<Hist>(HIST_URL);
-        if (c) { h = c.j; historyStale = true; }
+        if (c) h = c.j;
       }
       setStale(true);
 
@@ -69,7 +67,7 @@ export default function ScannerCard() {
           out.push({
             sym, name: NAMES[sym] || sym, price, chg,
             rec: v.rec, cls: v.cls, sc: v.sc, stop: v.stop, t1: v.t1, risk: v.risk,
-            sharia: shariaSet.has(sym), boubyan: boubyanSet.has(sym), egx33: egx33Set.has(sym), stale: true,
+            sharia: shariaSet.has(sym), boubyan: boubyanSet.has(sym), egx33: egx33Set.has(sym)
           });
         } catch {}
       }
