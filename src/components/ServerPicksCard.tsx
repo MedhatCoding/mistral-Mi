@@ -14,6 +14,14 @@ export type SPick = {
 export type Picks = { t: number; src?: string; recommendationType?: string; priceSource?: string; historyAsOf?: string | null; swingBuys?: SPick[]; swingSells?: SPick[]; intradayEnabled?: boolean; buys: SPick[]; sells: SPick[] };
 
 const URL = RAW(BRANCHES.picks, "picks.json");
+const dataAge = (p?: Picks | null) => {
+  if (!p?.t) return Number.POSITIVE_INFINITY;
+  if (p.recommendationType === "end_of_day_and_swing") {
+    const sessionEnd = p.historyAsOf ? Date.parse(p.historyAsOf + "T23:59:59+02:00") : NaN;
+    return Number.isFinite(sessionEnd) ? Date.now() - sessionEnd : Number.POSITIVE_INFINITY;
+  }
+  return Date.now() - p.t;
+};
 
 const rec = (x: SPick) => {
   const c = x.cls || (x.pr && x.pr.indexOf("قوي") > -1 ? "rec-strongbuy" : "rec-buy");
@@ -49,13 +57,11 @@ export default function ServerPicksCard() {
     const load = async () => {
       const j = await fetchJSON<Picks>(URL, 15000);
       if (!alive) return;
-      const maxAge = j?.recommendationType === "end_of_day_and_swing" ? 96 * 60 * 60 * 1000 : 30 * 60 * 1000;
-      if (j && j.t && Date.now() - j.t >= 0 && Date.now() - j.t <= maxAge) { setData(j); setStale(false); setState("ok"); }
+      if (j && dataAge(j) >= 0 && dataAge(j) <= 7 * 24 * 60 * 60 * 1000) { setData(j); setStale(false); setState("ok"); }
       else if (j && j.t) { setData(null); setStale(true); setState("stale"); }
       else {
         const c = cachedJSON<Picks>(URL);
-        const cachedAge = c?.j?.recommendationType === "end_of_day_and_swing" ? 96 * 60 * 60 * 1000 : 30 * 60 * 1000;
-        if (c && c.j?.t && Date.now() - c.j.t >= 0 && Date.now() - c.j.t <= cachedAge) { setData(c.j); setStale(true); setState("ok"); }
+        if (c && dataAge(c.j) >= 0 && dataAge(c.j) <= 7 * 24 * 60 * 60 * 1000) { setData(c.j); setStale(true); setState("ok"); }
         else if (c) { setData(null); setStale(true); setState("stale"); }
         else setState("fail");
       }
@@ -76,7 +82,7 @@ export default function ServerPicksCard() {
         <p className="muted small">⚠️ لا توجد توصيات من السيرفر حاليًا.</p>
       )}
       {state === "stale" && (
-        <p className="muted small">⚠️ آخر توصيات السيرفر أقدم من 30 دقيقة؛ أخفيناها حتى لا تظهر كفرص قابلة للتنفيذ.</p>
+        <p className="muted small">⚠️ بيانات التوصيات تجاوزت فترة صلاحيتها؛ أخفيناها.</p>
       )}
       {state === "ok" && data && (
         <>
