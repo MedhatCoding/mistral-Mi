@@ -34,5 +34,9 @@ jobs:
           node-version: "20"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Run data validation tests
+        run: |
+          node scripts/market-data.test.js
+          node scripts/recommendation-types.test.js
       - name: Build Next.js application
         run: npm run build
