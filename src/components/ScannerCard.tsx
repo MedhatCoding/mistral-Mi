@@ -1,7 +1,7 @@
 "use client";
 
 /* كارت فحص السوق — بمحرك التحليل الفني نفسه (src/lib/engine.js)
-   البيانات: hist.json (تاريخ كامل) + live.json (دمج سعر الجلسة) + الشريعة */
+   البيانات: hist.json + live.json + عضوية المرجعين المنشورين بصورة مستقلة */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { analyze } from "@/lib/engine";
@@ -27,11 +27,11 @@ const toCandles = (raw: Candle[] | undefined) =>
 type Row = {
   sym: string; name: string; price: number; chg: number;
   rec?: string; cls?: string; sc?: number; stop?: number; t1?: number; risk?: string;
-  sharia: boolean; stale?: boolean;
+  sharia: boolean; boubyan: boolean; egx33: boolean; stale?: boolean;
 };
 
 export default function ScannerCard() {
-  const { shariaSet } = useShariaReferences();
+  const { shariaSet, boubyanSet, egx33Set } = useShariaReferences();
   const [rows, setRows] = useState<Row[]>([]);
   const [state, setState] = useState<"loading" | "ok" | "fail">("loading");
   const [at, setAt] = useState(0);
@@ -80,7 +80,7 @@ export default function ScannerCard() {
           out.push({
             sym, name: NAMES[sym] || sym, price, chg,
             rec: v.rec, cls: v.cls, sc: v.sc, stop: v.stop, t1: v.t1, risk: v.risk,
-            sharia: shariaSet.has(sym), stale: !freshLive,
+            sharia: shariaSet.has(sym), boubyan: boubyanSet.has(sym), egx33: egx33Set.has(sym), stale: !freshLive,
           });
         } catch {}
       }
@@ -93,7 +93,7 @@ export default function ScannerCard() {
     } finally {
       setBusy(false);
     }
-  }, [shariaSet]);
+  }, [shariaSet, boubyanSet, egx33Set]);
 
   useEffect(() => { run(); }, [run]);
 
@@ -111,7 +111,7 @@ export default function ScannerCard() {
         <>
           <div className="row" style={{ margin: "8px 0" }}>
             <label className="small muted">
-              <input type="checkbox" checked={onlySharia} onChange={(e) => setOnlySharia(e.target.checked)} /> الأسهم المتوافقة مع الشريعة فقط ({rows.filter((r) => r.sharia).length} من {rows.length})
+              <input type="checkbox" checked={onlySharia} onChange={(e) => setOnlySharia(e.target.checked)} /> الأسهم الموجودة في أحد المرجعين فقط ({rows.filter((r) => r.sharia).length} من {rows.length})
             </label>
             <button className="btn mini" onClick={run} disabled={busy}>{busy ? "⏳…" : "🔄 إعادة الفحص"}</button>
           </div>
@@ -120,7 +120,7 @@ export default function ScannerCard() {
             <tbody>
               {shown.slice(0, 40).map((r) => (
                 <tr key={r.sym}>
-                  <td><b>{r.sym}</b> <span className="muted small">{r.name}</span>{r.sharia && <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>شريعة</span>}</td>
+                  <td><b>{r.sym}</b> <span className="muted small">{r.name}</span>{r.boubyan && <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>بويبيان</span>}{r.egx33 && <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>EGX33</span>}</td>
                   <td style={{ color: (r.cls || "").indexOf("sell") > -1 ? "var(--red)" : (r.cls || "").indexOf("hold") > -1 ? "var(--amber)" : "var(--green)" }}>{r.rec}</td>
                   <td className="num">{r.price} (<span style={{ color: r.chg >= 0 ? "var(--green)" : "var(--red)" }}>{r.chg >= 0 ? "+" : ""}{r.chg.toFixed(2)}%</span>)</td>
                   <td className="num">{r.t1 ?? "—"}</td>
