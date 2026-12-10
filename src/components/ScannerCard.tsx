@@ -12,7 +12,6 @@ import { RAW, BRANCHES } from "@/lib/repo";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
 type Hist = { t?: number; stocks?: Record<string, Candle[]> };
-type Hist = { t?: number; stocks?: Record<string, Candle[]> };
 
 const HIST_URL = RAW(BRANCHES.hist, "hist.json");
 
@@ -25,7 +24,7 @@ const toCandles = (raw: Candle[] | undefined) =>
 type Row = {
   sym: string; name: string; price: number; chg: number;
   rec?: string; cls?: string; sc?: number; stop?: number; t1?: number; risk?: string;
-  sharia: boolean; boubyan: boolean; egx33: boolean; stale?: boolean;
+  sharia: boolean; boubyan: boolean; egx33: boolean;
 };
 
 export default function ScannerCard() {
@@ -33,24 +32,19 @@ export default function ScannerCard() {
   const [rows, setRows] = useState<Row[]>([]);
   const [state, setState] = useState<"loading" | "ok" | "fail">("loading");
   const [at, setAt] = useState(0);
-  const [stale, setStale] = useState(false);
   const [onlySharia, setOnlySharia] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const run = useCallback(async () => {
     setBusy(true);
     try {
-      const [hist, live] = await Promise.all([
-        fetchJSON<Hist>(HIST_URL, 30000),
-        fetchJSON<Live>(LIVE_URL, 10000),
-      ]);
+      const hist = await fetchJSON<Hist>(HIST_URL, 30000);
       let h = hist;
       let historyStale = false;
       if (!h || !h.stocks) {
         const c = cachedJSON<Hist>(HIST_URL);
         if (c) h = c.j;
       }
-      setStale(true);
 
       const out: Row[] = [];
       const stocks = h?.stocks || {};
