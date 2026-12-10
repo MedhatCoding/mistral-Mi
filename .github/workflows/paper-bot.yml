@@ -72,8 +72,10 @@ jobs:
           const w=readJSON('paper.json',null)||{};
           if(typeof w.cash!=="number"){w.cash=100000;w.start=100000;w.pos=[];w.hist=[];w.curve=[];w.day=""}
           if(!Array.isArray(w.pos))w.pos=[];if(!Array.isArray(w.hist))w.hist=[];if(!Array.isArray(w.curve))w.curve=[];
+          const liveFresh=!!(live&&Number.isFinite(live.t)&&Date.now()-live.t>=0&&Date.now()-live.t<=30*60*1000);
           const Q={};
-          if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(q){if(q&&q.ticker&&q.price!=null)Q[q.ticker]=+q.price});
+          if(liveFresh&&Array.isArray(live.quotes))live.quotes.forEach(function(q){if(q&&q.ticker&&q.price>0)Q[q.ticker]=+q.price});
+          if(!liveFresh)console.log('⚠️ لقطة الأسعار أقدم من 30 دقيقة — لن تُستخدم لتفعيل وقف أو هدف.');
           const today=new Date().toISOString().slice(0,10);
           const acted=[];
           /* 1) البيع عند الهدف أو الوقف باستخدام لقطة سعر حديثة */
@@ -95,7 +97,7 @@ jobs:
           const MAXPOS=5;
           const held={};w.pos.forEach(function(p){held[p.s]=1});
           const cands=[];
-          const pkFresh=picks&&picks.t&&(Date.now()-picks.t<30*60*1000)&&Array.isArray(picks.buys);
+          const pkFresh=picks&&Number.isFinite(picks.t)&&Date.now()-picks.t>=0&&(Date.now()-picks.t<30*60*1000)&&Array.isArray(picks.buys);
           if(pkFresh){
             picks.buys.forEach(function(x){
               if(!x||!x.s||!(+x.p>0))return;
