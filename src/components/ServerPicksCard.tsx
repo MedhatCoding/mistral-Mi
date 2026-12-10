@@ -11,7 +11,7 @@ export type SPick = {
   stop?: number; t1?: number; sup?: number | null; res?: number | null;
   risk?: string; bt?: { d: string; sc: number } | null;
 };
-export type Picks = { t: number; src?: string; recommendationType?: string; priceSource?: string; historyAsOf?: number | null; intradayEnabled?: boolean; buys: SPick[]; sells: SPick[] };
+export type Picks = { t: number; src?: string; recommendationType?: string; priceSource?: string; historyAsOf?: string | null; swingBuys?: SPick[]; swingSells?: SPick[]; intradayEnabled?: boolean; buys: SPick[]; sells: SPick[] };
 
 const URL = RAW(BRANCHES.picks, "picks.json");
 
@@ -49,12 +49,12 @@ export default function ServerPicksCard() {
     const load = async () => {
       const j = await fetchJSON<Picks>(URL, 15000);
       if (!alive) return;
-      const maxAge = j?.recommendationType === "end_of_day_and_swing" ? 36 * 60 * 60 * 1000 : 30 * 60 * 1000;
+      const maxAge = j?.recommendationType === "end_of_day_and_swing" ? 96 * 60 * 60 * 1000 : 30 * 60 * 1000;
       if (j && j.t && Date.now() - j.t >= 0 && Date.now() - j.t <= maxAge) { setData(j); setStale(false); setState("ok"); }
       else if (j && j.t) { setData(null); setStale(true); setState("stale"); }
       else {
         const c = cachedJSON<Picks>(URL);
-        const cachedAge = c?.j?.recommendationType === "end_of_day_and_swing" ? 36 * 60 * 60 * 1000 : 30 * 60 * 1000;
+        const cachedAge = c?.j?.recommendationType === "end_of_day_and_swing" ? 96 * 60 * 60 * 1000 : 30 * 60 * 1000;
         if (c && c.j?.t && Date.now() - c.j.t >= 0 && Date.now() - c.j.t <= cachedAge) { setData(c.j); setStale(true); setState("ok"); }
         else if (c) { setData(null); setStale(true); setState("stale"); }
         else setState("fail");
@@ -80,17 +80,29 @@ export default function ServerPicksCard() {
       )}
       {state === "ok" && data && (
         <>
-          <p className="muted small">هذه توصيات مبنية على آخر شموع يومية مكتملة، وليست إشارات لحظية. {data.historyAsOf ? "مرجع تحديث التاريخ: " + new Date(data.historyAsOf).toLocaleString("ar-EG") : ""}</p>
+          <p className="muted small">هذه توصيات مبنية على آخر شموع يومية مكتملة، وليست إشارات لحظية. {data.historyAsOf ? "مرجع تحديث التاريخ: " + data.historyAsOf : ""}</p>
           {stale && <p className="muted small">⚠️ السيرفر مش رد — دي آخر نسخة محفوظة ({timeAgoAr(data.t)})</p>}
           <h4 style={{ color: "var(--green)", margin: "8px 0" }}>🟢 فرص الشراء ({data.buys?.length || 0})</h4>
           <div className="grid3">
             {(data.buys || []).map((x) => <PickCard key={x.s} x={x} />)}
             {!data.buys?.length && <p className="muted small">مفيش فرص شراء قوية دلوقتي.</p>}
           </div>
+          {(data.swingBuys || []).length > 0 && (
+            <>
+              <h4 style={{ color: "var(--green)", margin: "14px 0 8px" }}>📈 فرص الاتجاه المتوسط (120 جلسة فأكثر)</h4>
+              <div className="grid3">{(data.swingBuys || []).map((x) => <PickCard key={"swing-" + x.s} x={x} />)}</div>
+            </>
+          )}
           {(data.sells || []).length > 0 && (
             <>
               <h4 style={{ color: "var(--red)", margin: "12px 0 8px" }}>🔴 تحذيرات البيع ({data.sells.length})</h4>
               <div className="grid3">{data.sells.map((x) => <PickCard key={x.s} x={x} />)}</div>
+            </>
+          )}
+          {(data.swingSells || []).length > 0 && (
+            <>
+              <h4 style={{ color: "var(--red)", margin: "12px 0 8px" }}>⚠️ تحذيرات الاتجاه المتوسط</h4>
+              <div className="grid3">{(data.swingSells || []).map((x) => <PickCard key={"swing-sell-" + x.s} x={x} />)}</div>
             </>
           )}
         </>
