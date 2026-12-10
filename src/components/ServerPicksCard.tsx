@@ -54,7 +54,8 @@ export default function ServerPicksCard() {
       else if (j && j.t) { setData(null); setStale(true); setState("stale"); }
       else {
         const c = cachedJSON<Picks>(URL);
-        const cachedAge = c?.j?.recommendationType === "end_of_day_and_swing" ? 36 * 60 * 60 * 1000 : 30 * 60 * 1000;\n        if (c && c.j?.t && Date.now() - c.j.t >= 0 && Date.now() - c.j.t <= cachedAge) { setData(c.j); setStale(true); setState("ok"); }
+        const cachedAge = c?.j?.recommendationType === "end_of_day_and_swing" ? 36 * 60 * 60 * 1000 : 30 * 60 * 1000;
+        if (c && c.j?.t && Date.now() - c.j.t >= 0 && Date.now() - c.j.t <= cachedAge) { setData(c.j); setStale(true); setState("ok"); }
         else if (c) { setData(null); setStale(true); setState("stale"); }
         else setState("fail");
       }
@@ -79,7 +80,8 @@ export default function ServerPicksCard() {
       )}
       {state === "ok" && data && (
         <>
-          <p className="muted small">هذه توصيات مبنية على آخر شموع يومية مكتملة، وليست إشارات لحظية. {data.historyAsOf ? "مرجع تحديث التاريخ: " + new Date(data.historyAsOf).toLocaleString("ar-EG") : ""}</p>\n          {stale && <p className="muted small">⚠️ السيرفر مش رد — دي آخر نسخة محفوظة ({timeAgoAr(data.t)})</p>}
+          <p className="muted small">هذه توصيات مبنية على آخر شموع يومية مكتملة، وليست إشارات لحظية. {data.historyAsOf ? "مرجع تحديث التاريخ: " + new Date(data.historyAsOf).toLocaleString("ar-EG") : ""}</p>
+          {stale && <p className="muted small">⚠️ السيرفر مش رد — دي آخر نسخة محفوظة ({timeAgoAr(data.t)})</p>}
           <h4 style={{ color: "var(--green)", margin: "8px 0" }}>🟢 فرص الشراء ({data.buys?.length || 0})</h4>
           <div className="grid3">
             {(data.buys || []).map((x) => <PickCard key={x.s} x={x} />)}
