@@ -111,8 +111,9 @@ jobs:
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null),hist=readJSON('hist.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش موجودة');process.exit(1)}
+          const liveFresh=!!(live&&Number.isFinite(live.t)&&Date.now()-live.t>=0&&Date.now()-live.t<=30*60*1000);
           const Q={};
-          if(live&&live.t&&Array.isArray(live.quotes))live.quotes.forEach(function(q){if(q&&q.ticker&&q.price!=null)Q[q.ticker]={price:q.price,chg:(q.change_percent!=null?q.change_percent:0),vol:(q.volume!=null?q.volume:null),open:(q.open!=null?q.open:null),high:(q.high!=null?q.high:null),low:(q.low!=null?q.low:null),td:(q.trade_date||null)}});
+          if(liveFresh&&Array.isArray(live.quotes))live.quotes.forEach(function(q){if(q&&q.ticker&&q.price>0)Q[q.ticker]={price:q.price,chg:(q.change_percent!=null?q.change_percent:0),vol:(q.volume!=null?q.volume:null),open:(q.open!=null?q.open:null),high:(q.high!=null?q.high:null),low:(q.low!=null?q.low:null),td:(q.trade_date||null)}});
           const res=[];
           Object.keys(hist.stocks).forEach(function(sym){
             const raw=hist.stocks[sym]||[];
@@ -126,10 +127,10 @@ jobs:
               const nv=analyze(arrL);if(nv)v=nv;
               prev=price;price=q.price;chg=(q.chg!=null?q.chg:chg);if(q.vol)vol=q.vol;
             }
-            res.push({sym:sym,name:(NAMES[sym]||sym),price:price,prev:prev,chg:chg,vol:vol,v:v,sh:SHARIA.includes(sym),arr:arr});
+            res.push({sym:sym,name:(NAMES[sym]||sym),price:price,prev:prev,chg:chg,vol:vol,v:v,sh:SHARIA.includes(sym),freshQuote:!!(q&&q.price>0),arr:arr});
           });
           /* نفس محرك التطبيق: الشريعة فقط ☪️ · عتبة شراء sc>=2 · أفضل 3 + أعلى 6 تحذيرات · فلتر سيولة مليون ج.م */
-          const liq=res.filter(function(r){return r.vol==null||r.price*r.vol>=1000000});
+          const liq=res.filter(function(r){return r.freshQuote&&(r.vol==null||r.price*r.vol>=1000000)});
           const buys=liq.filter(function(r){return r.sh&&r.v.sc>=2}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,3);
           const bs={};buys.forEach(function(b){bs[b.sym]=1});
           const sells=liq.filter(function(r){return r.sh&&r.v.sc<=-1.5}).sort(function(a,b){return a.v.sc-b.v.sc}).filter(function(r){return !bs[r.sym]}).slice(0,6);
@@ -188,7 +189,7 @@ jobs:
           intraday.sort(function(a,b){return b.sc-a.sc});
           fs.writeFileSync('intraday.json',JSON.stringify({t:Date.now(),src:'mansa',list:intraday.slice(0,5)}));
           console.log('intraday.json: '+intraday.length+' مرشح');
-          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)})}));
+          fs.writeFileSync('picks.json',JSON.stringify({t:liveFresh&&Object.keys(Q).length?Date.now():0,src:'server',priceSource:liveFresh?'fresh_live':'none',priceSnapshotAt:liveFresh?live.t:null,freshQuoteCount:Object.keys(Q).length,buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)})}));
           console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير (فحص شريعة '+res.filter(function(r){return r.sh}).length+' سهم)');
           PICKS_EOF
           cat engine.js names.js sharia.js picks_body.js > picks.js
