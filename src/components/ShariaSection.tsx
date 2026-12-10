@@ -21,7 +21,7 @@ const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.Number
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
 
 export default function ShariaSection() {
-  const [rows, setRows] = useState<Record<string, { price: number; chg: number }>>({});
+  const [rows, setRows] = useState<Record<string, { price: number; chg: number; live: boolean }>>({});
   const [at, setAt] = useState(0);
   const [stale, setStale] = useState(false);
   const [amount, setAmount] = useState("");
@@ -43,19 +43,19 @@ export default function ShariaSection() {
     const freshLive = !!live?.t && Date.now() - live.t <= 30 * 60 * 1000;
     const LQ: Record<string, Quote> = {};
     (freshLive ? (live?.quotes || []) : []).forEach(q => { if (q.ticker && q.price) LQ[q.ticker] = q });
-    const out: Record<string, { price: number; chg: number }> = {};
+    const out: Record<string, { price: number; chg: number; live: boolean }> = {};
+    const todayCairo = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     Object.keys(stocks).forEach(sym => {
       const arr = (stocks[sym] || []).filter(c => c && c.c > 0);
       if (arr.length < 2) return;
       const last = arr[arr.length - 1];
       const prev = arr[arr.length - 2];
       const q = LQ[sym];
-      let price = last.c;
-      if (q && q.price && q.trade_date !== (last.d || null)) {
-        price = q.price;
-      }
+      const quoteDate = q?.trade_date ? String(q.trade_date).slice(0, 10) : "";
+      const useLive = !!(q && q.price && quoteDate === todayCairo);
+      const price = useLive ? q!.price! : last.c;
       const chg = prev.c ? ((price - prev.c) / prev.c) * 100 : 0;
-      out[sym] = { price, chg };
+      out[sym] = { price, chg, live: useLive };
     });
     setRows(out); setAt(freshLive ? live!.t! : (hist?.t || 0));
     setStale(!freshLive);
@@ -217,8 +217,8 @@ export default function ShariaSection() {
                   <td><b>{item.companyName || item.ticker || "—"}</b></td>
                   <td className="num">{item.ticker || "—"}</td>
                   <td>{source}</td>
-                  <td className="num">{quote ? NF(quote.price) : "—"}</td>
-                  <td className="num" style={{ color: quote && quote.chg >= 0 ? "var(--green)" : "var(--red)" }}>{quote ? PCT(quote.chg) : "—"}</td>
+                  <td className="num">{quote ? NF(quote.price) + (quote.live ? "" : " (إغلاق تاريخي)") : "—"}</td>
+                  <td className="num" style={{ color: quote && quote.chg >= 0 ? "var(--green)" : "var(--red)" }}>{quote ? PCT(quote.chg) + (quote.live ? "" : " تاريخي") : "—"}</td>
                 </tr>;
               })}
             </tbody>
