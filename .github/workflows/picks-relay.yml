@@ -66,7 +66,7 @@ jobs:
             rep.ok=rep.covered.length===SHARIA.length;
             const quotes=rows.map(r=>{
               const t=String(pick(r,['ticker','symbol','canonical_symbol'])||'').toUpperCase();
-              return {ticker:t,price:pick(r,['close','price','last_price','current_price']),change_percent:pick(r,['change_percentage','change_pct','changePercent']),volume:pick(r,['volume','vol']),open:pick(r,['open']),high:pick(r,['high']),low:pick(r,['low']),trade_date:pick(r,['trade_date','date'])};
+              return {ticker:t,price:pick(r,['price','last_price','current_price','close']),change_percent:pick(r,['change_percentage','change_pct','changePercent']),volume:pick(r,['volume','vol']),open:pick(r,['open']),high:pick(r,['high']),low:pick(r,['low']),trade_date:pick(r,['trade_date','date']),quote_timestamp:pick(r,['quote_timestamp','last_trade_time','as_of','updated_at','timestamp','datetime','time'])};
             }).filter(q=>q.ticker&&q.price>0);
             quotes.forEach(function(q){if(!(q.open>0)&&q.change_percent!=null&&q.price>0){q.open=Math.round(q.price/(1+q.change_percent/100)*100)/100}});
             if(quotes.length){fs.writeFileSync('live.json',JSON.stringify({t:Date.now(),src:'mansa',quotes:quotes}));}
@@ -111,9 +111,17 @@ jobs:
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null),hist=readJSON('hist.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش موجودة');process.exit(1)}
-          const liveFresh=!!(live&&Number.isFinite(live.t)&&Date.now()-live.t>=0&&Date.now()-live.t<=30*60*1000);
+          const cairoToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
           const Q={};
-          if(liveFresh&&Array.isArray(live.quotes))live.quotes.forEach(function(q){if(q&&q.ticker&&q.price>0)Q[q.ticker]={price:q.price,chg:(q.change_percent!=null?q.change_percent:0),vol:(q.volume!=null?q.volume:null),open:(q.open!=null?q.open:null),high:(q.high!=null?q.high:null),low:(q.low!=null?q.low:null),td:(q.trade_date||null)}});
+          if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(q){
+            if(!q||!q.ticker||!(+q.price>0))return;
+            const ts=Date.parse(q.quote_timestamp||q.last_trade_time||q.as_of||q.updated_at||q.timestamp||q.datetime||q.time||'');
+            const age=(Date.now()-ts)/60000;
+            const td=String(q.trade_date||'').slice(0,10);
+            if(!Number.isFinite(ts)||age< -2||age>40||td!==cairoToday)return;
+            Q[q.ticker]={price:+q.price,chg:(q.change_percent!=null?+q.change_percent:0),vol:(q.volume!=null?+q.volume:null),open:(q.open!=null?+q.open:null),high:(q.high!=null?+q.high:null),low:(q.low!=null?+q.low:null),td:td,quoteTimestamp:new Date(ts).toISOString(),source:(live.src||'unknown')};
+          });
+          const liveFresh=Object.keys(Q).length>0;
           const res=[];
           Object.keys(hist.stocks).forEach(function(sym){
             const raw=hist.stocks[sym]||[];
@@ -130,7 +138,7 @@ jobs:
             res.push({sym:sym,name:(NAMES[sym]||sym),price:price,prev:prev,chg:chg,vol:vol,v:v,sh:SHARIA.includes(sym),freshQuote:!!(q&&q.price>0),arr:arr});
           });
           /* نفس محرك التطبيق: الشريعة فقط ☪️ · عتبة شراء sc>=2 · أفضل 3 + أعلى 6 تحذيرات · فلتر سيولة مليون ج.م */
-          const liq=res.filter(function(r){return r.freshQuote&&(r.vol==null||r.price*r.vol>=1000000)});
+          const liq=res.filter(function(r){return (r.vol==null||r.price*r.vol>=1000000)});
           const buys=liq.filter(function(r){return r.sh&&r.v.sc>=2}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,3);
           const bs={};buys.forEach(function(b){bs[b.sym]=1});
           const sells=liq.filter(function(r){return r.sh&&r.v.sc<=-1.5}).sort(function(a,b){return a.v.sc-b.v.sc}).filter(function(r){return !bs[r.sym]}).slice(0,6);
@@ -167,29 +175,9 @@ jobs:
           };
           /* ⚡ مضاربة الجلسة: أسهم شريعة بزخم جلسة صاعد + حجم مضاعف — من بيانات Mansa */
           const intraday=[];
-          res.forEach(function(r){
-            try{
-              if(!r.sh)return;
-              const q=Q[r.sym];if(!q||!(q.price>0)||!(q.open>0))return;
-              const vs=r.arr.slice(-20).map(function(c){return c.v||0}).filter(function(v){return v>0});
-              if(!vs.length)return;
-              const volAvg=vs.reduce(function(a,b){return a+b},0)/vs.length;
-              if(!volAvg)return;
-              const vmul=(q.vol||0)/volAvg;
-              const mom=(q.price-q.open)/q.open*100;
-              const prevC=r.arr[r.arr.length-1].c;
-              const gap=(q.open-prevC)/prevC*100;
-              if(q.price<q.open||mom<0.8||vmul<1.5)return;
-              if(q.price*(q.vol||0)<5000000)return;
-              const stop=Math.min((q.low>0?q.low:q.price*0.98),q.price*0.985);
-              const target=q.price+(q.price-stop)*1.6;
-              intraday.push({s:r.sym,n:r.name,p:q.price,o:q.open,h:q.high,l:q.low,chg:q.chg,gap:Math.round(gap*100)/100,mom:Math.round(mom*100)/100,vmul:Math.round(vmul*10)/10,stop:Math.round(stop*100)/100,target:Math.round(target*100)/100,d:(q.td||null),sc:Math.round((mom*2+Math.min(vmul,4))*10)/10});
-            }catch(e){}
-          });
-          intraday.sort(function(a,b){return b.sc-a.sc});
-          fs.writeFileSync('intraday.json',JSON.stringify({t:Date.now(),src:'mansa',list:intraday.slice(0,5)}));
-          console.log('intraday.json: '+intraday.length+' مرشح');
-          fs.writeFileSync('picks.json',JSON.stringify({t:liveFresh&&Object.keys(Q).length?Date.now():0,src:'server',priceSource:liveFresh?'fresh_live':'none',priceSnapshotAt:liveFresh?live.t:null,freshQuoteCount:Object.keys(Q).length,buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)})}));
+          fs.writeFileSync('intraday.json',JSON.stringify({t:Date.now(),src:'disabled_until_intraday_bars',eligible:false,reason:'لا توجد شموع Intraday تاريخية لمقارنة الحجم عند نفس توقيت الجلسة؛ تم إيقاف إشارات المضاربة بدل استخدام متوسط حجم يوم كامل.',list:intraday}));
+          console.log('intraday.json: disabled pending timestamped intraday bars');
+          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:(hist.t||null),priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,intradayEnabled:false,buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)})}));
           console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير (فحص شريعة '+res.filter(function(r){return r.sh}).length+' سهم)');
           PICKS_EOF
           cat engine.js names.js sharia.js picks_body.js > picks.js
