@@ -91,7 +91,7 @@ export default function ScannerCard() {
       }
       out.sort((a, b) => (b.sc || 0) - (a.sc || 0));
       setRows(out);
-      setAt(freshLive ? live!.t : (h?.t || Date.now()));
+      setAt(h?.t || Date.now());
       setState("ok");
     } catch {
       setState("fail");
@@ -108,7 +108,7 @@ export default function ScannerCard() {
     <div className="card">
       <div className="row-between">
         <h3>🔍 فحص السوق — محرك التحليل الفني</h3>
-        <span className="muted small">{at ? (stale ? "💾 تاريخي/غير متحقق " : "📡 لقطة مصدر " ) + timeAgoAr(at) : ""}</span>
+        <span className="muted small">{at ? "📊 بيانات إغلاق تاريخية · " + timeAgoAr(at) : ""}</span>
       </div>
       {state === "loading" && <p className="muted small">⏳ جارٍ تنزيل التاريخ الكامل وتشغيل المحرك… (بياخد ثواني)</p>}
       {state === "fail" && <p className="muted small">⚠️ تعذر جلب التاريخ — جرّب تاني.</p>}
