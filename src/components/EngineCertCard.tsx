@@ -32,7 +32,7 @@ export default function EngineCertCard() {
   return (
     <div className="card">
       <div className="row-between">
-        <h3>🏛️ شهادة المحرك — توصياته متجربة على سنة تاريخية</h3>
+        <h3>🏛️ اختبار المحرك — أسهم أحد المرجعين على سنة تاريخية</h3>
         <button className="btn mini" onClick={run}>🔄 إعادة الحساب</button>
       </div>
       {state && <p className="small muted" style={{ marginTop: 6 }}>{state}</p>}
@@ -50,7 +50,7 @@ export default function EngineCertCard() {
             <span>عناصر السهم العادي: <b>{sign(res.avgFwd)}</b></span>
           </div>
           <p className="small muted" style={{ marginTop: 10, lineHeight: 1.8 }}>
-            محاكاة صادقة: نفس محرك التوصيات اتشغل على إغلاقات آخر سنة لأسهم الشريعة، نقطة تقييم كل أسبوع، أفق 15 جلسة،
+            محاكاة صادقة: نفس محرك التوصيات اتشغل على إغلاقات آخر سنة لالأسهم المدرجة في أحد المرجعين، نقطة تقييم كل أسبوع، أفق 15 جلسة،
             بوقف 2×ATR وهدف 3×ATR — والمقارنة نسبية ضد وسيط كل السوق (يعني الصعود العام مبيحسبش للمحرك).
           </p>
         </div>
