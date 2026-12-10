@@ -1,0 +1,11 @@
+"use strict";
+const assert = require("node:assert/strict");
+const { TYPES, classifyDailyHistory, classifySwing, classifyIntradayQuote, realtimeCapability } = require("./recommendation-types");
+const rows = Array.from({length:150}, (_,i)=>({d:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),c:10+i/100}));
+assert.equal(classifyDailyHistory(rows,"2026-12-11").type,TYPES.EOD);
+assert.equal(classifyDailyHistory(rows,"2026-01-01").eligible,false);
+assert.equal(classifySwing(rows,"2026-12-11").type,TYPES.SWING);
+assert.equal(classifyIntradayQuote({source:"oanor"},{valid:true,freshness:"delayed"}).type,TYPES.DELAYED);
+assert.equal(realtimeCapability({realTime:false}).enabled,false);
+assert.equal(realtimeCapability({realTime:true,timestampedTrades:true,intradayBars:true}).enabled,true);
+console.log("recommendation-types tests: 6 assertions passed");
