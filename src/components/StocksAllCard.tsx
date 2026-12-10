@@ -66,7 +66,7 @@ export default function StocksAllCard() {
           {sectors.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
         <label className="small muted">
-          <input type="checkbox" checked={shOnly} onChange={e => setShOnly(e.target.checked)} /> الشريعة فقط
+          <input type="checkbox" checked={shOnly} onChange={e => setShOnly(e.target.checked)} /> الموجودة في أحد المرجعين فقط
         </label>
         <button className="btn mini" onClick={load}>🔄</button>
       </div>
