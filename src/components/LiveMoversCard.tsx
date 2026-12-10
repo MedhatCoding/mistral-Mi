@@ -19,11 +19,27 @@ export default function LiveMoversCard() {
     const load = async () => {
       const j = await fetchJSON<Live>(URL, 10000);
       if (!alive) return;
-      if (j && j.t && Date.now() - j.t <= 30 * 60 * 1000) { setData(j); setStale(false); }
-      else {
-        const c = cachedJSON<Live>(URL);
-        const cachedValid = (c?.j?.quotes || []).filter((q) => { const ts = Date.parse(q.quote_timestamp || q.last_trade_time || q.updated_at || q.timestamp || ""); const age = (Date.now() - ts) / 60000; return Number.isFinite(ts) && age >= -2 && age <= 40 && (q.trade_date || "").slice(0, 10) === cairoToday; });\n        if (c && cachedValid.length) { setData({ ...c.j, quotes: cachedValid }); setStale(true); }
-        else { setData(null); setStale(true); }
+      const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const validForToday = (quotes: Quote[]) => quotes.filter((q) => {
+        const rawTs = q.quote_timestamp || q.last_trade_time || q.updated_at || q.timestamp || "";
+        const ts = /^\\d+$/.test(String(rawTs)) ? (+rawTs < 1e12 ? +rawTs * 1000 : +rawTs) : Date.parse(String(rawTs));
+        const age = (Date.now() - ts) / 60000;
+        return Number.isFinite(ts) && age >= -2 && age <= 40 && (q.trade_date || "").slice(0, 10) === cairoToday;
+      });
+      const currentQuotes = validForToday(j?.quotes || []);
+      if (j && currentQuotes.length) {
+        setData({ ...j, quotes: currentQuotes });
+        setStale(false);
+      } else {
+        const cached = cachedJSON<Live>(URL);
+        const cachedQuotes = validForToday(cached?.j?.quotes || []);
+        if (cached?.j && cachedQuotes.length) {
+          setData({ ...cached.j, quotes: cachedQuotes });
+          setStale(true);
+        } else {
+          setData(null);
+          setStale(true);
+        }
       }
     };
     load();
