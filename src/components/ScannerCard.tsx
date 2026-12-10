@@ -12,7 +12,7 @@ import { RAW, BRANCHES } from "@/lib/repo";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
 type Hist = { t?: number; stocks?: Record<string, Candle[]> };
-type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null };
+type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null; quote_timestamp?: string | null; timestamp?: string | null; updated_at?: string | null; last_trade_time?: string | null };
 type Live = { t: number; quotes: Quote[] };
 
 const HIST_URL = RAW(BRANCHES.hist, "hist.json");
@@ -52,10 +52,15 @@ export default function ScannerCard() {
         const c = cachedJSON<Hist>(HIST_URL);
         if (c) { h = c.j; historyStale = true; }
       }
-      const freshLive = !!live?.t && Date.now() - live.t <= 30 * 60 * 1000;
-      setStale(historyStale || !freshLive);
+      const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
       const Q: Record<string, Quote> = {};
-      (freshLive ? (live?.quotes || []) : []).forEach((q) => { if (q.ticker && q.price) Q[q.ticker] = q; });
+      (live?.quotes || []).forEach((q) => {
+        const ts = Date.parse(q.quote_timestamp || q.last_trade_time || q.updated_at || q.timestamp || "");
+        const age = (Date.now() - ts) / 60000;
+        if (q.ticker && q.price && Number.isFinite(ts) && age >= -2 && age <= 40 && (q.trade_date || "").slice(0, 10) === cairoToday) Q[q.ticker] = q;
+      });
+      const freshLive = Object.keys(Q).length > 0;
+      setStale(historyStale || !freshLive);
 
       const out: Row[] = [];
       const stocks = h?.stocks || {};
@@ -103,7 +108,7 @@ export default function ScannerCard() {
     <div className="card">
       <div className="row-between">
         <h3>🔍 فحص السوق — محرك التحليل الفني</h3>
-        <span className="muted small">{at ? (stale ? "💾 " : "🛰️ ") + timeAgoAr(at) : ""}</span>
+        <span className="muted small">{at ? (stale ? "💾 تاريخي/غير متحقق " : "📡 لقطة مصدر " ) + timeAgoAr(at) : ""}</span>
       </div>
       {state === "loading" && <p className="muted small">⏳ جارٍ تنزيل التاريخ الكامل وتشغيل المحرك… (بياخد ثواني)</p>}
       {state === "fail" && <p className="muted small">⚠️ تعذر جلب التاريخ — جرّب تاني.</p>}
