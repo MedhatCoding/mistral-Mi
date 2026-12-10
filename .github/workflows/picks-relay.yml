@@ -115,7 +115,8 @@ jobs:
           const Q={};
           if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(q){
             if(!q||!q.ticker||!(+q.price>0))return;
-            const ts=Date.parse(q.quote_timestamp||q.last_trade_time||q.as_of||q.updated_at||q.timestamp||q.datetime||q.time||'');
+            const rawTs=q.quote_timestamp||q.last_trade_time||q.as_of||q.updated_at||q.timestamp||q.datetime||q.time||'';
+            const ts=(typeof rawTs==='number'||/^\d+$/.test(String(rawTs)))?(+rawTs<1e12?+rawTs*1000:+rawTs):Date.parse(rawTs);
             const age=(Date.now()-ts)/60000;
             const td=String(q.trade_date||'').slice(0,10);
             if(!Number.isFinite(ts)||age< -2||age>40||td!==cairoToday)return;
@@ -125,7 +126,7 @@ jobs:
           const res=[];
           Object.keys(hist.stocks).forEach(function(sym){
             const raw=hist.stocks[sym]||[];
-            const arr=raw.filter(function(c){return c&&c.c>0}).map(function(c){return {d:(c.d||null),o:(c.o!=null?c.o:c.c),h:(c.h!=null?c.h:c.c),l:(c.l!=null?c.l:c.c),c:c.c,v:(c.v||0)}});
+            const arr=raw.filter(function(c){return c&&c.c>0&&c.d&&c.d<cairoToday}).map(function(c){return {d:(c.d||null),o:(c.o!=null?c.o:c.c),h:(c.h!=null?c.h:c.c),l:(c.l!=null?c.l:c.c),c:c.c,v:(c.v||0)}});
             if(arr.length<60)return;
             let v=analyze(arr);if(!v)return;
             let price=arr[arr.length-1].c,prev=arr.length>1?arr[arr.length-2].c:price,chg=arr.length>1?(price-prev)/prev*100:0,vol=arr[arr.length-1].v||0;
