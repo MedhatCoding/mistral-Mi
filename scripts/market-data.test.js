@@ -22,7 +22,7 @@ assert.equal(validateQuote(stale, now).reason, "quote_too_old");
 
 const priorDay = normalizeQuote({
   ticker: "COMI", price: 125, trade_date: "2026-12-09",
-  timestamp: "2026-12-09T14:20:00+02:00"
+  timestamp: "2026-12-10T10:20:00+02:00"
 }, "mansa", now);
 assert.equal(validateQuote(priorDay, now).reason, "not_current_cairo_trade_date");
 
