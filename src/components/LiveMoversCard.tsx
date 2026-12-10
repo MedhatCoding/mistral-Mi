@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
 
-type Quote = { ticker: string; price?: number; change_percent?: number | null; volume?: number | null; trade_date?: string | null };
+type Quote = { ticker: string; price?: number; change_percent?: number | null; volume?: number | null; trade_date?: string | null; quote_timestamp?: string | null; timestamp?: string | null; updated_at?: string | null; last_trade_time?: string | null };
 type Live = { t: number; src?: string; quotes: Quote[] };
 
 const URL = RAW(BRANCHES.live, "live.json");
@@ -22,7 +22,7 @@ export default function LiveMoversCard() {
       if (j && j.t && Date.now() - j.t <= 30 * 60 * 1000) { setData(j); setStale(false); }
       else {
         const c = cachedJSON<Live>(URL);
-        if (c && c.j?.t && Date.now() - c.j.t <= 30 * 60 * 1000) { setData(c.j); setStale(true); }
+        const cachedValid = (c?.j?.quotes || []).filter((q) => { const ts = Date.parse(q.quote_timestamp || q.last_trade_time || q.updated_at || q.timestamp || ""); const age = (Date.now() - ts) / 60000; return Number.isFinite(ts) && age >= -2 && age <= 40 && (q.trade_date || "").slice(0, 10) === cairoToday; });\n        if (c && cachedValid.length) { setData({ ...c.j, quotes: cachedValid }); setStale(true); }
         else { setData(null); setStale(true); }
       }
     };
@@ -41,7 +41,7 @@ export default function LiveMoversCard() {
     <div className="card">
       <div className="row-between">
         <h3>📡 حركة السوق — أكبر التحركات</h3>
-        <span className="muted small" title={stale ? "نسخة محفوظة" : "حي"}>{stale ? "💾 " : "🛰️ "}{timeAgoAr(data.t)} · {q.length} سهم</span>
+        <span className="muted small" title={stale ? "نسخة محفوظة" : "لقطة مصدر دورية/متأخرة"}>{stale ? "💾 " : "📡 "}{timeAgoAr(data.t)} · {q.length} سهم</span>
       </div>
       {stale && <p className="muted small">⚠️ السيرفر مش رد — أسعار آخر لقطة محفوظة</p>}
       <div className="grid2">
