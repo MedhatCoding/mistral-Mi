@@ -41,7 +41,7 @@ export default function TransferCard() {
   };
 
   const applyHoldings = (list: Holding[], alsoFunds: any[] | null) => {
-    if (!list.length) { setState("⚠️ مفيش أسهم صالحة في اللي لزيزته — راجع الصيغة."); return }
+    if (!list.length) { setState("⚠️ لا توجد أسهم صالحة في البيانات المستوردة — راجع صيغة الملف."); return }
     const cur = readHoldings();
     const merged = [...cur];
     list.forEach(h => {
@@ -73,7 +73,7 @@ export default function TransferCard() {
       const obj = JSON.parse(paste.trim());
       applyHoldings(normalize(obj), Array.isArray(obj && obj.egx_funds) ? obj.egx_funds : null);
       applyJournal(Array.isArray(obj && obj.egx_journal) ? obj.egx_journal : null);
-    } catch { setState("⚠️ اللي لزيزته مش JSON صالح — تأكد من نسخ ملف JSON كاملًا."); }
+    } catch { setState("⚠️ البيانات المستوردة ليست بصيغة JSON صالحة — تأكد من نسخ ملف JSON كاملًا."); }
   };
 
   const lsGet = (k: string) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null } catch { return null } };
