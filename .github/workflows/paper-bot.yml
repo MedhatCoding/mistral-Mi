@@ -56,7 +56,7 @@ jobs:
           console.log("EGX33=" + idx.length + " · Boubyan-only=" + extra.length);
           NODE
           grep -q "function analyze" engine.js || { echo "❌ محرك التحليل غير مكتمل"; exit 1; }
-          grep -q "const SHARIA_IDX" sharia.js || { echo "❌ فشل تحميل مرجع الشريعة"; exit 1; }
+          grep -q "const SHARIA_IDX" sharia.js || { echo "❌ فشل تحميل مرجع المرجعين المنشورين"; exit 1; }
       - name: بناء وتشغيل البوت
         shell: bash
         run: |
