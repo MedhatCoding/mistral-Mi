@@ -156,7 +156,8 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
           cd /tmp/pub
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add picks.json mansa-report.json
+          git add picks.json
+          [ -f mansa-report.json ] && git add mansa-report.json || true
           git commit -qm "chore: تحديث توصيات الإغلاق [skip ci]" || { echo "No EOD changes"; exit 0; }
           git push -q origin picks
           echo "✅ تم تحديث picks.json مع الحفاظ على intraday.json"
