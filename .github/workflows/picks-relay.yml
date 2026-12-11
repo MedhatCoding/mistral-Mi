@@ -102,11 +102,14 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
             console.log('⚠️ '+reason);
             process.exit(0);
           }
-          const res=[];
+          const res=[];let staleSymbolCount=0,shortHistoryCount=0;
           Object.keys(hist.stocks).forEach(function(sym){
             const raw=hist.stocks[sym]||[];
             const arr=raw.filter(function(c){return c&&c.c>0&&c.d&&c.d<cairoToday}).map(function(c){return {d:(c.d||null),o:(c.o!=null?c.o:c.c),h:(c.h!=null?c.h:c.c),l:(c.l!=null?c.l:c.c),c:c.c,v:(c.v||0)}});
-            if(arr.length<60)return;
+            if(arr.length<60){shortHistoryCount++;return;}
+            const symbolLastDate=arr[arr.length-1].d;
+            const symbolAgeDays=(Date.now()-Date.parse(symbolLastDate+"T23:59:59Z"))/86400000;
+            if(!Number.isFinite(symbolAgeDays)||symbolAgeDays<0||symbolAgeDays>7){staleSymbolCount++;return;}
             let v=analyze(arr);if(!v)return;
             let price=arr[arr.length-1].c,prev=arr.length>1?arr[arr.length-2].c:price,chg=arr.length>1?(price-prev)/prev*100:0,vol=arr[arr.length-1].v||0;
             const q=Q[sym];
@@ -134,8 +137,8 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
             if(withBt)o.bt=btOne(r);
             return o;
           };
-          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,buys:buys.map(function(r){return mk(r,true,'end_of_day')}),sells:sells.map(function(r){return mk(r,false,'end_of_day_warning')}),swingBuys:swingBuys.map(function(r){return mk(r,true,'swing')}),swingSells:swingSells.map(function(r){return mk(r,false,'swing_warning')})}));
-          console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير (فحص شريعة '+res.filter(function(r){return r.sh}).length+' سهم)');
+          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,historyCoverage:{eligibleSymbols:res.length,staleSymbols:staleSymbolCount,shortHistorySymbols:shortHistoryCount},buys:buys.map(function(r){return mk(r,true,'end_of_day')}),sells:sells.map(function(r){return mk(r,false,'end_of_day_warning')}),swingBuys:swingBuys.map(function(r){return mk(r,true,'swing')}),swingSells:swingSells.map(function(r){return mk(r,false,'swing_warning')})}));
+          console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير · تاريخي صالح '+res.length+' سهم · مستبعد قديم '+staleSymbolCount+' · تاريخ أقل من 60 جلسة '+shortHistoryCount+' · شريعة '+res.filter(function(r){return r.sh}).length);
           PICKS_EOF
           cat engine.js names.js sharia.js picks_body.js > picks.js
           node picks.js
