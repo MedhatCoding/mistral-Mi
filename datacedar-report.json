@@ -1,0 +1,22 @@
+{
+  "source": "datacedar",
+  "mode": "daily_historical_raw_separate_dataset",
+  "startedAt": "2026-12-11T22:48:41.492Z",
+  "directorySymbols": 261,
+  "universeSymbols": 135,
+  "requested": 1,
+  "matched": 1,
+  "matchedSample": [
+    {
+      "ticker": "COMI",
+      "sid": "egx:COMI"
+    }
+  ],
+  "notListed": 134,
+  "updated": 1,
+  "noData": 0,
+  "failed": 0,
+  "barsMerged": 223,
+  "errors": [],
+  "finishedAt": "2026-12-11T22:48:44.075Z"
+}
