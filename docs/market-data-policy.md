@@ -55,3 +55,12 @@ The displayed scenario currently assumes 15 bps commission per side and 10 bps s
 EGXAPI remains unapproved despite its advertised free real-time plan. Its pricing page advertises 3,000 requests/minute, but the legal page still labels the Terms of Service body as placeholder copy, and its own sample dashboard/brand preview describes the EGX watchlist/index as delayed 15 minutes. This contradiction means the marketing claim is not enough to qualify it as a real-time feed.
 
 DataCedar is suitable as a possible historical minute-bar source for testing intraday logic: Explorer is free, allows 1 request/second and 3 symbols/request, with 7 days of retained minute bars and one year of daily history. It explicitly states that minute capture begins from the collection start date, varies by symbol, and is not an exchange feed. It is not a replacement for a live EGX quote stream.
+
+
+## Optional DataCedar minute-bar pipeline
+
+The repository now includes an optional DataCedar Explorer collector. It requests the Boubyan + EGX33 union in batches of three symbols, respects the free tier's 1 request/second admission, limits the request window to seven days, skips outside the Cairo EGX session, and publishes a compressed snapshot to the `live` branch. A separate 5-minute workflow keeps this feed independent from the Mansa/OANOR quote cadence.
+
+To enable it, create a free DataCedar API key and add it to GitHub repository Settings → Secrets and variables → Actions as `DATACEDAR_API_KEY`. Without that secret, the workflow publishes an explicit disabled state and the app does not invent intraday signals.
+
+The signal engine requires a latest one-minute bar no older than three minutes, at least three previous sessions with opening coverage, same-time cumulative-volume comparison, a relative-volume threshold of 1.5x, a 0.5% session momentum threshold, an opening-range breakout, price above VWAP when available, and at least EGP 5 million cumulative turnover. This is a research-grade one-minute-bar signal, not an exchange tick feed or guaranteed executable quote. It remains separate from EOD and swing recommendations.
