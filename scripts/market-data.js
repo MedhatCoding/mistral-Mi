@@ -55,7 +55,7 @@ function numberOrNull(v) {
   return Number.isFinite(n) ? n : null;
 }
 
-function validateQuote(quote, now = Date.now()) {
+function isEgyptSession(now = Date.now()) {\n  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(now));\n  const get = k => parts.find(p => p.type === k)?.value;\n  const day = get("weekday");\n  const minute = Number(get("hour")) * 60 + Number(get("minute"));\n  return ["Sun", "Mon", "Tue", "Wed", "Thu"].includes(day) && minute >= 600 && minute < 870;\n}\n\nfunction validateQuote(quote, now = Date.now()) {
   if (!quote) return { valid: false, reason: "missing_quote", freshness: "missing" };
   const rule = PROVIDERS[quote.source];
   if (!rule || !rule.realTime && rule.mode === "unverified") {
@@ -68,7 +68,7 @@ function validateQuote(quote, now = Date.now()) {
   if (ageMinutes > rule.maxQuoteAgeMinutes) return { valid: false, reason: "quote_too_old", freshness: "stale", ageMinutes };
   if (!quote.tradeDate) return { valid: false, reason: "trade_date_missing", freshness: "unverified", ageMinutes };
   const cairoDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(now));
-  if (quote.tradeDate !== cairoDate) return { valid: false, reason: "not_current_cairo_trade_date", freshness: "historical", ageMinutes };
+  if (quote.tradeDate !== cairoDate) return { valid: false, reason: "not_current_cairo_trade_date", freshness: "historical", ageMinutes };\n  if (!isEgyptSession(now)) return { valid: false, reason: "outside_egx_session", freshness: "out_of_session", ageMinutes };
   return { valid: true, reason: null, freshness: rule.mode === "delayed" ? "delayed" : "periodic", ageMinutes, providerDelayMinutes: rule.declaredDelayMinutes || null };
 }
 
@@ -87,4 +87,4 @@ function buildLiveSnapshot(quotes, provider, retrievedAt = Date.now()) {
   };
 }
 
-module.exports = { PROVIDERS, parseTimestamp, normalizeQuote, validateQuote, buildLiveSnapshot };
+module.exports = { PROVIDERS, parseTimestamp, normalizeQuote, validateQuote, buildLiveSnapshot, isEgyptSession };
