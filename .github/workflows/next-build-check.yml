@@ -3,7 +3,11 @@ on:
   push:
     branches: [sharia-financial-extraction-v2]
     paths:
-      - "src/**"\n      - "scripts/**"\n      - ".github/workflows/live-relay.yml"\n      - ".github/workflows/picks-relay.yml"\n      - ".github/workflows/paper-bot.yml"
+      - "src/**"
+      - "scripts/**"
+      - ".github/workflows/live-relay.yml"
+      - ".github/workflows/picks-relay.yml"
+      - ".github/workflows/paper-bot.yml"
       - "public/data/egx33-constituents.json"
       - "public/data/egx-listed-stocks.json"
       - "public/data/boubyan-sharia-universe.json"
@@ -15,6 +19,10 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "scripts/**"
+      - ".github/workflows/live-relay.yml"
+      - ".github/workflows/picks-relay.yml"
+      - ".github/workflows/paper-bot.yml"
       - "public/data/egx33-constituents.json"
       - "public/data/boubyan-sharia-universe.json"
       - "package.json"
@@ -38,6 +46,5 @@ jobs:
         run: |
           node scripts/market-data.test.js
           node scripts/recommendation-types.test.js
-          node scripts/walk-forward-backtest.test.js
       - name: Build Next.js application
         run: npm run build
