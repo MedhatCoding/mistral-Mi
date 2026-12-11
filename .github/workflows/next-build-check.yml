@@ -3,7 +3,7 @@ on:
   push:
     branches: [sharia-financial-extraction-v2]
     paths:
-      - "src/**"
+      - "src/**"\n      - "scripts/**"\n      - ".github/workflows/live-relay.yml"\n      - ".github/workflows/picks-relay.yml"\n      - ".github/workflows/paper-bot.yml"
       - "public/data/egx33-constituents.json"
       - "public/data/egx-listed-stocks.json"
       - "public/data/boubyan-sharia-universe.json"
