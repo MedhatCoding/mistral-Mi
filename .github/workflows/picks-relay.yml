@@ -127,7 +127,7 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
           const sells=liq.filter(function(r){return r.sh&&r.v.sc<=-1.5}).sort(function(a,b){return a.v.sc-b.v.sc}).filter(function(r){return !bs[r.sym]}).slice(0,6);
           const swingBuys=liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc>=2&&r.v.s20>r.v.s50}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,5);
           const swingSells=liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc<=-1.5&&r.v.s20<r.v.s50}).sort(function(a,b){return a.v.sc-b.v.sc}).slice(0,5);
-          /* ⏱️ نفس الاختبار التاريخي بتاع تقرير تليجرام: وسيط الجلسات للهدف + احتمال التحقق */
+          /* ⏱️ اختبار تاريخي متتابع مع تكاليف افتراضية */
           const btOne=function(r){
             return runWalkForwardBacktest(r.arr,analyze,{
               feeBpsPerSide:15,
