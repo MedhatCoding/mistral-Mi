@@ -102,7 +102,7 @@ jobs:
           fi
           
           # 🩻 مكمل oanor: أي سهم ناقصة من Mansa (MNHD) — السطر كله في نفس المحتوى علشان heredoc
-          if [ "$OANOR_ENABLED" = "true" ] && [ -n "$OANOR_KEY" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$OANOR_ENABLED" = "true" ] && [ "$OANOR_MONTHLY_BUDGET_APPROVED" = "true" ] && [ -n "$OANOR_KEY" ]; then
           cat > need_patch.js <<'PATCH_EOF'
           const fs=require("fs");
           const j=JSON.parse(fs.readFileSync("live.json","utf8"));
@@ -155,7 +155,7 @@ jobs:
           fi
           fi
           else
-          echo "⏸️ OANOR مكمل الأسعار متوقف افتراضيًا لحماية الحصة الشهرية؛ يتطلب OANOR_ENABLED=true و OANOR_MONTHLY_BUDGET_APPROVED=true بعد مراجعة الحصة"
+          echo "⏸️ OANOR مكمل الأسعار متوقف في التشغيل المجدول؛ لا يُستدعى إلا يدويًا مع تفعيل OANOR_ENABLED=true و OANOR_MONTHLY_BUDGET_APPROVED=true بعد مراجعة الحصة"
           fi
       - name: 🖨️ عرض اللوج
         if: always()
