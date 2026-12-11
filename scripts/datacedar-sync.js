@@ -42,6 +42,7 @@ async function apiGet(url) {
     const body = (await response.text()).slice(0, 300);
     const error = new Error("HTTP " + response.status + " " + body);
     error.status = response.status;
+    error.retryAfterSeconds = Number(response.headers.get("retry-after")) || 0;
     throw error;
   }
   return response.json();
@@ -161,6 +162,9 @@ async function main() {
   report.matched = matched.length;
   console.log("DataCedar directory: " + report.directorySymbols + " symbols; matched " +
     report.matched + "/" + report.universeSymbols + " requested tickers. Fetching daily bars only for exact directory matches.");
+
+  // Keep the first bars call outside the directory request's one-second window.
+  if (matched.length) await sleep(1100);
 
   for (let i = 0; i < matched.length; i++) {
     const { ticker, sid } = matched[i];
