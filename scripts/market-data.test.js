@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
-const { normalizeQuote, validateQuote, parseTimestamp, buildLiveSnapshot } = require("./market-data");
+const { normalizeQuote, validateQuote, parseTimestamp, buildLiveSnapshot, isEgyptSession } = require("./market-data");
 
 const now = Date.parse("2026-12-10T10:30:00+02:00");
 const fresh = normalizeQuote({
@@ -27,5 +27,5 @@ const priorDay = normalizeQuote({
 assert.equal(validateQuote(priorDay, now).reason, "not_current_cairo_trade_date");
 
 assert.equal(parseTimestamp(1796890500000), 1796890500000);
-assert.equal(buildLiveSnapshot([{ ticker: "COMI", price: 125 }], "mansa", now).validIntradayCount, 0);
-console.log("market-data tests: 6 assertions passed");
+assert.equal(buildLiveSnapshot([{ ticker: "COMI", price: 125 }], "mansa", now).validIntradayCount, 0);\nassert.equal(isEgyptSession(now), true);\nassert.equal(isEgyptSession(Date.parse("2026-12-11T20:30:00+02:00")), false);
+console.log("market-data tests: 8 assertions passed");
