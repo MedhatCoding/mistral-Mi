@@ -7,7 +7,7 @@ import { RAW, BRANCHES } from "@/lib/repo";
 
 type IdxData = {
   value?: number; change_percent?: number; open?: number; high?: number; low?: number;
-  quote_timestamp?: string | null; trade_date?: string | null;
+  quote_timestamp?: string | null; trade_date?: string | null; source?: string | null;
 };
 type Live = { t: number; idx?: { data?: IdxData } };
 
@@ -59,7 +59,7 @@ export default function Egx30Card() {
     <div className="card">
       <div className="row-between">
         <h3>📊 مؤشر EGX30</h3>
-        <span className="muted small">{stale ? "💾 " : "📡 "}{timeAgoAr(t)} · بيانات المصدر</span>
+        <span className="muted small">{stale ? "💾 " : "📡 "}{timeAgoAr(t)} · {idx.source || "مصدر غير محدد"}</span>
       </div>
       {stale && <p className="muted small">⚠️ آخر نسخة محفوظة، وتوقيت المصدر ما زال ضمن حد الصلاحية.</p>}
       <div className="num" style={{ fontSize: 30, fontWeight: 700 }}>{idx.value.toLocaleString("ar-EG", { maximumFractionDigits: 1 })}</div>
