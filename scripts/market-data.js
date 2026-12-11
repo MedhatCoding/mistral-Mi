@@ -49,8 +49,7 @@ function normalizeQuote(raw, provider, retrievedAt = Date.now()) {
     retrievedAt: retrieved == null ? new Date().toISOString() : new Date(retrieved).toISOString(),
     tradeDate,
     timestampVerified: quoteTimestamp != null,
-    timestampKind,\n    timestampKind,
-    timestampKind: String(firstDefined(raw, ["timestamp_kind"]) || (firstDefined(raw, ["quote_timestamp", "last_trade_time"]) != null ? "quote_timestamp" : (firstDefined(raw, ["as_of", "updated_at", "timestamp", "datetime", "time"]) != null ? "provider_snapshot" : "unknown")))
+    timestampKind
   };
 }
 
