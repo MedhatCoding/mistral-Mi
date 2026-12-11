@@ -98,7 +98,7 @@ jobs:
           fi
           
           # 🩻 مكمل oanor: أي سهم ناقصة من Mansa (MNHD) — السطر كله في نفس المحتوى علشان heredoc
-          if [ -n "$OANOR_KEY" ]; then
+          if [ "$OANOR_ENABLED" = "true" ] && [ -n "$OANOR_KEY" ]; then
           cat > need_patch.js <<'PATCH_EOF'
           const fs=require("fs");
           const j=JSON.parse(fs.readFileSync("live.json","utf8"));
