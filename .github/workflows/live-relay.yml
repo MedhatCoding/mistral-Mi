@@ -51,7 +51,7 @@ jobs:
           const rows2=(raw2&&raw2.data&&Array.isArray(raw2.data))?raw2.data:((raw2&&Array.isArray(raw2))?raw2:null);
           const pick=(o,keys)=>{for(const k of keys){if(o&&o[k]!=null)return o[k]}return null};
           const responseStamp=(o)=>pick(o,["updated_at","as_of","timestamp"])||pick(o&&o.meta,["updated_at","as_of","timestamp"])||pick(o&&o.metadata,["updated_at","as_of","timestamp"]);
-          const rows=rows0?(rows2?rows0.map(r=>({...r,_response_updated_at:responseStamp(raw)})).concat(rows2.map(r=>({...r,_response_updated_at:responseStamp(raw2)})):rows0.map(r=>({...r,_response_updated_at:responseStamp(raw)}))):null;
+          const rows=rows0?(rows2?rows0.map(r=>({...r,_response_updated_at:responseStamp(raw)})).concat(rows2.map(r=>({...r,_response_updated_at:responseStamp(raw2)}))):rows0.map(r=>({...r,_response_updated_at:responseStamp(raw)}))):null;
           const boubyan=JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json","utf8"));
           const egx33=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));
           if(!Array.isArray(boubyan.entries)||boubyan.totalCompanies!==boubyan.entries.length||boubyan.entries.length<80)throw new Error("Boubyan reference snapshot failed validation");
