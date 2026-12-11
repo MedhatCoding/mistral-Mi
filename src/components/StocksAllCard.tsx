@@ -32,17 +32,30 @@ export default function StocksAllCard() {
     ]);
     let h = hist;
     if (!h || !h.stocks) h = { stocks: {} };
-    const freshLive = !!live?.t && Date.now() - live.t <= 30 * 60 * 1000;
-    setStale(!freshLive);
+    const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const P: Record<string, { p: number | null; live: boolean }> = {};
     const LQ: Record<string, number | undefined> = {};
-    (freshLive ? (live?.quotes || []) : []).forEach(q2 => { if (q2.ticker && q2.price) LQ[q2.ticker] = q2.price });
+    let newestQuoteTs = 0;
+    (live?.quotes || []).forEach(q2 => {
+      const rawTs = q2.quote_timestamp || q2.last_trade_time || q2.as_of || q2.updated_at || q2.timestamp || q2.datetime || q2.time || "";
+      const ts = /^\\d+$/.test(String(rawTs)) ? (+rawTs < 1e12 ? +rawTs * 1000 : +rawTs) : Date.parse(String(rawTs));
+      const age = (Date.now() - ts) / 60000;
+      const source = (q2.source || live?.src || "").toLowerCase();
+      const maxAge = source === "oanor" ? 30 : source === "mansa" ? 40 : 0;
+      const valid = !!maxAge && Number.isFinite(ts) && age >= -2 && age <= maxAge && String(q2.trade_date || "").slice(0, 10) === cairoToday;
+      if (valid && q2.ticker && q2.price) {
+        LQ[q2.ticker] = q2.price;
+        newestQuoteTs = Math.max(newestQuoteTs, ts);
+      }
+    });
+    const freshLive = Object.keys(LQ).length > 0;
+    setStale(!freshLive);
     Object.keys(h.stocks || {}).forEach(sym => {
       const arr = (h.stocks || {})[sym] || [];
       const last = arr.length ? arr[arr.length - 1] : null;
       P[sym] = { p: (LQ[sym] != null ? LQ[sym] : (last ? last.c : null)), live: LQ[sym] != null };
     });
-    setPrices(P); setAt(freshLive ? Math.max(...(live?.quotes || []).map(q2 => { const raw=q2.quote_timestamp||q2.last_trade_time||q2.updated_at||q2.timestamp||""; return /^\\d+$/.test(String(raw)) ? (+raw<1e12?+raw*1000:+raw) : (Date.parse(String(raw))||0); })) : (h.t || 0));
+    setPrices(P); setAt(freshLive ? newestQuoteTs : (h.t || 0));
   };
 
   useEffect(() => { load(); }, []);
