@@ -11,12 +11,12 @@ const bars=[];
 for (const date of ["2026-12-07","2026-12-08","2026-12-09"]) {
   for(let m=600;m<=660;m++) bars.push(bar(date,m,100+(m-600)*0.001,100));
 }
-for(let m=600;m<=660;m++) bars.push(bar("2026-12-10",m,100+(m-600)*0.02,m<615?100:250));
+for(let m=600;m<=660;m++) bars.push(bar("2026-12-10",m,100+(m-600)*0.02,m<615?100:1200));
 const snapshot={enabled:true,bars:{COMI:bars}};
 const result=buildIntradaySignals(snapshot,["COMI"],now,{minPriorSessions:3,maxBarAgeMinutes:3,minRelativeVolume:1.5,minMomentumPct:0.5});
 assert.equal(result.enabled,true);
 assert.equal(result.candidateCount,1);
-assert.ok(result.list[0].relativeVolume>1.5);
+assert.ok(result.list[0].relativeVolume>1.5);\nassert.ok(result.list[0].currentTurnoverEgp>=5000000);
 assert.ok(result.list[0].price>result.list[0].openingRangeHigh);
 assert.equal(result.source,"datacedar_1m_bars");
 const stale=buildIntradaySignals({enabled:true,bars:{COMI:bars.map(b=>({...b,ts:b.ts-20*60000}))}},["COMI"],now,{minPriorSessions:3,maxBarAgeMinutes:3});
