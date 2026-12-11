@@ -27,5 +27,7 @@ const priorDay = normalizeQuote({
 assert.equal(validateQuote(priorDay, now).reason, "not_current_cairo_trade_date");
 
 assert.equal(parseTimestamp(1796890500000), 1796890500000);
-assert.equal(buildLiveSnapshot([{ ticker: "COMI", price: 125 }], "mansa", now).validIntradayCount, 0);\nassert.equal(isEgyptSession(now), true);\nassert.equal(isEgyptSession(Date.parse("2026-12-11T20:30:00+02:00")), false);
+assert.equal(buildLiveSnapshot([{ ticker: "COMI", price: 125 }], "mansa", now).validIntradayCount, 0);
+assert.equal(isEgyptSession(now), true);
+assert.equal(isEgyptSession(Date.parse("2026-12-11T20:30:00+02:00")), false);
 console.log("market-data tests: 8 assertions passed");
