@@ -81,8 +81,7 @@ jobs:
           let j=null;try{j=JSON.parse(fs.readFileSync("live.json","utf8"))}catch(e){}
           if(!j){console.log("❌ live.json مش موجود");process.exit(1)}
           let rows=[];
-          try{const txt=fs.readFileSync("/tmp/idxall.parts","utf8");txt.split("
-").forEach(l=>{l=l.trim();if(!l)return;try{const x=JSON.parse(l);if(x&&x.name&&x.data)rows.push(x)}catch(e){}})}catch(e){}
+          try{const txt=fs.readFileSync("/tmp/idxall.parts","utf8");txt.split(String.fromCharCode(10)).forEach(l=>{l=l.trim();if(!l)return;try{const x=JSON.parse(l);if(x&&x.name&&x.data)rows.push(x)}catch(e){}})}catch(e){}
           const MAP={EGX30:"egx30",EGX70:"egx70",EGX100:"egx100",EGX33:"egx33"};
           const A={};
           rows.forEach(r=>{const k=MAP[r.name];if(k&&!A[k])A[k]={data:r.data}});
@@ -136,8 +135,7 @@ jobs:
           const j=JSON.parse(fs.readFileSync("live.json","utf8"));
           const have={};(j.quotes||[]).forEach(q=>{have[q.ticker]=q});
           let add=[];
-          try{const txt=fs.readFileSync("/tmp/patch.parts","utf8");txt.split("
-").forEach(l=>{l=l.trim();if(!l)return;try{const x=JSON.parse(l);if(Array.isArray(x))add=add.concat(x)}catch(e){}})}catch(e){}
+          try{const txt=fs.readFileSync("/tmp/patch.parts","utf8");txt.split(String.fromCharCode(10)).forEach(l=>{l=l.trim();if(!l)return;try{const x=JSON.parse(l);if(Array.isArray(x))add=add.concat(x)}catch(e){}})}catch(e){}
           const pick=(o,keys)=>{for(const k of keys){if(o[k]!=null)return o[k]}return null};
           let added=0;
           add.forEach(oq=>{
