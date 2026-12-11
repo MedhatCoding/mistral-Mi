@@ -86,7 +86,7 @@ function buildIntradaySignals(snapshot, allowedSymbols, now = Date.now(), option
       riskReward: 1.6
     });
   }
-  list.sort((a,b)=>b.relativeVolume*a.momentumPct-a.relativeVolume*b.momentumPct);
+  list.sort((a,b)=>b.relativeVolume*b.momentumPct-a.relativeVolume*a.momentumPct);
   return {
     enabled: true, source: "datacedar_1m_bars",
     dataType: "near_current_one_minute_bars_not_exchange_tick_feed",
