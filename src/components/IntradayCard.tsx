@@ -67,7 +67,8 @@ export default function IntradayCard() {
           {stale && <p className="muted small">⚠️ تعذر الاتصال بالسيرفر — دي آخر نسخة محفوظة ({timeAgoAr(data.t)})</p>}
           <div className="grid3">
             {data.list.map((x) => {
-              const rr = ((x.target - x.p) / Math.max(x.p - x.stop, 0.001)).toFixed(1);\n              const currentBarAge = x.quoteTimestamp ? Math.max(0, (Date.now() - Date.parse(x.quoteTimestamp)) / 60000) : x.barAgeMinutes;
+              const rr = ((x.target - x.p) / Math.max(x.p - x.stop, 0.001)).toFixed(1);
+              const currentBarAge = x.quoteTimestamp ? Math.max(0, (Date.now() - Date.parse(x.quoteTimestamp)) / 60000) : x.barAgeMinutes;
               return (
                 <div key={x.s} className="card" style={{ margin: 0, background: "var(--card2)" }}>
                   <b>{x.s}</b> · {x.n}
