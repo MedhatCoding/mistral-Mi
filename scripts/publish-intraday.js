@@ -26,7 +26,7 @@ const result = buildIntradaySignals(snapshot, symbols, Date.now(), {
   minTurnoverEgp: 5000000
 });
 const output = {
-  t: Date.now(),
+  t: result.enabled === true ? Date.now() : 0,
   src: result.source || "datacedar_1m",
   eligible: result.enabled === true,
   reason: result.reason || (result.enabled && !(result.list || []).length ? "لا توجد فرصة تستوفي شروط الاختراق والحجم النسبي الآن." : null),
