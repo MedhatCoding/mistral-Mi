@@ -58,14 +58,13 @@ async function requestBatch(tickers, key) {
 async function main() {
   const key = process.env.DATACEDAR_API_KEY;
   if (!isEgyptSession(now)) {
-    writeSnapshot({ schemaVersion: 1, enabled: false, source: "datacedar", reason: "outside_egx_session", retrievedAt: new Date().toISOString(), bars: {} });
-    console.log("DataCedar skipped: outside EGX session");
+    console.log("DataCedar skipped: outside EGX session; previous snapshot preserved");
     return;
   }
   if (!key) {
     writeSnapshot({
       schemaVersion: 1, enabled: false, source: "datacedar",
-      reason: "DATACEDAR_API_KEY is not configured", retrievedAt: new Date().toISOString(), bars: {}
+      reason: "DATACEDAR_API_KEY is not configured", bars: {}
     });
     console.log("DataCedar disabled: missing DATACEDAR_API_KEY");
     return;
@@ -112,7 +111,7 @@ async function main() {
 main().catch(error => {
   writeSnapshot({
     schemaVersion: 1, enabled: false, source: "datacedar",
-    reason: String(error && error.message || error), retrievedAt: new Date().toISOString(), bars: {}
+    reason: String(error && error.message || error), bars: {}
   });
   console.error(error);
   process.exitCode = 1;
