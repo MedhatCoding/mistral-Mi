@@ -53,6 +53,7 @@ jobs:
           node scripts/check-workflow-js.js
           node scripts/walk-forward-backtest.test.js
           node scripts/intraday-signals.test.js
+          node --check scripts/datacedar-sync.js
           node --check scripts/datacedar-intraday.js
           node --check scripts/publish-intraday.js
       - name: Build Next.js application
