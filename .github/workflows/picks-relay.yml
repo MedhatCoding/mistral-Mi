@@ -75,6 +75,7 @@ jobs:
         run: |
           cat > picks_body.js <<'PICKS_EOF'
           const fs=require('fs');
+          const {runWalkForwardBacktest}=require('./scripts/walk-forward-backtest');
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null),hist=readJSON('hist.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش موجودة');process.exit(1)}
