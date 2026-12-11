@@ -6,7 +6,7 @@ import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
 
 export type SPick = {
-  s: string; n: string; p: number; chg?: number; pr?: string;
+  s: string; n: string; p: number; type?: string; chg?: number; pr?: string;
   cls?: string; em?: string; st?: number; sc?: number; scoreLabel?: string;
   stop?: number; t1?: number; sup?: number | null; res?: number | null;
   risk?: string; bt?: { method?: string; sampleCount?: number; wins?: number; losses?: number; winRatePct?: number | null; averageNetReturnPct?: number | null; totalNetReturnPct?: number; profitFactor?: number | null; maxDrawdownPct?: number; feeBpsPerSide?: number; slippageBpsPerSide?: number; assumptionsLabel?: string } | null;
@@ -35,7 +35,7 @@ export function PickCard({ x }: { x: SPick }) {
   const rr = dd > 0 ? (d / dd).toFixed(1) : "—";
   return (
     <div className="card" style={{ margin: 0, background: "var(--card2)" }}>
-      <b>{x.s}</b> · {x.n}
+      <b>{x.s}</b> · {x.n} <span className="badge">{x.type === "swing" ? "اتجاه متوسط" : x.type === "end_of_day_warning" || x.type === "swing_warning" ? "تحذير" : "إغلاق يومي"}</span>
       <div className="metrics">
         <div>آخر سعر: <b className="num">{x.p}</b>{x.chg != null ? <span style={{ color: x.chg >= 0 ? "var(--green)" : "var(--red)" }}> ({x.chg >= 0 ? "+" : ""}{x.chg.toFixed(2)}%)</span> : null}</div>
         <div style={{ color }}>{x.pr || "مرشح"}</div>
@@ -93,7 +93,7 @@ export default function ServerPicksCard() {
       {state === "ok" && data && (
         <>
           <p className="muted small">هذه توصيات مبنية على آخر شموع يومية مكتملة، وليست إشارات لحظية. {data.historyAsOf ? "آخر جلسة تاريخية: " + data.historyAsOf : ""}</p>
-          {data.dataStatus === "stale_history" && <p className="muted small">⚠️ {data.dataReason || "البيانات التاريخية قديمة؛ تم إيقاف التوصيات."}</p>}
+          {data.dataStatus === "stale_history" && <p className="muted small">⚠️ {data.dataReason || "البيانات التاريخية قديمة؛ تم إيقاف التوصيات."}</p>}\n          {data.intradayEnabled === false && <p className="muted small">⏸️ توصيات المضاربة أثناء الجلسة متوقفة مؤقتًا؛ لا تتوفر حاليًا شموع Intraday موثقة تكفي للتحليل ومقارنة الحجم عند نفس توقيت الجلسة.</p>}
           {stale && <p className="muted small">⚠️ السيرفر مش رد — دي آخر نسخة محفوظة ({timeAgoAr(data.t)})</p>}
           <h4 style={{ color: "var(--green)", margin: "8px 0" }}>🟢 فرص الشراء ({data.buys?.length || 0})</h4>
           <div className="grid3">
