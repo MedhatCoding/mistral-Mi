@@ -1,30 +1,38 @@
 "use client";
 
-/* قسم الشريعة الكامل: جدول أسهم الشريعة بقرارات المحرك + نسب التطهير + حاسبة التطهير + صناديق الشريعة */
+/* Independent published Sharia reference lists and market quotes. */
 
 import { useEffect, useState } from "react";
-import { analyze, SHARIA } from "@/lib/engine";
-import { NAMES } from "@/lib/names";
-import { PURIFY, FUNDS_CATALOG } from "@/lib/shariaData";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
-type Hist = { stocks?: Record<string, Candle[]> };
+type Hist = { t?: number; stocks?: Record<string, Candle[]> };
 type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null };
-type Live = { quotes: Quote[] };
-type V = { sc: number; rec: string };
+type Live = { t?: number; quotes: Quote[] };
+type OfficialConstituent = { isin: string; ticker: string; reutersCode: string; companyName: string; egxShariahFlag: string };
+type OfficialIndexSnapshot = { schemaVersion: number; source: string; apiSource: string; collectedAt: string; distinctIsinCount: number; securityCount: number; membershipOnly: boolean; isFatwa: boolean; automaticShariahApprovalEnabled: boolean; pageEvidence: { visibleDomRowsVerified: number; domRowsAreSubsetOfApi: boolean }; constituents: OfficialConstituent[]; outsideIndexStatus: string };
+type StockUniverseSnapshot = { schemaVersion: number; collectedAt: string | null; stockCount: number; uniqueIsinCount: number; egx33SecurityMatches: number; outsideEGX33Count: number; stocks: { ticker?: string; companyName?: string; companyNameArabic?: string; marketCapitalizationFresh: boolean }[]; automaticShariahApprovalEnabled: false };
+type BoubyanEntry = { number: number; ticker: string; operatesAccordingToShariahProvisions: boolean; newEntrant: boolean; egxCompanyName?: string | null; boubyanCompanyName?: string | null; boubyanCompanyNameArabic?: string | null };
+type BoubyanSnapshot = { schemaVersion: number; source: string; sourceUrl: string; issueDate: string; period: string; totalCompanies: number; entries: BoubyanEntry[] };
+
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const PCT = (v: number | null | undefined) => v == null ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
 
 export default function ShariaSection() {
-  const [rows, setRows] = useState<Record<string, { price: number; chg: number; verdict: V | null }>>({});
+  const [rows, setRows] = useState<Record<string, { price: number; chg: number; live: boolean }>>({});
   const [at, setAt] = useState(0);
   const [stale, setStale] = useState(false);
   const [amount, setAmount] = useState("");
   const [rate, setRate] = useState("");
   const [tahrir, setTahrir] = useState("");
+  const [officialIndex, setOfficialIndex] = useState<OfficialIndexSnapshot | null>(null);
+  const [officialIndexError, setOfficialIndexError] = useState(false);
+  const [stockUniverse, setStockUniverse] = useState<StockUniverseSnapshot | null>(null);
+  const [boubyan, setBoubyan] = useState<BoubyanSnapshot | null>(null);
+  const [boubyanError, setBoubyanError] = useState(false);
+  const [boubyanQuery, setBoubyanQuery] = useState("");
 
   const load = async () => {
     const [hist, live] = await Promise.all([
@@ -32,102 +40,201 @@ export default function ShariaSection() {
       fetchJSON<Live>(RAW(BRANCHES.live, "live.json"), 10000),
     ]);
     const stocks = (hist && hist.stocks) || {};
+    const freshLive = !!live?.t && Date.now() - live.t <= 30 * 60 * 1000;
     const LQ: Record<string, Quote> = {};
-    ((live && live.quotes) || []).forEach(q => { if (q.ticker && q.price) LQ[q.ticker] = q });
-    const out: Record<string, { price: number; chg: number; verdict: V | null }> = {};
+    (freshLive ? (live?.quotes || []) : []).forEach(q => { if (q.ticker && q.price) LQ[q.ticker] = q });
+    const out: Record<string, { price: number; chg: number; live: boolean }> = {};
+    const todayCairo = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     Object.keys(stocks).forEach(sym => {
-      if (!SHARIA.includes(sym)) return;
       const arr = (stocks[sym] || []).filter(c => c && c.c > 0);
       if (arr.length < 2) return;
       const last = arr[arr.length - 1];
       const prev = arr[arr.length - 2];
       const q = LQ[sym];
-      let price = last.c, o = last.o != null ? last.o : last.c, hi = last.h != null ? last.h : last.c, lo = last.l != null ? last.l : last.c, vol = last.v || 0;
-      if (q && q.price && q.trade_date !== (last.d || null)) {
-        price = q.price;
-        o = q.open != null ? q.open : price;
-        hi = q.high != null ? q.high : Math.max(price, last.c);
-        lo = q.low != null ? q.low : Math.min(price, last.c);
-        vol = q.volume != null ? q.volume : 0;
-      }
+      const quoteDate = q?.trade_date ? String(q.trade_date).slice(0, 10) : "";
+      const useLive = !!(q && q.price && quoteDate === todayCairo);
+      const price = useLive ? q!.price! : last.c;
       const chg = prev.c ? ((price - prev.c) / prev.c) * 100 : 0;
-      let v: V | null = null;
-      try { v = analyze([...arr.slice(0, -1), { d: null, o, h: hi, l: lo, c: price, v: vol }]) } catch {}
-      out[sym] = { price, chg, verdict: v ? { sc: v.sc, rec: v.rec } : null };
+      out[sym] = { price, chg, live: useLive };
     });
-    setRows(out); setAt(Date.now());
-    setStale(!hist);
+    setRows(out); setAt(freshLive ? live!.t! : (hist?.t || 0));
+    setStale(!freshLive);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    fetch("/data/egx33-constituents.json", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("not synced"); return r.json(); })
+      .then((data: OfficialIndexSnapshot) => {
+        if (data.schemaVersion !== 2 || !Array.isArray(data.constituents) || data.securityCount !== data.constituents.length || data.distinctIsinCount !== data.constituents.length || data.automaticShariahApprovalEnabled !== false || data.isFatwa !== false) throw new Error("invalid snapshot");
+        setOfficialIndex(data);
+      })
+      .catch(() => setOfficialIndexError(true));
+    fetch("/data/egx-listed-stocks.json", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
+      .then((data: StockUniverseSnapshot) => {
+        if (data.schemaVersion !== 1 || !Array.isArray(data.stocks) || data.automaticShariahApprovalEnabled !== false) throw new Error("invalid stock universe");
+        setStockUniverse(data);
+      })
+      .catch(() => setStockUniverse(null));
+    fetch("/data/boubyan-sharia-universe.json", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("not published"); return r.json(); })
+      .then((data: BoubyanSnapshot) => {
+        const validSource = typeof data.sourceUrl === "string" && new URL(data.sourceUrl).hostname.endsWith("boubyancapital.com");
+        if (data.schemaVersion !== 1 || !Array.isArray(data.entries) || data.totalCompanies !== data.entries.length || data.totalCompanies < 80 || !validSource) throw new Error("invalid Boubyan snapshot");
+        setBoubyan(data);
+      })
+      .catch(() => setBoubyanError(true));
+  }, []);
+
+  // Keep each source list authoritative and independent; this union is used only for displaying market quotes.
+  const boubyanTickers = new Set((boubyan?.entries || []).map(item => item.ticker));
+  const egx33Tickers = new Set((officialIndex?.constituents || []).map(item => item.ticker));
+  const referenceCandidates = [
+    ...(boubyan?.entries || []).map(item => ({
+      ticker: item.ticker,
+      companyName: item.boubyanCompanyNameArabic || item.boubyanCompanyName || item.egxCompanyName || item.ticker,
+      boubyanListed: true,
+      egx33Member: egx33Tickers.has(item.ticker),
+    })),
+    ...(officialIndex?.constituents || [])
+      .filter(item => !boubyanTickers.has(item.ticker))
+      .map(item => ({ ticker: item.ticker, companyName: item.companyName || item.ticker, boubyanListed: false, egx33Member: true })),
+  ];
+
+  const filteredBoubyan = (boubyan?.entries || []).filter(item => {
+    const q = boubyanQuery.trim().toUpperCase();
+    if (!q) return true;
+    const match = stockUniverse?.stocks.find(stock => stock.ticker === item.ticker);
+    return item.ticker.includes(q)
+      || String(item.boubyanCompanyName || "").toUpperCase().includes(q)
+      || String(item.boubyanCompanyNameArabic || "").toUpperCase().includes(q)
+      || String(item.egxCompanyName || match?.companyName || "").toUpperCase().includes(q)
+      || String(match?.companyNameArabic || "").toUpperCase().includes(q);
+  });
 
   const calcTahrir = () => {
     const a = +amount, r = +rate;
     if (!a || r < 0) { setTahrir("أدخل مبالغ صحيحة"); return }
-    setTahrir("مبلغ التطهير الواجب إخراجه: " + NF(a * r / 100) + " ج.م — أخرجه للصدقات بنية التخلص من المال الحرام.");
+    setTahrir("الناتج الحسابي للنسبة التي أدخلتها: " + NF(a * r / 100) + " ج.م. التطبيق لا يحدد نسبة التطهير ولا يصدر حكمًا شرعيًا.");
   };
 
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: 16, display: "grid", gap: 14 }}>
       <div className="card">
         <div className="row-between">
-          <h3>☪️ قسم الشريعة — EGX33 + المتوافق خارج المؤشر</h3>
+          <h3>☪️ قسم الشريعة — مرجعا EGX33 وبويبيان</h3>
           <span className="muted small">{at ? (stale ? "💾 " : "🛰️ ") + timeAgoAr(at) : ""}</span>
         </div>
         <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
-          مستويان: (١) مكونات مؤشر EGX33 الرسمية (مراجعة سبتمبر ٢٠٢٦) · (٢) أسهم متوافقة خارج المؤشر (EGXTRA) بمنهجية S&amp;P DJI/AAOIFI.
-          نسب التطهير تقديرية وقابلة للمراجعة.
+          نعتمد عضوية EGX33 وقائمة بويبيان كمرجعين خارجيين للتوافق الشرعي، مع إظهار المصدر والإصدار لكل سهم. عدم ظهور السهم في أي منهما يعني فقط أنه غير مدرج في المرجعين الحاليين، وليس حكمًا بعدم التوافق.
         </p>
       </div>
 
       <div className="card">
-        <h3>أصول الشريعة وقرارات المحرك</h3>
-        <table style={{ marginTop: 8 }}>
-          <thead><tr><th>الشركة</th><th>الرمز</th><th>السعر</th><th>التغير</th><th>التطهير</th><th>قرار المحرك</th></tr></thead>
-          <tbody>
-            {SHARIA.map(sym => {
-              const w = rows[sym];
-              const pur = PURIFY[sym];
-              return (
-                <tr key={sym}>
-                  <td><b>{NAMES[sym] || sym}</b></td>
-                  <td className="num">{sym}</td>
-                  <td className="num">{w ? NF(w.price) : "—"}</td>
-                  <td className="num" style={{ color: w && w.chg >= 0 ? "var(--green)" : "var(--red)" }}>{w ? PCT(w.chg) : "—"}</td>
-                  <td>{pur != null ? pur + "%" : <span className="muted small">راجع قوائمك</span>}</td>
-                  <td>{w && w.verdict ? <span className="badge" style={{ color: w.verdict.sc >= 1.5 ? "var(--green)" : w.verdict.sc <= -1.5 ? "var(--red)" : "var(--amber)" }}>{w.verdict.rec}</span> : <span className="muted small">—</span>}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <button className="btn mini" style={{ marginTop: 10 }} onClick={load}>🔄 تحديث</button>
+        <div className="row-between">
+          <h3>مكونات EGX33 الرسمية — البورصة المصرية</h3>
+          <span className="muted small">{officialIndex ? new Date(officialIndex.collectedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}</span>
+        </div>
+        {officialIndex ? <>
+          <p className="small muted">سجلات الأوراق المالية: {officialIndex.securityCount} · أرقام ISIN المختلفة: {officialIndex.distinctIsinCount} · المصدر: EGX</p>
+          <p className="small muted">تم التحقق من {officialIndex.securityCount} سجلًا في استجابة API، ومطابقة {officialIndex.pageEvidence.visibleDomRowsVerified} صفًا ظاهرًا مع جدول البورصة.</p>
+          <table style={{ marginTop: 8 }}>
+            <thead><tr><th>الشركة</th><th>الرمز</th><th>ISIN</th></tr></thead>
+            <tbody>{officialIndex.constituents.map(item => <tr key={item.isin + item.ticker}>
+              <td><b>{item.companyName}</b></td><td className="num">{item.ticker}</td><td className="num">{item.isin}</td>
+            </tr>)}</tbody>
+          </table>
+          <p className="muted small" style={{ marginTop: 8 }}>نعتمد عضوية السهم في مؤشر EGX33 للشريعة كمرجع شرعي صادر عن البورصة. التطبيق يعرض حالة العضوية وتاريخ المزامنة، ولا يصدر فتوى مستقلة أو توصية شراء وبيع.</p>
+          <a className="small" href={officialIndex.source} target="_blank" rel="noreferrer">فتح صفحة المكونات الرسمية في البورصة</a>
+        </> : <p className="small muted">{officialIndexError ? "لم تُنشر لقطة موثقة بعد. لن نعرض قائمة ثابتة على أنها القائمة الحالية." : "جارٍ تحميل القائمة الرسمية..."}</p>}
+        <p className="small muted" style={{ marginTop: 8 }}>الأسهم خارج EGX33: غير مدرجة في هذا المرجع تحديدًا. قد تكون مدرجة في قائمة بويبيان أو مرجع آخر، ولا يعني غيابها من EGX33 عدم التوافق.</p>
       </div>
 
       <div className="card">
-        <h3>🧮 حاسبة تطهير رأس المال</h3>
+        <h3>قاعدة جميع الأسهم المقيدة في البورصة المصرية</h3>
+        {stockUniverse ? <>
+          <div className="grid grid-3">
+            <div><strong className="num">{NF(stockUniverse.stockCount)}</strong><div className="small muted">إجمالي الأسهم المقيدة</div></div>
+            <div><strong className="num">{NF(stockUniverse.egx33SecurityMatches)}</strong><div className="small muted">أوراق مالية ضمن EGX33</div></div>
+            <div><strong className="num">{NF(stockUniverse.outsideEGX33Count)}</strong><div className="small muted">خارج EGX33 — غير مُقيّمة بالمؤشر</div></div>
+          </div>
+          <p className="small muted">بيانات القيمة السوقية حديثة وفق تاريخ آخر تداول لعدد {NF(stockUniverse.stocks.filter(x => x.marketCapitalizationFresh).length)} سهمًا. آخر مزامنة: {stockUniverse.collectedAt ? new Date(stockUniverse.collectedAt).toLocaleString("ar-EG") : "بانتظار المزامنة"}.</p>
+        </> : <p className="small muted">لم تُنشر قاعدة الأسهم الرسمية بعد.</p>}
+        <p className="small muted">الخروج من EGX33 لا يعني عدم التوافق الشرعي. هذه قائمة قيد وأرقام سوقية فقط، وليست تصنيفًا شرعيًا. <a href="/data/egx-listed-stocks.json" target="_blank" rel="noreferrer">فتح قاعدة الأسهم كاملة</a></p>
+      </div>
+
+      <div className="card">
+        <div className="row-between">
+          <h3>قائمة بويبيان كابيتال للأسهم المتوافقة مع الشريعة</h3>
+          <span className="muted small">{boubyan ? `${boubyan.totalCompanies} رمزًا · ${boubyan.period} · ${boubyan.issueDate}` : "بانتظار المزامنة"}</span>
+        </div>
+        <p className="small muted" style={{ lineHeight: 1.8, marginTop: 6 }}>
+          مرجع ربع سنوي صادر عن بويبيان كابيتال ومراجع من هيئتها الشرعية. نعتمد إدراج السهم في هذا الإصدار كمرجع توافق شرعي، بما في ذلك الأسهم خارج EGX33. يتغير الاعتماد بتغير الإصدار؛ ولا يعيد التطبيق إصدار فتوى مستقلة.
+        </p>
+        <p className="small muted">▶ علامة إضافية يوردها ملف المصدر لبعض الشركات · 🟩 دخول جديد في هذا الإصدار. إدراج السهم في القائمة هو المرجع الأساسي، وليس وجود العلامة الإضافية وحده.</p>
+        {boubyan ? <>
+          <div className="row" style={{ margin: "10px 0" }}>
+            <input placeholder="ابحث باسم الشركة أو الرمز" value={boubyanQuery} onChange={e => setBoubyanQuery(e.target.value)} style={{ width: "min(100%, 320px)" }} />
+            <span className="small muted">{filteredBoubyan.length} من {boubyan.totalCompanies}</span>
+          </div>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ marginTop: 8 }}>
+              <thead><tr><th>الشركة</th><th>الرمز</th><th>علاقتها بـ EGX33</th><th>ملاحظة المصدر</th></tr></thead>
+              <tbody>{filteredBoubyan.map(item => {
+                const name = item.boubyanCompanyNameArabic || item.boubyanCompanyName || item.egxCompanyName || stockUniverse?.stocks.find(stock => stock.ticker === item.ticker)?.companyNameArabic || item.ticker;
+                const indexStatus = egx33Tickers.has(item.ticker) ? "مدرج أيضًا في قائمة EGX33" : "غير وارد في قائمة EGX33";
+                return <tr key={item.ticker}>
+                  <td><b>{name}</b></td>
+                  <td className="num">{item.ticker}</td>
+                  <td>{indexStatus}</td>
+                  <td>{item.operatesAccordingToShariahProvisions ? "▶ تعمل وفق أحكام الشريعة" : item.newEntrant ? "🟩 دخول جديد" : "ضمن القائمة"}</td>
+                </tr>;
+              })}</tbody>
+            </table>
+          </div>
+          <p className="small muted" style={{ marginTop: 8 }}>
+            هذه هي عضوية بوبيان كما وردت في ملفها الأصلي وعددها {boubyan.totalCompanies} سجلًا. المقارنة مع EGX33 هنا لإظهار التداخل بين القائمتين فقط، ولا تغيّر محتوى قائمة بوبيان.
+          </p>
+          <a className="small" href={boubyan.sourceUrl} target="_blank" rel="noreferrer">فتح ملف بويبيان الأصلي</a>
+        </> : <p className="small muted">{boubyanError ? "ملف قائمة بويبيان غير متاح أو لم يجتز التحقق؛ لم نعرض قائمة تخمينية." : "جارٍ تحميل القائمة..."}</p>}
+      </div>
+
+      <div className="card">
+        <div className="row-between">
+          <h3>أسعار الأسهم المدرجة في أحد المرجعين</h3>
+          <span className="muted small">{at ? (stale ? "بيانات تاريخية" : "آخر تحديث") + " · " + timeAgoAr(at) : "بانتظار الأسعار"}</span>
+        </div>
+        <p className="small muted">الأسعار والتغيرات للمتابعة السوقية فقط. حالة التوافق مأخوذة حصريًا من عضوية EGX33 أو قائمة بويبيان أعلاه، ولا يصدر محرك الأسعار أي قرار شرعي.</p>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ marginTop: 8 }}>
+            <thead><tr><th>الشركة</th><th>الرمز</th><th>المصدر الشرعي</th><th>السعر</th><th>التغير</th></tr></thead>
+            <tbody>
+              {referenceCandidates.map(item => {
+                const quote = item.ticker ? rows[item.ticker] : undefined;
+                const source = item.boubyanListed && item.egx33Member ? "بويبيان + EGX33" : item.boubyanListed ? "بويبيان" : "EGX33";
+                return <tr key={item.ticker}>
+                  <td><b>{item.companyName || item.ticker || "—"}</b></td>
+                  <td className="num">{item.ticker || "—"}</td>
+                  <td>{source}</td>
+                  <td className="num">{quote ? NF(quote.price) + (quote.live ? "" : " (إغلاق تاريخي)") : "—"}</td>
+                  <td className="num" style={{ color: quote && quote.chg >= 0 ? "var(--green)" : "var(--red)" }}>{quote ? PCT(quote.chg) + (quote.live ? "" : " تاريخي") : "—"}</td>
+                </tr>;
+              })}
+            </tbody>
+          </table>
+        </div>
+        <button className="btn mini" style={{ marginTop: 10 }} onClick={load}>🔄 تحديث الأسعار</button>
+      </div>
+
+      <div className="card">
+        <h3>🧮 حاسبة مبلغ باستخدام نسبة تُدخلها</h3>
         <div className="row" style={{ margin: "10px 0" }}>
           <input placeholder="قيمة المحفظة (ج.م)" type="number" value={amount} onChange={e => setAmount(e.target.value)} style={{ width: 180 }} />
           <input placeholder="نسبة التطهير %" type="number" step="0.01" value={rate} onChange={e => setRate(e.target.value)} style={{ width: 140 }} />
           <button className="btn primary mini" onClick={calcTahrir}>احسب</button>
         </div>
         {tahrir && <p className="small" style={{ color: "var(--accent2)" }}>{tahrir}</p>}
-      </div>
-
-      <div className="card">
-        <h3>🕋 صناديق الشريعة (كتالوج مرجعي)</h3>
-        <table style={{ marginTop: 8 }}>
-          <thead><tr><th>الصندوق</th><th>النوع</th><th>آخر NAV مرجعي</th></tr></thead>
-          <tbody>
-            {FUNDS_CATALOG.filter(f => f.sh).map(f => (
-              <tr key={f.name}>
-                <td><b>{f.name}</b></td>
-                <td>{f.type}</td>
-                <td className="num">{f.nav != null ? NF(f.nav) : "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
 
       <p className="muted small" style={{ textAlign: "center" }}>

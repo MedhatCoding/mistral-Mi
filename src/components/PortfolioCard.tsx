@@ -25,6 +25,7 @@ export default function PortfolioCard() {
   const [funds, setFunds] = useState<Fund[]>([]);
   const [prices, setPrices] = useState<Record<string, Quote>>({});
   const [loading, setLoading] = useState(true);
+  const [feedStatus, setFeedStatus] = useState("");
   const [form, setForm] = useState({ t: "", qty: "", avg: "" });
 
   const refresh = () => {
@@ -39,8 +40,14 @@ export default function PortfolioCard() {
       const j = await fetchJSON<Live>(LIVE_URL, 10000);
       if (!alive) return;
       const q: Record<string, Quote> = {};
-      (j?.quotes || []).forEach((x) => { if (x.ticker) q[x.ticker] = x; });
-      setPrices(q);
+      if (!j?.t || Date.now() - j.t > 30 * 60 * 1000) {
+        setPrices({});
+        setFeedStatus("⚠️ لقطة الأسعار أقدم من 30 دقيقة أو غير متاحة؛ أخفينا الأسعار حتى لا تُعرض كأنها حالية.");
+      } else {
+        (j.quotes || []).forEach((x) => { if (x.ticker) q[x.ticker] = x; });
+        setPrices(q);
+        setFeedStatus("آخر تحديث للأسعار: " + new Date(j.t).toLocaleString("ar-EG"));
+      }
       setLoading(false);
     };
     loadPrices();
@@ -90,6 +97,7 @@ export default function PortfolioCard() {
     <div className="card">
       <h3>💼 محفظتي</h3>
       {loading && <p className="muted small">⏳ جارٍ جلب أسعار محفظتك…</p>}
+      {feedStatus && <p className="muted small">{feedStatus}</p>}
 
       {rows.length > 0 && (
         <table>

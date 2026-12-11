@@ -3,7 +3,7 @@
 name: ريليه توصيات السيرفر
 on:
   schedule:
-    - cron: "8,23,38,53 7-12 * * 0-4" # كل نصف ساعة أثناء الجلسة (مش دقيقة 0 — GitHub بيأسقطها)
+    - cron: "8,23,38,53 7-12 * * 0-4" # كل 15 دقيقة أثناء الجلسة (مش دقيقة 0 — GitHub بيأسقطها)
   push:
     branches: [main]
     paths: [".github/workflows/picks-relay.yml"]
@@ -13,7 +13,7 @@ permissions:
 
   contents: write
 concurrency:
-  group: picks-relay
+  group: picks-branch-publish
   cancel-in-progress: false
 jobs:
   picks:
@@ -28,225 +28,138 @@ jobs:
           set -uo pipefail
           curl -fsSL --retry 2 --max-time 60 -o hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json" && echo "✅ hist.json ($(wc -c < hist.json) بايت)" || { echo "❌ hist.json مش متاحة"; exit 1; }
           curl -fsSL --retry 2 --max-time 30 -o live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json" && echo "✅ live.json" || echo "⚠️ live.json مش متاحة — هنحسب على الإغلاقات"
-      - name: أسعار Mansa اللحظية (كل EGX في طلب واحد)
+      - name: التحقق من لقطة الأسعار المشتركة دون استدعاء API إضافي
         shell: bash
-        env:
-          MANSA_API_KEY: ${{ secrets.MANSA_API_KEY }}
         run: |
-          set -uo pipefail
-          printf '%s' '{"ok":false,"error":"not_run"}' > mansa-report.json
-          if [ -z "$MANSA_API_KEY" ]; then
-            echo "⚠️ MANSA_API_KEY مش متظبط — هكمل على live.json الموجود"
-            printf '%s' '{"ok":false,"error":"no_key"}' > mansa-report.json
-          else
-            curl -sS --retry 2 --max-time 45 -w '%{http_code}' -o /tmp/mansa.json -H "Authorization: Bearer $MANSA_API_KEY" "https://mansaapi.com/api/v1/markets/exchanges/EGX/stocks?limit=200" > /tmp/mansa.code 2>/tmp/mansa.err || true
-          curl -sS --retry 2 --max-time 45 -w '%{http_code}' -o /tmp/mansa2.json -H "Authorization: Bearer $MANSA_API_KEY" "https://mansaapi.com/api/v1/markets/exchanges/EGX/stocks?limit=200&offset=200" > /tmp/mansa2.code 2>/tmp/mansa2.err || true
-            cat > mansa_build.js <<'MANSA_EOF'
+          set -euo pipefail
+          node - <<'NODE'
           const fs=require('fs');
-          const code=(fs.readFileSync('/tmp/mansa.code','utf8').trim()||'0');
-          let raw=null;
-          try{raw=JSON.parse(fs.readFileSync('/tmp/mansa.json','utf8'))}catch(e){}
-          let raw2=null;
-          try{raw2=JSON.parse(fs.readFileSync('/tmp/mansa2.json','utf8'))}catch(e){}
-          const rows0=(raw&&raw.data&&Array.isArray(raw.data))?raw.data:((raw&&Array.isArray(raw))?raw:null);
-          const rows2=(raw2&&raw2.data&&Array.isArray(raw2.data))?raw2.data:((raw2&&Array.isArray(raw2))?raw2:null);
-          const rows=rows0?(rows2?rows0.concat(rows2):rows0):null;
-          const pick=(o,keys)=>{for(const k of keys){if(o[k]!=null)return o[k]}return null};
-          const SHARIA=["ACGC","ETEL","OCDI","PHDC","SKPC","TMGH","ETRS","IFAP","LCSW","MASR","MPCO","ORWE","SAUD","MCQE","AMOC","EGAS","FAIT","ATQA","CIRA","EGAL","FAITA","JUFO","ORHD","ADIB","ARCC","ORAS","EFID","OLFI","MTIE","RACC","ICFC","ISPH","RMDA","EFIH","GOUR","CLHO","ABUK","SWDY","MFPC","FWRY","POUL","EGCH","EGTS","ELKA","EMFD","TAQA","MNHD"];
-          const rep={ok:false,error:null,http:code,total:0,covered:[],missing:[],sample:null};
-          if(!rows){rep.error=(raw?(raw.message||raw.error||'empty'):'no_json');}
-          else{
-            rep.total=rows.length;
-            rep.sample=rows.slice(0,2);
-            const map={};
-            rows.forEach(r=>{const t=String(pick(r,['ticker','symbol','canonical_symbol'])||'').toUpperCase();if(t)map[t]=r;});
-            SHARIA.forEach(t=>{if(map[t])rep.covered.push(t);else rep.missing.push(t);});
-            rep.ok=rep.covered.length===SHARIA.length;
-            const quotes=rows.map(r=>{
-              const t=String(pick(r,['ticker','symbol','canonical_symbol'])||'').toUpperCase();
-              return {ticker:t,price:pick(r,['close','price','last_price','current_price']),change_percent:pick(r,['change_percentage','change_pct','changePercent']),volume:pick(r,['volume','vol']),open:pick(r,['open']),high:pick(r,['high']),low:pick(r,['low']),trade_date:pick(r,['trade_date','date'])};
-            }).filter(q=>q.ticker&&q.price>0);
-            quotes.forEach(function(q){if(!(q.open>0)&&q.change_percent!=null&&q.price>0){q.open=Math.round(q.price/(1+q.change_percent/100)*100)/100}});
-            if(quotes.length){fs.writeFileSync('live.json',JSON.stringify({t:Date.now(),src:'mansa',quotes:quotes}));}
-            console.log('Mansa: '+quotes.length+' EGX quotes — sharia coverage '+rep.covered.length+'/'+SHARIA.length+(rep.ok?' OK':' MISSING'));
-          }
-          fs.writeFileSync('mansa-report.json',JSON.stringify(rep));
-          if(!rep.ok){console.log('Mansa report: http='+rep.http+' total='+rep.total+' error='+rep.error+' missing='+rep.missing.join(','));}
-          MANSA_EOF
-            node mansa_build.js || echo "⚠️ معالجة Mansa فشلت — هكمل على live.json الموجود"
-          fi
-      - name: استخراج محرك التحليل من index.html
+          const live=JSON.parse(fs.readFileSync('live.json','utf8'));
+          const b=JSON.parse(fs.readFileSync('public/data/boubyan-sharia-universe.json','utf8'));
+          const e=JSON.parse(fs.readFileSync('public/data/egx33-constituents.json','utf8'));
+          const universe=[...new Set([...(b.entries||[]),...(e.constituents||[])].map(x=>String(x.ticker||'').toUpperCase()).filter(Boolean))];
+          const present=new Set((live.quotes||[]).map(x=>String(x.ticker||'').toUpperCase()));
+          const covered=universe.filter(x=>present.has(x));
+          const missing=universe.filter(x=>!present.has(x));
+          fs.writeFileSync('mansa-report.json',JSON.stringify({ok:false,mode:'cached_snapshot_only',source:live.src||'unknown',quoteCount:(live.quotes||[]).length,universeCount:universe.length,coveredCount:covered.length,missing}));
+          console.log('Cached snapshot coverage '+covered.length+'/'+universe.length+'; no provider API call made by picks workflow.');
+          NODE
+      - name: تجهيز محرك التحليل وقوائم المراجع المنشورة
         shell: bash
         run: |
-          set -uo pipefail
+          set -euo pipefail
           {
-            grep -m1 "^const NF=" index.html
-            grep -m1 "^const lastOf=" index.html
-            grep -m1 "^let SIGW=" index.html
-            grep -E "^function (sma|ema|rsi|macd|boll|atr)\(" index.html
-            awk '/^function analyze\(/{f=1} f{print} f&&/^}/{f=0}' index.html
+            grep -m1 "^const NF=" scripts/engine-source.js
+            grep -m1 "^const lastOf=" scripts/engine-source.js
+            grep -m1 "^let SIGW=" scripts/engine-source.js
+            grep -E "^function (sma|ema|rsi|macd|boll|atr)\(" scripts/engine-source.js
+            awk '/^function analyze\(/{f=1} f{print} f&&/^}/{f=0}' scripts/engine-source.js
           } > engine.js
-          awk '/^const S = \[/{f=1} f{print} f&&/\]\.map\(a=>/{f=0}' index.html > names.js
+          awk '/^const S = \[/{f=1} f{print} f&&/^\]\.map\(a=>/{f=0}' scripts/engine-source.js > names.js
           echo 'const NAMES=Object.fromEntries(S.map(x=>[x.t,x.n]));' >> names.js
-          grep -E "^const SHARIA_(IDX|EXTRA) ?=" index.html > sharia.js
-          echo 'var SHARIA=[...SHARIA_IDX,...SHARIA_EXTRA];' >> sharia.js
-          if ! grep -q "function analyze" engine.js; then echo "❌ استخراج المحرك فشل"; exit 1; fi
-          echo "✅ المحرك اتعمل ($(wc -l < engine.js) سطر)"
-      - name: الشريعة التلقائية (10 مصادر فحص)
-        shell: bash
-        run: |
-          set -uo pipefail
-          curl -fsSL --retry 2 --max-time 30 -o sharia_eg.json "https://raw.githubusercontent.com/mhassoun500/mo-stocks/main/app/data/sharia_eg.json" || echo "⚠️ sharia_eg.json مش متاحة"
-          cat > sa_build.js <<'SA_EOF'
-          const fs=require('fs');
-          let auto=[];
-          let mk=[];
-          let sdate=null;
-          try{
-            const j=JSON.parse(fs.readFileSync('sharia_eg.json','utf8'));
-            sdate=j.date||null;
-            if(j&&j.rows){auto=Object.keys(j.rows).filter(function(t){return /-1$/.test((j.rows[t]||{}).v||'')});mk=Object.keys(j.rows).filter(function(t){const vv=(j.rows[t]||{}).v||'';return /-0$/.test(vv)&&/1/.test(vv.replace(/-0$/,''))});}
-          }catch(e){auto=[];}
-          if(auto.length>=30){
-            console.log('Sharia auto: '+auto.length+' متوافق + '+mk.length+' مختلف فيه + مكونات EGX33 دايمًا — '+sdate);
-            fs.writeFileSync('sharia_auto.js','SHARIA=Array.from(new Set([].concat('+JSON.stringify(auto)+',SHARIA_IDX,'+JSON.stringify(mk)+')));var MKTHTF='+JSON.stringify(mk)+';');
-          }else{
-            console.log('Sharia auto FAILED — fallback to static 47');
-            fs.writeFileSync('sharia_auto.js','');
-          }
-          SA_EOF
-          node sa_build.js || true
+          node - <<'NODE'
+          const fs = require("fs");
+          const boubyan = JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json", "utf8"));
+          const egx33 = JSON.parse(fs.readFileSync("public/data/egx33-constituents.json", "utf8"));
+          const idx = [...new Set((egx33.constituents || []).map(x => x.ticker).filter(Boolean))];
+          const idxSet = new Set(idx);
+          const extra = [...new Set((boubyan.entries || []).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
+          if (!idx.length || !extra.length) throw new Error("Trusted source lists are missing or empty");
+          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";
+const SHARIA_EXTRA=" + JSON.stringify(extra) + ";
+const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
+");
+          console.log("EGX33=" + idx.length + " · Boubyan-only=" + extra.length);
+          NODE
+          grep -q "function analyze" engine.js || { echo "❌ محرك التحليل غير مكتمل"; exit 1; }
+          grep -q "const SHARIA_IDX" sharia.js || { echo "❌ فشل تحميل مرجع الشريعة"; exit 1; }
       - name: بناء توصيات السيرفر
         shell: bash
         run: |
           cat > picks_body.js <<'PICKS_EOF'
           const fs=require('fs');
+          const {runWalkForwardBacktest}=require('./scripts/walk-forward-backtest');
+          const {normalizeQuote,validateQuote}=require('./scripts/market-data');
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null),hist=readJSON('hist.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش موجودة');process.exit(1)}
+          const cairoToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
           const Q={};
-          if(live&&live.t&&Array.isArray(live.quotes))live.quotes.forEach(function(q){if(q&&q.ticker&&q.price!=null)Q[q.ticker]={price:q.price,chg:(q.change_percent!=null?q.change_percent:0),vol:(q.volume!=null?q.volume:null),open:(q.open!=null?q.open:null),high:(q.high!=null?q.high:null),low:(q.low!=null?q.low:null),td:(q.trade_date||null)}});
-          const res=[];
+          if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(raw){
+            const provider=String(raw&&raw.source||live.src||'').toLowerCase();
+            const quote=normalizeQuote(raw,provider,Date.now());
+            const check=validateQuote(quote,Date.now());
+            if(!check.valid)return;
+            Q[quote.ticker]={price:quote.price,chg:quote.changePercent||0,vol:quote.volume,open:quote.open,high:quote.high,low:quote.low,td:quote.tradeDate,quoteTimestamp:quote.quoteTimestamp,source:quote.source};
+          });
+          const liveFresh=Object.keys(Q).length>0;
+          const historyDates=Object.values(hist.stocks).flat().map(function(x){return x&&x.d?String(x.d):''}).filter(function(d){return d&&d<cairoToday}).sort();
+          const historyAsOf=historyDates.length?historyDates[historyDates.length-1]:null;
+          const historyAgeDays=historyAsOf?(Date.now()-Date.parse(historyAsOf+"T23:59:59Z"))/86400000:Infinity;
+          if(!Number.isFinite(historyAgeDays)||historyAgeDays<0||historyAgeDays>7){
+            const reason=!historyAsOf?"لا يوجد تاريخ جلسات يومية صالح.":"آخر جلسة تاريخية أقدم من 7 أيام؛ تم إيقاف التوصيات حتى تتحدث البيانات.";
+            fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,dataStatus:'stale_history',dataReason:reason,intradayEnabled:false,buys:[],sells:[],swingBuys:[],swingSells:[]}));
+            console.log('⚠️ '+reason);
+            process.exit(0);
+          }
+          const res=[];let staleSymbolCount=0,shortHistoryCount=0;
           Object.keys(hist.stocks).forEach(function(sym){
             const raw=hist.stocks[sym]||[];
-            const arr=raw.filter(function(c){return c&&c.c>0}).map(function(c){return {d:(c.d||null),o:(c.o!=null?c.o:c.c),h:(c.h!=null?c.h:c.c),l:(c.l!=null?c.l:c.c),c:c.c,v:(c.v||0)}});
-            if(arr.length<60)return;
+            const arr=raw.filter(function(c){return c&&c.c>0&&c.d&&c.d<cairoToday}).map(function(c){return {d:(c.d||null),o:(c.o!=null?c.o:c.c),h:(c.h!=null?c.h:c.c),l:(c.l!=null?c.l:c.c),c:c.c,v:(c.v||0)}});
+            if(arr.length<60){shortHistoryCount++;return;}
+            const symbolLastDate=arr[arr.length-1].d;
+            const symbolAgeDays=(Date.now()-Date.parse(symbolLastDate+"T23:59:59Z"))/86400000;
+            if(!Number.isFinite(symbolAgeDays)||symbolAgeDays<0||symbolAgeDays>7){staleSymbolCount++;return;}
             let v=analyze(arr);if(!v)return;
             let price=arr[arr.length-1].c,prev=arr.length>1?arr[arr.length-2].c:price,chg=arr.length>1?(price-prev)/prev*100:0,vol=arr[arr.length-1].v||0;
             const q=Q[sym];
-            if(q&&q.price>0&&Math.abs(q.price-price)/price>0.001){
-              const arrL=arr.concat([{d:new Date().toISOString().slice(0,10),o:price,h:Math.max(price,q.price),l:Math.min(price,q.price),c:q.price,v:(q.vol||0)}]);
-              const nv=analyze(arrL);if(nv)v=nv;
-              prev=price;price=q.price;chg=(q.chg!=null?q.chg:chg);if(q.vol)vol=q.vol;
-            }
-            res.push({sym:sym,name:(NAMES[sym]||sym),price:price,prev:prev,chg:chg,vol:vol,v:v,sh:SHARIA.includes(sym),mk:(typeof MKTHTF!=="undefined"&&MKTHTF.indexOf(sym)>=0),arr:arr});
+            res.push({sym:sym,name:(NAMES[sym]||sym),price:price,prev:prev,chg:chg,vol:vol,v:v,sh:SHARIA.includes(sym),freshQuote:!!(q&&q.price>0),arr:arr});
           });
           /* نفس محرك التطبيق: الشريعة فقط ☪️ · عتبة شراء sc>=2 · أفضل 3 + أعلى 6 تحذيرات · فلتر سيولة مليون ج.م */
-          const liq=res.filter(function(r){return r.vol==null||r.price*r.vol>=1000000});
+          const liq=res.filter(function(r){return r.vol!=null&&r.vol>0&&r.price*r.vol>=1000000});
           const buys=liq.filter(function(r){return r.sh&&r.v.sc>=2}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,3);
           const bs={};buys.forEach(function(b){bs[b.sym]=1});
           const sells=liq.filter(function(r){return r.sh&&r.v.sc<=-1.5}).sort(function(a,b){return a.v.sc-b.v.sc}).filter(function(r){return !bs[r.sym]}).slice(0,6);
-          /* ⏱️ نفس الاختبار التاريخي بتاع تقرير تليجرام: وسيط الجلسات للهدف + احتمال التحقق */
+          const swingBuys=liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc>=2&&r.v.s20>r.v.s50}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,5);
+          const swingSells=liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc<=-1.5&&r.v.s20<r.v.s50}).sort(function(a,b){return a.v.sc-b.v.sc}).slice(0,5);
+          /* ⏱️ اختبار تاريخي متتابع مع تكاليف افتراضية */
           const btOne=function(r){
-            try{
-              const a=r.arr;if(!a||a.length<100||!r.v||r.v.sc<1.5)return null;
-              let s=0,w=0,days=[];
-              for(let i=60;i<a.length-31;i++){
-                let vb;try{vb=analyze(a.slice(0,i+1))}catch(e1){continue}
-                if(!vb||(vb.rec||'').indexOf('شراء')<0||vb.sc<1.5)continue;
-                let res2=0;
-                for(let j=i+1;j<=i+30;j++){
-                  if(a[j].l<=vb.stop){res2=-1;break}
-                  if(a[j].h>=vb.t1){res2=j-i;break}
-                }
-                if(res2===0)continue;
-                s++;if(res2>0){w++;days.push(res2)}
-              }
-              if(s>=8&&days.length){const med=days.slice().sort(function(x,y){return x-y})[Math.floor((days.length-1)/2)];return {d:med,p:Math.round(w/s*100),n:s}}
-              let tr=0,n2=0;
-              for(let k=Math.max(1,a.length-14);k<a.length;k++){tr+=Math.max(a[k].h-a[k].l,Math.abs(a[k].h-a[k-1].c),Math.abs(a[k].l-a[k-1].c));n2++}
-              const atr=n2?tr/n2:0;
-              if(!(atr>0)||!(r.price>0))return null;
-              const dd=Math.round(Math.abs(r.v.t1-r.price)/(0.35*atr));
-              return {d:Math.max(2,Math.min(30,dd)),p:null,n:s};
-            }catch(e){return null}
+            return runWalkForwardBacktest(r.arr,analyze,{
+              feeBpsPerSide:15,
+              slippageBpsPerSide:10,
+              maxHoldingSessions:30,
+              minTrainingSessions:60
+            });
           };
-          const mk=function(r,withBt){
+          const mk=function(r,withBt,type){
             const v=r.v;
-            const o={s:r.sym,n:r.name,pr:v.rec,cls:v.cls,em:v.em,st:v.stars,sc:Math.round(v.sc*100)/100,conf:v.conf,p:r.price,chg:Math.round(r.chg*100)/100,sup:v.sup,res:v.res,stop:v.stop,t1:v.t1,risk:v.risk,rs:(v.rs||[]).slice(0,3),mk:!!r.mk,bt:null};
+            const o={s:r.sym,n:r.name,type:type||'end_of_day',pr:v.rec,cls:v.cls,em:v.em,st:v.stars,sc:Math.round(v.sc*100)/100,scoreLabel:'درجة فنية وليست احتمال نجاح',p:r.price,chg:Math.round(r.chg*100)/100,sup:v.sup,res:v.res,stop:v.stop,t1:v.t1,risk:v.risk,rs:(v.rs||[]).slice(0,3),bt:null};
             if(withBt)o.bt=btOne(r);
             return o;
           };
-          /* ⚡ مضاربة الجلسة: أسهم شريعة بزخم جلسة صاعد + حجم مضاعف — من بيانات Mansa */
-          const intraday=[];
-          res.forEach(function(r){
-            try{
-              if(!r.sh)return;
-              const q=Q[r.sym];if(!q||!(q.price>0)||!(q.open>0))return;
-              const vs=r.arr.slice(-20).map(function(c){return c.v||0}).filter(function(v){return v>0});
-              if(!vs.length)return;
-              const volAvg=vs.reduce(function(a,b){return a+b},0)/vs.length;
-              if(!volAvg)return;
-              const vmul=(q.vol||0)/volAvg;
-              const mom=(q.price-q.open)/q.open*100;
-              const prevC=r.arr[r.arr.length-1].c;
-              const gap=(q.open-prevC)/prevC*100;
-              if(q.price<q.open||mom<0.8||vmul<1.5)return;
-              if(q.price*(q.vol||0)<5000000)return;
-              const stop=Math.min((q.low>0?q.low:q.price*0.98),q.price*0.985);
-              const target=q.price+(q.price-stop)*1.6;
-              intraday.push({s:r.sym,n:r.name,mk:(typeof MKTHTF!=="undefined"&&MKTHTF.indexOf(r.sym)>=0),p:q.price,o:q.open,h:q.high,l:q.low,chg:q.chg,gap:Math.round(gap*100)/100,mom:Math.round(mom*100)/100,vmul:Math.round(vmul*10)/10,stop:Math.round(stop*100)/100,target:Math.round(target*100)/100,d:(q.td||null),sc:Math.round((mom*2+Math.min(vmul,4))*10)/10});
-            }catch(e){}
-          });
-          intraday.sort(function(a,b){return b.sc-a.sc});
-          fs.writeFileSync('intraday.json',JSON.stringify({t:Date.now(),src:'mansa',list:intraday.slice(0,5)}));
-          console.log('intraday.json: '+intraday.length+' مرشح');
-          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)})}));
-          console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير (فحص شريعة '+res.filter(function(r){return r.sh}).length+' سهم)');
+          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,historyCoverage:{eligibleSymbols:res.length,staleSymbols:staleSymbolCount,shortHistorySymbols:shortHistoryCount},buys:buys.map(function(r){return mk(r,true,'end_of_day')}),sells:sells.map(function(r){return mk(r,false,'end_of_day_warning')}),swingBuys:swingBuys.map(function(r){return mk(r,true,'swing')}),swingSells:swingSells.map(function(r){return mk(r,false,'swing_warning')})}));
+          console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير · تاريخي صالح '+res.length+' سهم · مستبعد قديم '+staleSymbolCount+' · تاريخ أقل من 60 جلسة '+shortHistoryCount+' · شريعة '+res.filter(function(r){return r.sh}).length);
           PICKS_EOF
-          cat engine.js names.js sharia.js sharia_auto.js picks_body.js > picks.js
+          cat engine.js names.js sharia.js picks_body.js > picks.js
           node picks.js
 
-      - name: نشر التوصيات على فرع picks
+      - name: نشر التوصيات على فرع picks مع الحفاظ على intraday.json
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           [ -f picks.json ] || { echo "❌ picks.json مش موجود"; exit 1; }
-          mkdir -p /tmp/pub && cp picks.json /tmp/pub/
+          URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf /tmp/pub
+          git clone -q --depth=1 --branch picks "$URL" /tmp/pub
+          cp picks.json /tmp/pub/picks.json
           [ -f mansa-report.json ] && cp mansa-report.json /tmp/pub/ || true
-          [ -f intraday.json ] && cp intraday.json /tmp/pub/ || true
           cd /tmp/pub
-          git init -q
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q -b picks
-          git add -A
-          git commit -qm "chore: توصيات السيرفر [skip ci]"
-          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/MedhatCoding/mistral-Mi.git" HEAD:picks && echo "✅ فرع picks اتحدّث" || { echo "❌ فشل نشر picks"; exit 1; }
-
-      - name: 🔗 سلسلة الدورة التالية كل 15 دقيقة أثناء الجلسة
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          WF="picks-relay.yml"
-          D=$(date +%u); H=$(date +%M | sed 's/^0//'); HH=$(date +%H)
-          inDays=$([ "$D" -eq 7 ] || ([ "$D" -ge 1 ] && [ "$D" -le 4 ]) && echo yes || echo no)
-          inHours=$([ "${HH#0}" -ge 7 ] && [ "${HH#0}" -lt 13 ] && echo yes || echo no)
-          if [ "$inDays" = "yes" ] && [ "$inHours" = "yes" ]; then
-            WAIT=$(( 900 - $(date +%s) % 900 + 10 )); echo "🕒 هنرأخر الدورة التالية بعد $WAIT ثانية"; sleep $WAIT
-            HH2=$(date +%H); D2=$(date +%u)
-            ok2=$([ "$D2" -eq 7 ] || ([ "$D2" -ge 1 ] && [ "$D2" -le 4 ]) && echo yes || echo no)
-            ok3=$([ "${HH2#0}" -ge 7 ] && [ "${HH2#0}" -lt 13 ] && echo yes || echo no)
-            if [ "$ok2" = "yes" ] && [ "$ok3" = "yes" ]; then
-              curl -fsSL -X POST -H "Accept: application/vnd.github+json" \
-                -H "Authorization: Bearer $GH_TOKEN" \
-                "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/$WF/dispatches" \
-                -d '{"ref":"main"}' && echo "✅ الدورة التالية انطلقت" || echo "⚠️ فشل التشغيل — الجدولة هتلقاها جرب تاني"
-            else
-              echo "خرجنا من توقيت الجلسة — إنهاء السلسلة"
-            fi
-          else
-            echo "خارج توقيت الجلسة — إنهاء السلسلة"
-          fi
+          git add picks.json
+          [ -f mansa-report.json ] && git add mansa-report.json || true
+          git commit -qm "chore: تحديث توصيات الإغلاق [skip ci]" || { echo "No EOD changes"; exit 0; }
+          git push -q origin picks
+          echo "✅ تم تحديث picks.json مع الحفاظ على intraday.json"

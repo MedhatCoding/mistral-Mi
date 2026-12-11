@@ -1,0 +1,37 @@
+name: Diagnose official EGX33 constituents
+on:
+  workflow_dispatch:
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths:
+      - "scripts/diagnose-egx33-browser.py"
+      - ".github/workflows/diagnose-egx33.yml"
+permissions:
+  contents: read
+concurrency:
+  group: egx33-browser-diagnostic
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser diagnostic
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Inspect official EGX33 page in a real browser
+        run: python scripts/diagnose-egx33-browser.py > egx33-browser-diagnostic.json
+      - name: Upload diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-egx33-browser-diagnostic
+          path: egx33-browser-diagnostic.json
+          if-no-files-found: warn
+          retention-days: 14

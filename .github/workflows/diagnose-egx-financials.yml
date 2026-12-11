@@ -1,0 +1,33 @@
+name: Diagnose official EGX financials endpoint
+on:
+  workflow_dispatch:
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths:
+      - "scripts/diagnose-egx-financials.py"
+      - ".github/workflows/diagnose-egx-financials.yml"
+permissions:
+  contents: read
+concurrency:
+  group: egx-financials-diagnostic
+  cancel-in-progress: true
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Playwright Chromium
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Capture official financials API traffic
+        run: python3 scripts/diagnose-egx-financials.py > egx-financials-diagnostic.json
+      - name: Upload diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-egx-financials-endpoint-diagnostic
+          path: egx-financials-diagnostic.json
+          if-no-files-found: warn
+          retention-days: 14

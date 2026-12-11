@@ -5,8 +5,8 @@
 name: 📜 History Relay — تاريخ أسعار EGX للتحليل الفني
 on:
   push:
-    branches: [main]
-    paths: [".github/workflows/history-relay.yml"]
+    branches: [main, sharia-financial-extraction-v2]
+    paths: [".github/workflows/history-relay.yml", "scripts/datacedar-sync.js"]
   schedule:
     - cron: "45 12 * * 0-4"   # 12:45 UTC = بعد إغلاق الجلسة بتوقيت القاهرة (شتاءً وصيفًا)، الأحد-الخميس
   workflow_dispatch:
@@ -149,6 +149,21 @@ jobs:
             jq --argjson t "$T" '.t=$t' /tmp/hist.json > /tmp/h.tmp && mv /tmp/h.tmp /tmp/hist.json
             echo "✅ hist.json جاهز: $(wc -c < /tmp/hist.json) بايت"
           } > /tmp/hist.log 2>&1
+      - name: 📚 إثراء التاريخ اليومي من DataCedar (مصدر تاريخي فقط)
+        id: datacedar
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          DATACEDAR_API_KEY: ${{ secrets.DATACEDAR_API_KEY }}
+        run: |
+          node --check scripts/datacedar-sync.js
+          curl -fsSL --max-time 25 -o /tmp/datacedar-history.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/datacedar-history.json" || true
+          node scripts/datacedar-sync.js /tmp/hist.json /tmp/datacedar-history.json
+          if [ -f /tmp/datacedar-report.json ]; then
+            echo "== DataCedar report =="
+            cat /tmp/datacedar-report.json
+          fi
       - name: 🖨️ عرض اللوج
         if: always()
         shell: bash
@@ -162,6 +177,8 @@ jobs:
           mkdir -p /tmp/pub
           if [ -f /tmp/hist.json ] && jq -e '.stocks and (.stocks|length>0)' /tmp/hist.json >/dev/null 2>&1; then
             cp /tmp/hist.json /tmp/pub/hist.json
+            [ -f /tmp/datacedar-history.json ] && cp /tmp/datacedar-history.json /tmp/pub/datacedar-history.json || true
+            [ -f /tmp/datacedar-report.json ] && cp /tmp/datacedar-report.json /tmp/pub/datacedar-report.json || true
             MSG="chore: 📜 تحديث تاريخ أسعار EGX [skip ci]"
           else
             if [ -f /tmp/hist.log ]; then cp /tmp/hist.log /tmp/pub/hist-debug.txt; else echo "مفيش لوج" > /tmp/pub/hist-debug.txt; fi

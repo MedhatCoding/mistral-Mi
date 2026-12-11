@@ -1,0 +1,30 @@
+name: Diagnose FoudaLens EGX PDF mirror
+on:
+  workflow_dispatch:
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths:
+      - "scripts/diagnose-foudalens-mirror.py"
+      - ".github/workflows/diagnose-foudalens-mirror.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Playwright Chromium
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Inspect mirrored official EGX attachments
+        run: python3 scripts/diagnose-foudalens-mirror.py > foudalens-mirror-diagnostic.json
+      - name: Upload mirror diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foudalens-egx-pdf-mirror-diagnostic
+          path: foudalens-mirror-diagnostic.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,10 +1,22 @@
 /* مسار الذكاء الاصطناعي — Gemini أولًا (GEMINI_API_KEY) وMistral احتياطي (LLM_API_KEY / MISTRAL_API_KEY)
    المفاتيح تعيش على Vercel فقط — عمرها ما بتبوصل للمتصفح */
+function authorize(req: Request) {
+  const expected = process.env.SYNC_ACCESS_TOKEN;
+  if (!expected) return Response.json({ error: "التطبيق غير مهيأ — رمز الوصول غير مضبوط في Vercel" }, { status: 503 });
+  if (req.headers.get("authorization") !== "Bearer " + expected) {
+    return Response.json({ error: "أدخل رمز الوصول الشخصي في لوحة التطبيق أولًا." }, { status: 401 });
+  }
+  return null;
+}
+
 export async function POST(req: Request) {
+  const denied = authorize(req);
+  if (denied) return denied;
   let body: { system?: string; user?: string } = {};
   try { body = await req.json() } catch {}
-  if (!body.user) return Response.json({ error: "طلب فاضي" }, { status: 400 });
-  const system = body.system || "أنت محلل أسهم محترف متخصص في البورصة المصرية.";
+  if (typeof body.user !== "string" || !body.user.trim()) return Response.json({ error: "طلب فاضي" }, { status: 400 });
+  if (body.user.length > 20000 || (typeof body.system === "string" && body.system.length > 12000)) return Response.json({ error: "حجم الطلب أكبر من الحد المسموح" }, { status: 413 });
+  const system = typeof body.system === "string" && body.system.trim() ? body.system : "أنت محلل أسهم محترف متخصص في البورصة المصرية.";
 
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
@@ -31,7 +43,10 @@ export async function POST(req: Request) {
 
   const mistralKey = process.env.LLM_API_KEY || process.env.MISTRAL_API_KEY;
   if (!geminiKey && !mistralKey) {
-    return Response.json({ error: "مفتاح الذكاء الاصطناعي مش مربوط — أضف GEMINI_API_KEY في إعدادات Vercel (Environment Variables) وبعدها اعلم Redeploy" }, { status: 503 });
+    return Response.json({ error: "مفتاح الذكاء الاصطناعي مش مربوط — أضف GEMINI_API_KEY في إعدادات Vercel (Environment Variables) وبعدها اعمل Redeploy" }, { status: 503 });
+  }
+  if (!mistralKey) {
+    return Response.json({ error: "تعذر استخدام Gemini ولا يوجد مفتاح Mistral احتياطي مضبوط." }, { status: 502 });
   }
   try {
     const r = await fetch("https://api.mistral.ai/v1/chat/completions", {

@@ -1,6 +1,6 @@
 /* ☁️ مزامنة سحابية للنسخة الاحتياطية — ملف واحد مشفر على فرع cloud في المستودع
    المفتاح = كلمة سر المستخدم (تشتق وتشفير على جهازه) — السيرفر بيلاقي نص مشفر مش بيفهمه
-   متغيرات Vercel المطلوبة: GITHUB_TOKEN (Fine-grained، صلاحية Contents: Read+Write على mistral-Mi فقط) */
+   متغيرات Vercel المطلوبة: SYNC_ACCESS_TOKEN للمصادقة وGITHUB_TOKEN (Fine-grained، صلاحية Contents: Read+Write على mistral-Mi فقط) */
 const OWNER = "MedhatCoding";
 const REPO = "mistral-Mi";
 const BRANCH = "cloud";
@@ -29,16 +29,29 @@ async function ensureBranch() {
   });
 }
 
-export async function GET() {
+function authorize(req: Request) {
+  const expected = process.env.SYNC_ACCESS_TOKEN;
+  if (!expected) return Response.json({ error: "المزامنة متوقفة — أضف SYNC_ACCESS_TOKEN في إعدادات Vercel" }, { status: 503 });
+  if (req.headers.get("authorization") !== "Bearer " + expected) {
+    return Response.json({ error: "رمز وصول المزامنة غير صحيح" }, { status: 401 });
+  }
+  return null;
+}
+
+export async function GET(req: Request) {
+  const denied = authorize(req);
+  if (denied) return denied;
   const token = process.env.GITHUB_TOKEN;
   if (!token) return Response.json({ error: "المزامنة مش مفعلة — أضف GITHUB_TOKEN في إعدادات Vercel" }, { status: 503 });
   const r = await gh("/repos/" + OWNER + "/" + REPO + "/contents/" + PATH + "?ref=" + BRANCH);
   if (!r.ok) return Response.json({ blob: null });
   const j = await r.json();
-  return Response.json({ blob: j.content ? Buffer.from(j.content, "base64").toString("utf8") : null });
+  return Response.json({ blob: j.content ? Buffer.from(j.content, "base64").toString("utf8") : null }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(req: Request) {
+  const denied = authorize(req);
+  if (denied) return denied;
   const token = process.env.GITHUB_TOKEN;
   if (!token) return Response.json({ error: "المزامنة مش مفعلة — أضف GITHUB_TOKEN في إعدادات Vercel" }, { status: 503 });
   let body: { blob?: string } = {};

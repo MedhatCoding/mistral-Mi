@@ -5,7 +5,8 @@
 import { useEffect, useState } from "react";
 import { mlTrain, mlProb, trainedModel, ML_FEATS } from "@/lib/ml";
 import { NAMES } from "@/lib/names";
-import { analyze, SHARIA } from "@/lib/engine";
+import { analyze } from "@/lib/engine";
+import { useShariaReferences } from "@/lib/useShariaReferences";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON } from "@/lib/fetchJSON";
 
@@ -17,6 +18,7 @@ const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.Number
 type Model = { w: number[]; b: number; acc: number; base: number; n: number; nTest: number; at: number };
 
 export default function MlCard() {
+  const { shariaTickers } = useShariaReferences();
   const [hist, setHist] = useState<Hist | null>(null);
   const [model, setModel] = useState<Model | null>(null);
   const [state, setState] = useState<string>("");
@@ -36,7 +38,7 @@ export default function MlCard() {
     }, 50);
   };
 
-  const preds = model ? SHARIA.map(s => ({ s, p: mlProb(s, (hist?.stocks || {})[s] || []) })).filter(x => x.p != null).sort((a, b) => (b.p as number) - (a.p as number)).slice(0, 10) : [];
+  const preds = model ? shariaTickers.map(s => ({ s, p: mlProb(s, (hist?.stocks || {})[s] || []) })).filter(x => x.p != null).sort((a, b) => (b.p as number) - (a.p as number)).slice(0, 10) : [];
   const fi = model ? model.w.map((v, i) => ({ v, i })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 4) : [];
 
   return (
@@ -47,7 +49,7 @@ export default function MlCard() {
       <p className="small muted" style={{ lineHeight: 1.8, margin: "6px 0 10px" }}>
         نموذج <b>انحدار لوجستي</b> بيتدرّب جوّه المتصفح من غير أي خدمة خارجية: بيتعلم من 16 سمة فنية
         (زخم العوائد · المتوسطات · RSI · الموقع من المدى · التقلب · السيولة · MACD · بولنجر) على تاريخ سنة كاملة
-        لأسهم الشريعة، ويقدّر احتمالية صعود كل سهم خلال 20 جلسة قادمة. النموذج والنتائج مكانهم محفوظان محليًا على جهازك.
+        للأسهم المدرجة في أحد المرجعين، ويقدّر احتمالية صعود كل سهم خلال 20 جلسة قادمة. النموذج والنتائج مكانهم محفوظان محليًا على جهازك.
       </p>
       <div className="row">
         <button className="btn primary mini" onClick={train}>🎓 درّب النموذج الآن</button>

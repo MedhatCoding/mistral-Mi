@@ -6,7 +6,7 @@ export const RAW = (branch: string, file: string) =>
   `https://raw.githubusercontent.com/${OWNER}/${REPO}/${branch}/${file}`;
 
 export const BRANCHES = {
-  live: "live",   // live.json — أسعار لحظية كل 20 دقيقة أثناء الجلسة
+  live: "live",   // live.json — لقطة دورية/متأخرة وليست بثًا لحظيًا
   picks: "picks", // picks.json + intraday.json — توصيات السيرفر ومضاربة الجلسة
   paper: "paper", // paper.json — المتداول الوهمي
   gold: "gold",   // أسعار الذهب

@@ -1,11 +1,14 @@
-# 🤖 Live Relay v2.4 — Mansa أساسي + إصلاح الافتتاح الناقص حسابيًا + فحص مؤشر EGX30 من Mansa + oanor مكمل
-name: 🤖 Live Relay — أسعار EGX اللحظية
+# 🤖 Live Relay — لقطة أسعار دورية من Mansa مع فحص EGX30
+name: 🤖 تحديث دوري لأسعار EGX
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/live-relay.yml"]
+    paths:
+      - ".github/workflows/live-relay.yml"
+      - "public/data/boubyan-sharia-universe.json"
+      - "public/data/egx33-constituents.json"
   schedule:
-    - cron: "*/20 7-12 * * 0-4"
+    - cron: "*/30 7-12 * * 0-4"
   workflow_dispatch:
 
 permissions:
@@ -14,8 +17,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: live-relay
-  cancel-in-progress: true
+  group: live-branch-publish
+  cancel-in-progress: false
 
 jobs:
   relay:
@@ -29,12 +32,16 @@ jobs:
         env:
           MANSA_API_KEY: ${{ secrets.MANSA_API_KEY }}
           OANOR_KEY: ${{ secrets.OANOR_KEY }}
+          OANOR_ENABLED: ${{ vars.OANOR_ENABLED }}
+          OANOR_MONTHLY_BUDGET_APPROVED: ${{ vars.OANOR_MONTHLY_BUDGET_APPROVED }}
         run: |
           exec > /tmp/relay.log 2>&1
           echo "== Live Relay v2.4 (Mansa + oanor idx) =="
           if [ -z "$MANSA_API_KEY" ]; then echo "⚠️ مفيش MANSA_API_KEY"; exit 1; fi
-          curl -sS --retry 2 --max-time 45 -w "%{http_code}" -o /tmp/mansa.json -H "Authorization: Bearer $MANSA_API_KEY" "https://mansaapi.com/api/v1/markets/exchanges/EGX/stocks?limit=200" > /tmp/mansa.code 2>/tmp/mansa.err || true
-          curl -sS --retry 2 --max-time 45 -w "%{http_code}" -o /tmp/mansa2.json -H "Authorization: Bearer $MANSA_API_KEY" "https://mansaapi.com/api/v1/markets/exchanges/EGX/stocks?limit=200&offset=200" > /tmp/mansa2.code 2>/tmp/mansa2.err || true
+          curl -sS --max-time 45 -D /tmp/mansa.headers -w "%{http_code}" -o /tmp/mansa.json -H "Authorization: Bearer $MANSA_API_KEY" "https://mansaapi.com/api/v1/markets/exchanges/EGX/stocks?limit=200" > /tmp/mansa.code 2>/tmp/mansa.err || true
+          curl -sS --max-time 45 -D /tmp/mansa2.headers -w "%{http_code}" -o /tmp/mansa2.json -H "Authorization: Bearer $MANSA_API_KEY" "https://mansaapi.com/api/v1/markets/exchanges/EGX/stocks?limit=200&offset=200" > /tmp/mansa2.code 2>/tmp/mansa2.err || true
+          echo "Mansa HTTP: page1=$(cat /tmp/mansa.code 2>/dev/null) page2=$(cat /tmp/mansa2.code 2>/dev/null)"
+          grep -iE "^(x-ratelimit|x-quota|retry-after):" /tmp/mansa.headers /tmp/mansa2.headers 2>/dev/null || echo "Mansa rate-limit headers not exposed"
           cat > mansa_live.js <<'MANSA_EOF'
           const fs=require("fs");
           const code=(fs.readFileSync("/tmp/mansa.code","utf8").trim()||"0");
@@ -43,25 +50,32 @@ jobs:
           try{raw2=JSON.parse(fs.readFileSync("/tmp/mansa2.json","utf8"))}catch(e){}
           const rows0=(raw&&raw.data&&Array.isArray(raw.data))?raw.data:((raw&&Array.isArray(raw))?raw:null);
           const rows2=(raw2&&raw2.data&&Array.isArray(raw2.data))?raw2.data:((raw2&&Array.isArray(raw2))?raw2:null);
-          const rows=rows0?(rows2?rows0.concat(rows2):rows0):null;
-          const pick=(o,keys)=>{for(const k of keys){if(o[k]!=null)return o[k]}return null};
-          const SYMS="ABUK ACGC ADIB AMOC ARCC ATQA CIEB CIRA CLHO COMI EAST EFID EFIH EGAL EGAS EGCH EGTS ELKA EMFD ETEL ETRS FAIT FAITA FWRY GBCO GOUR HDBK HRHO ICFC IFAP ISPH JUFO LCSW MASR MBSC MCQE MFPC MNHD MPCI MPCO MTIE OCDI OLFI ORAS ORHD ORWE PHDC POUL RACC RMDA SAUD SKPC SWDY TAQA TMGH".split(" ");
+          const pick=(o,keys)=>{for(const k of keys){if(o&&o[k]!=null)return o[k]}return null};
+          const responseStamp=(o)=>pick(o,["updated_at","as_of","timestamp"])||pick(o&&o.meta,["updated_at","as_of","timestamp"])||pick(o&&o.metadata,["updated_at","as_of","timestamp"]);
+          let rows=null;
+          if(rows0){const first=rows0.map(r=>({...r,_response_updated_at:responseStamp(raw)}));const second=rows2?rows2.map(r=>({...r,_response_updated_at:responseStamp(raw2)})):[];rows=first.concat(second);}
+          const boubyan=JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json","utf8"));
+          const egx33=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));
+          if(!Array.isArray(boubyan.entries)||boubyan.totalCompanies!==boubyan.entries.length||boubyan.entries.length<80)throw new Error("Boubyan reference snapshot failed validation");
+          if(!Array.isArray(egx33.constituents)||egx33.securityCount!==egx33.constituents.length||egx33.constituents.length<10)throw new Error("EGX33 reference snapshot failed validation");
+          const SYMS=[...new Set([...boubyan.entries.map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
+          if(!SYMS.length)throw new Error("No published Sharia reference symbols loaded");
           if(!rows||!rows.length){console.log("❌ Mansa ما رجّعش أسعار (http="+code+")");process.exit(1)}
-          const quotes=rows.map(r=>{const t=String(pick(r,["ticker","symbol","canonical_symbol"])||"").toUpperCase();return {ticker:t,name:(r.name||null),price:pick(r,["close","price","last_price","current_price"]),change_percent:pick(r,["change_percentage","change_pct","changePercent"]),volume:pick(r,["volume","vol"]),open:pick(r,["open"]),high:pick(r,["high"]),low:pick(r,["low"]),trade_date:pick(r,["trade_date","date"])}}).filter(q=>q.ticker&&q.price>0&&SYMS.indexOf(q.ticker)>=0);
+          const quotes=rows.map(r=>{const t=String(pick(r,["ticker","symbol","canonical_symbol"])||"").toUpperCase();return {ticker:t,source:"mansa",name:(r.name||null),price:pick(r,["price","last_price","current_price","close"]),change_percent:pick(r,["change_percentage","change_pct","changePercent"]),volume:pick(r,["volume","vol"]),open:pick(r,["open"]),high:pick(r,["high"]),low:pick(r,["low"]),trade_date:pick(r,["trade_date","date"]),quote_timestamp:pick(r,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])||r._response_updated_at,timestamp_kind:(pick(r,["quote_timestamp","last_trade_time"])?"quote_timestamp":"provider_snapshot")}}).filter(q=>q.ticker&&q.price>0&&SYMS.indexOf(q.ticker)>=0);
           if(!quotes.length){console.log("❌ مفيش أي سهم من قائمة التطبيق في رد Mansa");process.exit(1)}
           /* 💡 Mansa change_pct = (price-open)/open — اتأكدنا من 38 سهم → نحسب الافتتاح الناقص منه */
           let dOpen=0;quotes.forEach(q=>{if(!(q.open>0)&&q.change_percent!=null&&q.price>0){q.open=Math.round(q.price/(1+q.change_percent/100)*100)/100;dOpen++}});
-          fs.writeFileSync("live.json",JSON.stringify({t:Date.now(),src:"mansa",quotes:quotes,idx:null}));
+          fs.writeFileSync("live.json",JSON.stringify({schemaVersion:2,t:Date.now(),retrieved_at:new Date().toISOString(),src:"mansa",quotes:quotes,idx:null}));
           console.log("✅ Mansa: "+quotes.length+" سهم (من "+rows.length+") + اتحسب افتتاح "+dOpen+" سهم → live.json");
           MANSA_EOF
           node mansa_live.js
           # ⚡ مؤشرات EGX الأربعة من oanor (EGX30 + EGX70 + EGX100 + EGX33) — لحظية لكروت السوق (Mansa مؤشراته قديمة من أبريل — مشتعملة)
           rm -f /tmp/idxall.parts
-          if [ -n "$OANOR_KEY" ]; then
+          if [ "$OANOR_ENABLED" = "true" ] && [ "$OANOR_MONTHLY_BUDGET_APPROVED" = "true" ] && [ -n "$OANOR_KEY" ]; then
           for IX in EGX30 EGX70 EGX100 EGX33; do
-          if curl -sS --retry 2 --max-time 20 -H "x-oanor-key: $OANOR_KEY" -o /tmp/ix.json "https://api.oanor.com/egx-api/v1/index?name=$IX" && jq -e ".data.value" /tmp/ix.json >/dev/null 2>&1; then
+          if curl -sS --max-time 20 -H "x-oanor-key: $OANOR_KEY" -o /tmp/ix.json "https://api.oanor.com/egx-api/v1/index?name=$IX" && jq -e ".data.value" /tmp/ix.json >/dev/null 2>&1; then
           echo "✅ $IX: $(jq -c "{value:.data.value,change_percent:.data.change_percent}" /tmp/ix.json)"
-          jq -c --arg nm "$IX" "{name:\$nm,data:{value:.data.value,change_percent:(.data.change_percent//null),open:.data.open,high:.data.high,low:.data.low}}" /tmp/ix.json >> /tmp/idxall.parts
+          jq -c --arg nm "$IX" "{name:\$nm,data:{value:.data.value,change_percent:(.data.change_percent//null),open:.data.open,high:.data.high,low:.data.low,timestamp_kind:(.data.timestamp_kind//(if (.data.quote_timestamp or .data.last_trade_time) then \"trade_timestamp\" else \"provider_snapshot\" end)),quote_timestamp:(.data.quote_timestamp//.data.as_of//.data.updated_at//.data.timestamp//null),trade_date:(.data.trade_date//.data.date//null),source:\"oanor\"}}" /tmp/ix.json >> /tmp/idxall.parts
           echo >> /tmp/idxall.parts
           else
           echo "⚠️ $IX مش متاح من oanor"
@@ -72,27 +86,32 @@ jobs:
           let j=null;try{j=JSON.parse(fs.readFileSync("live.json","utf8"))}catch(e){}
           if(!j){console.log("❌ live.json مش موجود");process.exit(1)}
           let rows=[];
-          try{const txt=fs.readFileSync("/tmp/idxall.parts","utf8");txt.split("\n").forEach(l=>{l=l.trim();if(!l)return;try{const x=JSON.parse(l);if(x&&x.name&&x.data)rows.push(x)}catch(e){}})}catch(e){}
+          try{const txt=fs.readFileSync("/tmp/idxall.parts","utf8");txt.split(String.fromCharCode(10)).forEach(l=>{l=l.trim();if(!l)return;try{const x=JSON.parse(l);if(x&&x.name&&x.data)rows.push(x)}catch(e){}})}catch(e){}
           const MAP={EGX30:"egx30",EGX70:"egx70",EGX100:"egx100",EGX33:"egx33"};
           const A={};
           rows.forEach(r=>{const k=MAP[r.name];if(k&&!A[k])A[k]={data:r.data}});
           if(A.egx30)j.idx=A.egx30;
           const rest={};Object.keys(A).forEach(k=>{if(k!=="egx30")rest[k]=A[k]});
           if(Object.keys(rest).length)j.idxA=rest;
-          fs.writeFileSync("live.json",JSON.stringify(j));
+          j.schemaVersion=2;j.retrieved_at=new Date().toISOString();fs.writeFileSync("live.json",JSON.stringify(j));
           console.log("✅ idx="+(j.idx?"EGX30":"none")+" · idxA keys: "+Object.keys(j.idxA||{}).join(","));
           IXALL_EOF
           node idxall_build.js || echo "⚠️ بناء المؤشرات فشل"
           else
-          echo "⚠️ مفيش OANOR_KEY — المؤشرات مش هتتحدث"
+          echo "⏸️ OANOR متوقف افتراضيًا لحماية الحصة الشهرية؛ لا تفعّله إلا بعد مراجعة الحصة وتعيين OANOR_MONTHLY_BUDGET_APPROVED=true"
           fi
           
           # 🩻 مكمل oanor: أي سهم ناقصة من Mansa (MNHD) — السطر كله في نفس المحتوى علشان heredoc
-          if [ -n "$OANOR_KEY" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$OANOR_ENABLED" = "true" ] && [ "$OANOR_MONTHLY_BUDGET_APPROVED" = "true" ] && [ -n "$OANOR_KEY" ]; then
           cat > need_patch.js <<'PATCH_EOF'
           const fs=require("fs");
           const j=JSON.parse(fs.readFileSync("live.json","utf8"));
-          const SYMS="ABUK ACGC ADIB AMOC ARCC ATQA CIEB CIRA CLHO COMI EAST EFID EFIH EGAL EGAS EGCH EGTS ELKA EMFD ETEL ETRS FAIT FAITA FWRY GBCO GOUR HDBK HRHO ICFC IFAP ISPH JUFO LCSW MASR MBSC MCQE MFPC MNHD MPCI MPCO MTIE OCDI OLFI ORAS ORHD ORWE PHDC POUL RACC RMDA SAUD SKPC SWDY TAQA TMGH".split(" ");
+          const boubyan=JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json","utf8"));
+          const egx33=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));
+          if(!Array.isArray(boubyan.entries)||boubyan.totalCompanies!==boubyan.entries.length||boubyan.entries.length<80)throw new Error("Boubyan reference snapshot failed validation");
+          if(!Array.isArray(egx33.constituents)||egx33.securityCount!==egx33.constituents.length||egx33.constituents.length<10)throw new Error("EGX33 reference snapshot failed validation");
+          const SYMS=[...new Set([...boubyan.entries.map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
+          if(!SYMS.length)throw new Error("No published Sharia reference symbols loaded");
           const have={};(j.quotes||[]).forEach(q=>{have[q.ticker]=q});
           const need=SYMS.filter(s=>!have[s]);
           fs.writeFileSync("/tmp/need.txt",need.join(","));
@@ -121,13 +140,13 @@ jobs:
           const j=JSON.parse(fs.readFileSync("live.json","utf8"));
           const have={};(j.quotes||[]).forEach(q=>{have[q.ticker]=q});
           let add=[];
-          try{const txt=fs.readFileSync("/tmp/patch.parts","utf8");txt.split("\n").forEach(l=>{l=l.trim();if(!l)return;try{const x=JSON.parse(l);if(Array.isArray(x))add=add.concat(x)}catch(e){}})}catch(e){}
+          try{const txt=fs.readFileSync("/tmp/patch.parts","utf8");txt.split(String.fromCharCode(10)).forEach(l=>{l=l.trim();if(!l)return;try{const x=JSON.parse(l);if(Array.isArray(x))add=add.concat(x)}catch(e){}})}catch(e){}
           const pick=(o,keys)=>{for(const k of keys){if(o[k]!=null)return o[k]}return null};
           let added=0;
           add.forEach(oq=>{
           const t=String(pick(oq,["ticker","symbol"])||"").toUpperCase();if(!t||have[t])return;
-          const price=pick(oq,["price","close","last_price"]);
-          if(price>0){j.quotes.push({ticker:t,name:(oq.name||null),price:price,change_percent:pick(oq,["change_percent","changePercent","change_percentage"]),volume:pick(oq,["volume","vol"]),open:pick(oq,["open"]),high:pick(oq,["high"]),low:pick(oq,["low"]),trade_date:pick(oq,["trade_date","date"])});have[t]=1;added++}
+          const price=pick(oq,["price","last_price","close"]);
+          if(price>0){j.quotes.push({ticker:t,source:"oanor",name:(oq.name||null),price:price,change_percent:pick(oq,["change_percent","changePercent","change_percentage"]),volume:pick(oq,["volume","vol"]),open:pick(oq,["open"]),high:pick(oq,["high"]),low:pick(oq,["low"]),trade_date:pick(oq,["trade_date","date"]),timestamp_kind:(pick(oq,["timestamp_kind"])||(pick(oq,["quote_timestamp","last_trade_time"])!=null?"trade_timestamp":"provider_snapshot")),quote_timestamp:pick(oq,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])});have[t]=1;added++}
           });
           fs.writeFileSync("live.json",JSON.stringify(j));
           console.log("🩻 oanor مكمل: اتضاف "+added+" سهم");
@@ -136,7 +155,7 @@ jobs:
           fi
           fi
           else
-          echo "⚠️ مفيش OANOR_KEY — من غير مكمل"
+          echo "⏸️ OANOR مكمل الأسعار متوقف في التشغيل المجدول؛ لا يُستدعى إلا يدويًا مع تفعيل OANOR_ENABLED=true و OANOR_MONTHLY_BUDGET_APPROVED=true بعد مراجعة الحصة"
           fi
       - name: 🖨️ عرض اللوج
         if: always()
@@ -148,46 +167,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/pub
+          set -euo pipefail
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf /tmp/pub
+          git clone -q --depth=1 --branch live "$URL" /tmp/pub
           cp /tmp/relay.log /tmp/pub/relay-log.txt 2>/dev/null || true
           if [ -f live.json ]; then
             cp live.json /tmp/pub/live.json
-            MSG="chore: 🤖 لقطة أسعار من Mansa [skip ci]"
+            MSG="chore: 🤖 لقطة أسعار دورية من Mansa [skip ci]"
           else
             if [ -f /tmp/relay.log ]; then cp /tmp/relay.log /tmp/pub/relay-debug.txt; else echo "مفيش لوج" > /tmp/pub/relay-debug.txt; fi
             MSG="chore: 🤖 تشخيص فشل الريليه [skip ci]"
           fi
           cd /tmp/pub
-          git init -q -b live
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -qm "$MSG"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/MedhatCoding/mistral-Mi.git" live
-          echo "✅ اتنشر على فرع live"
+          git commit -qm "$MSG" || { echo "No live-branch changes"; exit 0; }
+          git push -q origin live
+          echo "✅ اتنشر على فرع live مع الحفاظ على الملفات الأخرى"
           if [ ! -f live.json ]; then exit 1; fi
-
-      - name: 🔗 سلسلة الدورة التالية كل 15 دقيقة أثناء الجلسة
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          WF="live-relay.yml"
-          D=$(date +%u); H=$(date +%M | sed 's/^0//'); HH=$(date +%H)
-          inDays=$([ "$D" -eq 7 ] || ([ "$D" -ge 1 ] && [ "$D" -le 4 ]) && echo yes || echo no)
-          inHours=$([ "${HH#0}" -ge 7 ] && [ "${HH#0}" -lt 13 ] && echo yes || echo no)
-          if [ "$inDays" = "yes" ] && [ "$inHours" = "yes" ]; then
-            WAIT=$(( 900 - $(date +%s) % 900 + 10 )); echo "🕒 هنرأخر الدورة التالية بعد $WAIT ثانية"; sleep $WAIT
-            HH2=$(date +%H); D2=$(date +%u)
-            ok2=$([ "$D2" -eq 7 ] || ([ "$D2" -ge 1 ] && [ "$D2" -le 4 ]) && echo yes || echo no)
-            ok3=$([ "${HH2#0}" -ge 7 ] && [ "${HH2#0}" -lt 13 ] && echo yes || echo no)
-            if [ "$ok2" = "yes" ] && [ "$ok3" = "yes" ]; then
-              curl -fsSL -X POST -H "Accept: application/vnd.github+json" \
-                -H "Authorization: Bearer $GH_TOKEN" \
-                "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/$WF/dispatches" \
-                -d '{"ref":"main"}' && echo "✅ الدورة التالية انطلقت" || echo "⚠️ فشل التشغيل — الجدولة هتلقاها جرب تاني"
-            else
-              echo "خرجنا من توقيت الجلسة — إنهاء السلسلة"
-            fi
-          else
-            echo "خارج توقيت الجلسة — إنهاء السلسلة"
-          fi

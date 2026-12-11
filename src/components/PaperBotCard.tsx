@@ -6,7 +6,7 @@ import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
 
 type Paper = {
-  t?: number; cash?: number; val?: number; start?: number;
+  t?: number; cash?: number; val?: number; start?: number; quoteMode?: string; quoteSources?: string[]; quoteTimestamp?: string | null; simulationNotice?: string;
   pos?: { s?: string; q: number; b: number }[]; hist?: { ret: number; pl?: number; sp?: number; b?: number; q?: number }[];
 };
 
@@ -52,6 +52,9 @@ export default function PaperBotCard() {
         {data.t && <span className="muted small">{stale ? "💾 " : "🛰️ "}{timeAgoAr(data.t)}</span>}
       </div>
       {stale && <p className="muted small">⚠️ السيرفر مش رد — أرقام آخر نسخة محفوظة</p>}
+      {data.simulationNotice && <p className="muted small">{data.simulationNotice}</p>}
+      {data.quoteMode === "no_verified_quote" && <p className="muted small">⚠️ لا توجد لقطة صالحة الآن؛ قد لا تتحدث قيمة المراكز أو تنفذ المحاكاة عمليات خروج.</p>}
+      {data.quoteMode === "periodic_or_delayed_not_realtime" && <p className="muted small">نوع الأسعار: {data.quoteSources?.join(" + ") || "مصدر غير محدد"} · آخر توقيت مصدر: {data.quoteTimestamp ? timeAgoAr(Date.parse(data.quoteTimestamp)) : "غير متاح"}</p>}
       <div className="metrics">
         <div>قيمة المحفظة: <b className="num">{NF(val)}</b> ج.م</div>
         <div style={{ color: pl >= 0 ? "var(--green)" : "var(--red)" }}>

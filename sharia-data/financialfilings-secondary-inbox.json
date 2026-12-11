@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T12:11:06.788112+00:00",
+  "provider": "FinancialFilings",
+  "status": "quota_exceeded",
+  "recordsFetched": 0,
+  "matchedCurrentEgxCount": 0,
+  "unmatchedProviderCount": 0,
+  "records": [],
+  "safety": {
+    "secondarySourceOnly": true,
+    "officialEgxVerified": false,
+    "eligibleForRatioExtraction": false,
+    "automaticShariahApprovalEnabled": false,
+    "note": "No FinancialFilings request was made: the previous quota response says the monthly allowance resets on 2027-01-01. Official EGX collection continues."
+  },
+  "providerError": "monthly_free_quota_exceeded",
+  "retryAfter": "2027-01-01",
+  "requestSkippedDueToQuotaCooldown": true
+}

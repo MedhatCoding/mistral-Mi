@@ -1,0 +1,51 @@
+name: Publish EGX intraday signals
+on:
+  schedule:
+    - cron: "1-56/5 7-13 * * 0-4"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/intraday-picks-relay.yml"
+      - "scripts/publish-intraday.js"
+      - "scripts/intraday-signals.js"
+      - "scripts/market-data.js"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: picks-branch-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download latest DataCedar minute bars
+        shell: bash
+        run: |
+          curl -fsSL --retry 2 --max-time 45 -o intraday-bars.json.gz "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/intraday-bars.json.gz" \
+            && gunzip -c intraday-bars.json.gz > intraday-bars.json \
+            || echo '{"enabled":false,"reason":"intraday_bars_unavailable","bars":{}}' > intraday-bars.json
+      - name: Calculate current intraday candidates
+        run: node scripts/publish-intraday.js
+      - name: Update only intraday.json on picks branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf /tmp/pub
+          git clone -q --depth=1 --branch picks "$URL" /tmp/pub
+          cp intraday.json /tmp/pub/intraday.json
+          cd /tmp/pub
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add intraday.json
+          if git diff --cached --quiet; then echo "No intraday changes"; exit 0; fi
+          git commit -qm "chore: refresh intraday signals [skip ci]"
+          git push -q origin picks

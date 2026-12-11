@@ -1,0 +1,60 @@
+name: Sync official EGX33 Shariah constituents
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1-5"
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths:
+      - "scripts/sync-egx33-constituents.py"
+      - ".github/workflows/sync-egx33.yml"
+      - "tests/test_egx33_constituents.py"
+permissions:
+  contents: write
+concurrency:
+  group: egx33-constituents-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Test EGX33 payload validation
+        run: python tests/test_egx33_constituents.py
+      - name: Collect official EGX33 constituents
+        run: python scripts/sync-egx33-constituents.py
+      - name: Commit updated membership snapshot
+        run: |
+          git add -f public/data/egx33-constituents.json
+          if git diff --cached --quiet -- public/data/egx33-constituents.json; then
+            echo "No constituent changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: sync official EGX33 Shariah constituents"
+          if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
+            git fetch origin "${GITHUB_REF_NAME}"
+            if ! git rebase "origin/${GITHUB_REF_NAME}"; then
+              if git ls-files -u -- public/data/egx33-constituents.json | grep -q .; then
+                git checkout --theirs -- public/data/egx33-constituents.json
+                git add -- public/data/egx33-constituents.json
+              fi
+              if git diff --name-only --diff-filter=U | grep -q .; then
+                echo "Unresolved non-generated rebase conflicts remain; refusing to publish."
+                git rebase --abort
+                exit 1
+              fi
+              GIT_EDITOR=true git rebase --continue
+            fi
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

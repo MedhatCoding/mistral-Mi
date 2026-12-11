@@ -1,21 +1,19 @@
 "use client";
 
 /* كارت فحص السوق — بمحرك التحليل الفني نفسه (src/lib/engine.js)
-   البيانات: hist.json (تاريخ كامل) + live.json (دمج سعر الجلسة) + الشريعة */
+   البيانات: hist.json + live.json + عضوية المرجعين المنشورين بصورة مستقلة */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { analyze, SHARIA } from "@/lib/engine";
+import { analyze } from "@/lib/engine";
+import { useShariaReferences } from "@/lib/useShariaReferences";
 import { NAMES } from "@/lib/names";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
 type Hist = { t?: number; stocks?: Record<string, Candle[]> };
-type Quote = { ticker: string; price?: number; open?: number; high?: number; low?: number; volume?: number | null; trade_date?: string | null };
-type Live = { t: number; quotes: Quote[] };
 
 const HIST_URL = RAW(BRANCHES.hist, "hist.json");
-const LIVE_URL = RAW(BRANCHES.live, "live.json");
 
 const toCandles = (raw: Candle[] | undefined) =>
   (raw || []).filter((c) => c && c.c > 0).map((c) => ({
@@ -26,69 +24,61 @@ const toCandles = (raw: Candle[] | undefined) =>
 type Row = {
   sym: string; name: string; price: number; chg: number;
   rec?: string; cls?: string; sc?: number; stop?: number; t1?: number; risk?: string;
-  sharia: boolean; stale?: boolean;
+  sharia: boolean; boubyan: boolean; egx33: boolean;
 };
 
 export default function ScannerCard() {
+  const { shariaSet, boubyanSet, egx33Set } = useShariaReferences();
   const [rows, setRows] = useState<Row[]>([]);
   const [state, setState] = useState<"loading" | "ok" | "fail">("loading");
   const [at, setAt] = useState(0);
-  const [stale, setStale] = useState(false);
+  const [historyDate, setHistoryDate] = useState<string | null>(null);
   const [onlySharia, setOnlySharia] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const run = useCallback(async () => {
     setBusy(true);
     try {
-      const [hist, live] = await Promise.all([
-        fetchJSON<Hist>(HIST_URL, 30000),
-        fetchJSON<Live>(LIVE_URL, 10000),
-      ]);
+      const hist = await fetchJSON<Hist>(HIST_URL, 30000);
       let h = hist;
       if (!h || !h.stocks) {
         const c = cachedJSON<Hist>(HIST_URL);
-        if (c) { h = c.j; setStale(true); }
-      } else setStale(false);
-      const Q: Record<string, Quote> = {};
-      (live?.quotes || []).forEach((q) => { if (q.ticker && q.price) Q[q.ticker] = q; });
+        if (c) h = c.j;
+      }
 
+      const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      let latestCompletedDate = "";
       const out: Row[] = [];
       const stocks = h?.stocks || {};
       for (const sym of Object.keys(stocks)) {
-        const arr = toCandles(stocks[sym]);
+        const arr = toCandles(stocks[sym]).filter((c) => !!c.d && c.d < cairoToday);
         if (arr.length < 60) continue;
         const last = arr[arr.length - 1];
+        if (last.d && last.d > latestCompletedDate) latestCompletedDate = last.d;
         const prev = arr.length > 1 ? arr[arr.length - 2] : last;
-        let price = last.c, o = last.o, hi = last.h, lo = last.l, vol = last.v || 0;
-        const td = Q[sym];
-        if (td && td.price && td.trade_date !== (last.d || null)) {
-          price = td.price;
-          o = td.open ?? price;
-          hi = td.high ?? Math.max(price, last.c);
-          lo = td.low ?? Math.min(price, last.c);
-          vol = td.volume ?? 0;
-        }
+        const price = last.c;
         const chg = prev.c ? ((price - prev.c) / prev.c) * 100 : 0;
         try {
-          const v = analyze([...arr.slice(0, -1), { d: null, o, h: hi, l: lo, c: price, v: vol }]);
+          const v = analyze(arr);
           if (!v) continue;
           out.push({
             sym, name: NAMES[sym] || sym, price, chg,
             rec: v.rec, cls: v.cls, sc: v.sc, stop: v.stop, t1: v.t1, risk: v.risk,
-            sharia: SHARIA.includes(sym), stale: !!td,
+            sharia: shariaSet.has(sym), boubyan: boubyanSet.has(sym), egx33: egx33Set.has(sym)
           });
         } catch {}
       }
       out.sort((a, b) => (b.sc || 0) - (a.sc || 0));
       setRows(out);
-      setAt(Date.now());
+      setAt(h?.t || Date.now());
+      setHistoryDate(latestCompletedDate || null);
       setState("ok");
     } catch {
       setState("fail");
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [shariaSet, boubyanSet, egx33Set]);
 
   useEffect(() => { run(); }, [run]);
 
@@ -98,7 +88,7 @@ export default function ScannerCard() {
     <div className="card">
       <div className="row-between">
         <h3>🔍 فحص السوق — محرك التحليل الفني</h3>
-        <span className="muted small">{at ? (stale ? "💾 " : "🛰️ ") + timeAgoAr(at) : ""}</span>
+        <span className="muted small">{historyDate ? "📊 إغلاق حتى " + historyDate + " · تحديث الملف " + timeAgoAr(at) : "لا يوجد إغلاق يومي مكتمل متاح"}</span>
       </div>
       {state === "loading" && <p className="muted small">⏳ جارٍ تنزيل التاريخ الكامل وتشغيل المحرك… (بياخد ثواني)</p>}
       {state === "fail" && <p className="muted small">⚠️ تعذر جلب التاريخ — جرّب تاني.</p>}
@@ -106,7 +96,7 @@ export default function ScannerCard() {
         <>
           <div className="row" style={{ margin: "8px 0" }}>
             <label className="small muted">
-              <input type="checkbox" checked={onlySharia} onChange={(e) => setOnlySharia(e.target.checked)} /> الأسهم المتوافقة مع الشريعة فقط ({rows.filter((r) => r.sharia).length} من {rows.length})
+              <input type="checkbox" checked={onlySharia} onChange={(e) => setOnlySharia(e.target.checked)} /> الأسهم الموجودة في أحد المرجعين فقط ({rows.filter((r) => r.sharia).length} من {rows.length})
             </label>
             <button className="btn mini" onClick={run} disabled={busy}>{busy ? "⏳…" : "🔄 إعادة الفحص"}</button>
           </div>
@@ -115,7 +105,7 @@ export default function ScannerCard() {
             <tbody>
               {shown.slice(0, 40).map((r) => (
                 <tr key={r.sym}>
-                  <td><b>{r.sym}</b> <span className="muted small">{r.name}</span>{r.sharia && <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>شريعة</span>}</td>
+                  <td><b>{r.sym}</b> <span className="muted small">{r.name}</span>{r.boubyan && <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>بويبيان</span>}{r.egx33 && <span className="badge" style={{ background: "rgba(34,211,165,.14)", color: "var(--accent2)" }}>EGX33</span>}</td>
                   <td style={{ color: (r.cls || "").indexOf("sell") > -1 ? "var(--red)" : (r.cls || "").indexOf("hold") > -1 ? "var(--amber)" : "var(--green)" }}>{r.rec}</td>
                   <td className="num">{r.price} (<span style={{ color: r.chg >= 0 ? "var(--green)" : "var(--red)" }}>{r.chg >= 0 ? "+" : ""}{r.chg.toFixed(2)}%</span>)</td>
                   <td className="num">{r.t1 ?? "—"}</td>

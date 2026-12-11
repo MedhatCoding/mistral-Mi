@@ -1,7 +1,6 @@
 "use client";
 
-/* 📦 نقل البيانات من النسخة القديمة (Streamlit) — استيراد ملف النسخة الاحتياطية أو لصقها
-   يقبل: ملف aqqar-backup كامل (aqqar-egx) — محفظة + صناديق + سجل قرارات · أو مصفوفة egx_holdings مجردة */
+/* 📦 استيراد نسخة JSON احتياطية سابقة أو لصق محتواها، مع الحفاظ على البيانات الحالية */
 
 import { useRef, useState } from "react";
 
@@ -42,7 +41,7 @@ export default function TransferCard() {
   };
 
   const applyHoldings = (list: Holding[], alsoFunds: any[] | null) => {
-    if (!list.length) { setState("⚠️ مفيش أسهم صالحة في اللي لزيزته — راجع الصيغة."); return }
+    if (!list.length) { setState("⚠️ لا توجد أسهم صالحة في البيانات المستوردة — راجع صيغة الملف."); return }
     const cur = readHoldings();
     const merged = [...cur];
     list.forEach(h => {
@@ -64,7 +63,7 @@ export default function TransferCard() {
         const obj = JSON.parse(String(rd.result));
         applyHoldings(normalize(obj), Array.isArray(obj && obj.egx_funds) ? obj.egx_funds : null);
         applyJournal(Array.isArray(obj && obj.egx_journal) ? obj.egx_journal : null);
-      } catch { setState("⚠️ الملف مش JSON صالح — نزّله تاني من النسخة القديمة."); }
+      } catch { setState("⚠️ الملف مش JSON صالح — راجع ملف النسخة الاحتياطية وحاول مرة أخرى."); }
     };
     rd.readAsText(f);
   };
@@ -74,7 +73,7 @@ export default function TransferCard() {
       const obj = JSON.parse(paste.trim());
       applyHoldings(normalize(obj), Array.isArray(obj && obj.egx_funds) ? obj.egx_funds : null);
       applyJournal(Array.isArray(obj && obj.egx_journal) ? obj.egx_journal : null);
-    } catch { setState("⚠️ اللي لزيزته مش JSON صالح — انسخه تاني كامل."); }
+    } catch { setState("⚠️ البيانات المستوردة ليست بصيغة JSON صالحة — تأكد من نسخ ملف JSON كاملًا."); }
   };
 
   const lsGet = (k: string) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null } catch { return null } };
@@ -96,8 +95,7 @@ export default function TransferCard() {
     <div className="card">
       <h3>📦 النسخ الاحتياطي ونقل البيانات</h3>
       <p className="small muted" style={{ lineHeight: 1.8, margin: "6px 0 10px" }}>
-        من التطبيق القديم: افتح <b>الإعدادات → النسخة الاحتياطية</b> واضغط <b>«📋 نسخ للمشاركة»</b> (أو نزّل ملف aqqar-backup)،
-        وبعدين لزق النص هنا أو اختار الملف. الملف فيه محفظتك وصناديقك وسجل قراراتك كامل — من غير أي تشفير.
+        يمكنك استيراد ملف JSON احتياطي سابق أو لصق محتواه هنا. سيتم دمج الأسهم والصناديق وسجل القرارات مع البيانات الحالية دون حذفها.
       </p>
       <div className="row" style={{ margin: "10px 0" }}>
         <button className="btn primary mini" onClick={() => fileRef.current && fileRef.current.click()}>📁 اختار ملف النسخة الاحتياطية</button>
