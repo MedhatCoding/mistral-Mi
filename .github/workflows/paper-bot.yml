@@ -66,7 +66,91 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
           set -euo pipefail
           cat > bot_body.js <<'BOT_EOF'
           /* 🛰️ المتداول الوهمي على السيرفر — نفس منطق تطبيق الـPWA بالظبط */
-          const fs=require('fs');
+          const fs=require('fs');\n          const {normalizeQuote,validateQuote}=require('./scripts/market-data');
+          function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
+          const live=readJSON('live.json',null);
+          const hist=readJSON('hist.json',null);
+          const picks=readJSON('picks.json',null);
+          if(!hist||!hist.stocks){console.log('❌ hist.json مش متاح');process.exit(0)}
+          const w=readJSON('paper.json',null)||{};
+          if(typeof w.cash!=="number"){w.cash=100000;w.start=100000;w.pos=[];w.hist=[];w.curve=[];w.day=""}
+          if(!Array.isArray(w.pos))w.pos=[];if(!Array.isArray(w.hist))w.hist=[];if(!Array.isArray(w.curve))w.curve=[];
+          const Q={};
+          if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(raw){
+            const provider=String(raw&&raw.source||live.src||'').toLowerCase();
+            const quote=normalizeQuote(raw,provider,Date.now());
+            const check=validateQuote(quote,Date.now());
+            if(check.valid)Q[quote.ticker]=quote.price;
+          });
+          const liveFresh=Object.keys(Q).length>0;# 🛰️ المتداول الوهمي على السيرفر — بيع وشراء تلقائي حتى لو التطبيق مقفول
+# الحالة محفوظة على فرع paper (paper.json) والتطبيق بيعرضها في كارت «المتداول على السيرفر»
+# v2: شراء من توصيات السيرفر (picks.json) أو محرك التحليل في أي وقت فيه رصيد ومكان فاضي — مش مرة واحدة في اليوم
+#     والخروج الوحيد عند الهدف أو الوقف، والنقد المرجع من البيع بيرجع يدور زي التداول الحقيقي
+name: 🛰️ المتداول الوهمي على السيرفر
+on:
+  schedule:
+    - cron: "*/30 7-12 * * 0-4"   # كل 30 دقيقة أثناء جلسة EGX (10ص-2:30م بتوقيت القاهرة شتاءً وصيفًا)، الأحد-الخميس
+  workflow_dispatch: {}
+
+permissions:
+  actions: write
+
+  contents: write
+
+concurrency:
+  group: paper-bot
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل البيانات وحالة المحفظة
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 --max-time 30 -o live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json" || echo "⚠️ live.json مش متاحة"
+          curl -fsSL --retry 2 --max-time 60 -o hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json"             || { echo "❌ hist.json مش متاحة — البوت مش هينفع"; exit 1; }
+          curl -fsSL --retry 2 --max-time 30 -o paper.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/paper/paper.json"             || echo '{"cash":100000,"start":100000,"pos":[],"hist":[],"curve":[],"day":""}' > paper.json
+          curl -fsSL --retry 2 --max-time 30 -o picks.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/picks/picks.json"             || echo '{}' > picks.json
+      - name: تجهيز محرك التحليل وقوائم المراجع المنشورة
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            grep -m1 "^const NF=" scripts/engine-source.js
+            grep -m1 "^const lastOf=" scripts/engine-source.js
+            grep -m1 "^let SIGW=" scripts/engine-source.js
+            grep -E "^function (sma|ema|rsi|macd|boll|atr)\(" scripts/engine-source.js
+            awk '/^function analyze\(/{f=1} f{print} f&&/^}/{f=0}' scripts/engine-source.js
+          } > engine.js
+          awk '/^const S = \[/{f=1} f{print} f&&/^\]\.map\(a=>/{f=0}' scripts/engine-source.js > names.js
+          echo 'const NAMES=Object.fromEntries(S.map(x=>[x.t,x.n]));' >> names.js
+          node - <<'NODE'
+          const fs = require("fs");
+          const boubyan = JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json", "utf8"));
+          const egx33 = JSON.parse(fs.readFileSync("public/data/egx33-constituents.json", "utf8"));
+          const idx = [...new Set((egx33.constituents || []).map(x => x.ticker).filter(Boolean))];
+          const idxSet = new Set(idx);
+          const extra = [...new Set((boubyan.entries || []).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
+          if (!idx.length || !extra.length) throw new Error("Trusted source lists are missing or empty");
+          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";
+const SHARIA_EXTRA=" + JSON.stringify(extra) + ";
+const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
+");
+          console.log("EGX33=" + idx.length + " · Boubyan-only=" + extra.length);
+          NODE
+          grep -q "function analyze" engine.js || { echo "❌ محرك التحليل غير مكتمل"; exit 1; }
+          grep -q "const SHARIA_IDX" sharia.js || { echo "❌ فشل تحميل مرجع المرجعين المنشورين"; exit 1; }
+      - name: بناء وتشغيل البوت
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > bot_body.js <<'BOT_EOF'
+          /* 🛰️ المتداول الوهمي على السيرفر — نفس منطق تطبيق الـPWA بالظبط */
+          const fs=require('fs');\n          const {normalizeQuote,validateQuote}=require('./scripts/market-data');
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null);
           const hist=readJSON('hist.json',null);
