@@ -57,7 +57,7 @@ export default function ServerPicksCard() {
     const load = async () => {
       const j = await fetchJSON<Picks>(URL, 15000);
       if (!alive) return;
-      if (j && dataAge(j) >= 0 && dataAge(j) <= 7 * 24 * 60 * 60 * 1000) { setData(j); setStale(false); setState("ok"); }
+      if (j && (j.dataStatus === "stale_history" || (dataAge(j) >= 0 && dataAge(j) <= 7 * 24 * 60 * 60 * 1000))) { setData(j); setStale(false); setState("ok"); }
       else if (j && j.t) { setData(null); setStale(true); setState("stale"); }
       else {
         const c = cachedJSON<Picks>(URL);
