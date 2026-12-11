@@ -42,7 +42,15 @@ async function requestBatch(tickers, key) {
     }
     if (!response.ok) throw new Error("DataCedar HTTP " + response.status + ": " + (await response.text()).slice(0, 300));
     const json = await response.json();
-    return json;
+    return {
+      json,
+      rateLimit: {
+        limit: response.headers.get("X-RateLimit-Limit"),
+        remaining: response.headers.get("X-RateLimit-Remaining"),
+        reset: response.headers.get("X-RateLimit-Reset"),
+        retryAfter: response.headers.get("Retry-After")
+      }
+    };
   }
   throw new Error("DataCedar rate limit retries exhausted");
 }
@@ -65,10 +73,13 @@ async function main() {
   const symbols = universe();
   const output = {};
   const errors = [];
+  let lastRateLimit = null;
   for (let i = 0; i < symbols.length; i += 3) {
     const batch = symbols.slice(i, i + 3);
     try {
-      const json = await requestBatch(batch, key);
+      const response = await requestBatch(batch, key);
+      const json = response.json;
+      lastRateLimit = response.rateLimit;
       for (const ticker of batch) {
         const bars = rowsFor(json.data, ticker).map(b => ({
           ts: Number(b.ts_ms), open: Number(b.open), high: Number(b.high),
@@ -88,9 +99,9 @@ async function main() {
     schemaVersion: 1, enabled: true, source: "datacedar",
     dataType: "one_minute_historical_bars_not_exchange_tick_feed",
     retrievedAt: new Date().toISOString(), from, to, requestedSymbols: symbols.length,
-    coveredSymbols: covered, errors, bars: output
+    coveredSymbols: covered, errors, rateLimit: lastRateLimit, requestsMade: Math.ceil(symbols.length / 3), bars: output
   });
-  console.log("DataCedar 1m bars: " + covered + "/" + symbols.length + " symbols; errors=" + errors.length);
+  console.log("DataCedar 1m bars: " + covered + "/" + symbols.length + " symbols; requests=" + Math.ceil(symbols.length / 3) + "; errors=" + errors.length + "; remaining=" + (lastRateLimit?.remaining ?? "not reported"));
 }
 
 main().catch(error => {
