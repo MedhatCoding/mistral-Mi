@@ -98,7 +98,7 @@ export default function StocksAllCard() {
           ))}
         </tbody>
       </table>
-      <p className="muted small" style={{ marginTop: 8 }}>السعر المميز بعلامة * هو آخر إغلاق تاريخي. لقطة الريليه تُستخدم فقط إذا كان عمرها أقل من 30 دقيقة. عدد النتائج: {shown.length}</p>
+      <p className="muted small" style={{ marginTop: 8 }}>السعر المميز بعلامة * هو آخر إغلاق تاريخي. سعر الريليه يُستخدم فقط إذا كان توقيت السعر نفسه موثقًا وحديثًا وتاريخ التداول هو تاريخ القاهرة الحالي؛ وإلا نعرض آخر إغلاق تاريخي. عدد النتائج: {shown.length}</p>
     </div>
   );
 }
