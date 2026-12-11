@@ -83,8 +83,12 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
           const live=readJSON('live.json',null),hist=readJSON('hist.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش موجودة');process.exit(1)}
           const cairoToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+          const sessionParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+          const part=k=>sessionParts.find(x=>x.type===k)?.value;
+          const sessionMinute=Number(part('hour'))*60+Number(part('minute'));
+          const inEgxSession=['Sun','Mon','Tue','Wed','Thu'].includes(part('weekday'))&&sessionMinute>=600&&sessionMinute<870;
           const Q={};
-          if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(q){
+          if(inEgxSession&&live&&Array.isArray(live.quotes))live.quotes.forEach(function(q){
             if(!q||!q.ticker||!(+q.price>0))return;
             const rawTs=q.quote_timestamp||q.last_trade_time||q.as_of||q.updated_at||q.timestamp||q.datetime||q.time||'';
             const ts=(typeof rawTs==='number'||/^\d+$/.test(String(rawTs)))?(+rawTs<1e12?+rawTs*1000:+rawTs):Date.parse(rawTs);
