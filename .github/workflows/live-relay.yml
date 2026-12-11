@@ -33,6 +33,7 @@ jobs:
           MANSA_API_KEY: ${{ secrets.MANSA_API_KEY }}
           OANOR_KEY: ${{ secrets.OANOR_KEY }}
           OANOR_ENABLED: ${{ vars.OANOR_ENABLED }}
+          OANOR_MONTHLY_BUDGET_APPROVED: ${{ vars.OANOR_MONTHLY_BUDGET_APPROVED }}
         run: |
           exec > /tmp/relay.log 2>&1
           echo "== Live Relay v2.4 (Mansa + oanor idx) =="
@@ -70,7 +71,7 @@ jobs:
           node mansa_live.js
           # ⚡ مؤشرات EGX الأربعة من oanor (EGX30 + EGX70 + EGX100 + EGX33) — لحظية لكروت السوق (Mansa مؤشراته قديمة من أبريل — مشتعملة)
           rm -f /tmp/idxall.parts
-          if [ "$OANOR_ENABLED" = "true" ] && [ -n "$OANOR_KEY" ]; then
+          if [ "$OANOR_ENABLED" = "true" ] && [ "$OANOR_MONTHLY_BUDGET_APPROVED" = "true" ] && [ -n "$OANOR_KEY" ]; then
           for IX in EGX30 EGX70 EGX100 EGX33; do
           if curl -sS --max-time 20 -H "x-oanor-key: $OANOR_KEY" -o /tmp/ix.json "https://api.oanor.com/egx-api/v1/index?name=$IX" && jq -e ".data.value" /tmp/ix.json >/dev/null 2>&1; then
           echo "✅ $IX: $(jq -c "{value:.data.value,change_percent:.data.change_percent}" /tmp/ix.json)"
@@ -97,7 +98,7 @@ jobs:
           IXALL_EOF
           node idxall_build.js || echo "⚠️ بناء المؤشرات فشل"
           else
-          echo "⏸️ OANOR متوقف افتراضيًا لحماية الحصة الشهرية؛ فعّله فقط بعد التأكد من الباقة عبر متغير OANOR_ENABLED=true"
+          echo "⏸️ OANOR متوقف افتراضيًا لحماية الحصة الشهرية؛ لا تفعّله إلا بعد مراجعة الحصة وتعيين OANOR_MONTHLY_BUDGET_APPROVED=true"
           fi
           
           # 🩻 مكمل oanor: أي سهم ناقصة من Mansa (MNHD) — السطر كله في نفس المحتوى علشان heredoc
@@ -154,7 +155,7 @@ jobs:
           fi
           fi
           else
-          echo "⏸️ OANOR مكمل الأسعار متوقف افتراضيًا لحماية الحصة الشهرية؛ يتطلب تفعيلًا صريحًا بعد التحقق من الباقة"
+          echo "⏸️ OANOR مكمل الأسعار متوقف افتراضيًا لحماية الحصة الشهرية؛ يتطلب OANOR_ENABLED=true و OANOR_MONTHLY_BUDGET_APPROVED=true بعد مراجعة الحصة"
           fi
       - name: 🖨️ عرض اللوج
         if: always()
