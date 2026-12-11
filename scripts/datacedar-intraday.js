@@ -1,5 +1,7 @@
 "use strict";
 const fs = require("node:fs");
+const { gzipSync } = require("node:zlib");
+const { isEgyptSession } = require("./market-data");
 
 const BASE = "https://api.datacedar.com/v3";
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -8,6 +10,7 @@ const from = new Date(now - 7 * 86400000).toISOString();
 const to = new Date(now).toISOString();
 
 function read(path) { return JSON.parse(fs.readFileSync(path, "utf8")); }
+function writeSnapshot(value) { fs.writeFileSync("intraday-bars.json.gz", gzipSync(Buffer.from(JSON.stringify(value)))); }
 function universe() {
   const b = read("public/data/boubyan-sharia-universe.json");
   const e = read("public/data/egx33-constituents.json");
@@ -46,11 +49,16 @@ async function requestBatch(tickers, key) {
 
 async function main() {
   const key = process.env.DATACEDAR_API_KEY;
+  if (!isEgyptSession(now)) {
+    writeSnapshot({ schemaVersion: 1, enabled: false, source: "datacedar", reason: "outside_egx_session", retrievedAt: new Date().toISOString(), bars: {} });
+    console.log("DataCedar skipped: outside EGX session");
+    return;
+  }
   if (!key) {
-    fs.writeFileSync("intraday-bars.json", JSON.stringify({
+    writeSnapshot({
       schemaVersion: 1, enabled: false, source: "datacedar",
       reason: "DATACEDAR_API_KEY is not configured", retrievedAt: new Date().toISOString(), bars: {}
-    }));
+    });
     console.log("DataCedar disabled: missing DATACEDAR_API_KEY");
     return;
   }
@@ -76,20 +84,20 @@ async function main() {
     if (i + 3 < symbols.length) await sleep(1100);
   }
   const covered = Object.values(output).filter(x => x.length).length;
-  fs.writeFileSync("intraday-bars.json", JSON.stringify({
+  writeSnapshot({
     schemaVersion: 1, enabled: true, source: "datacedar",
     dataType: "one_minute_historical_bars_not_exchange_tick_feed",
     retrievedAt: new Date().toISOString(), from, to, requestedSymbols: symbols.length,
     coveredSymbols: covered, errors, bars: output
-  }));
+  });
   console.log("DataCedar 1m bars: " + covered + "/" + symbols.length + " symbols; errors=" + errors.length);
 }
 
 main().catch(error => {
-  fs.writeFileSync("intraday-bars.json", JSON.stringify({
+  writeSnapshot({
     schemaVersion: 1, enabled: false, source: "datacedar",
     reason: String(error && error.message || error), retrievedAt: new Date().toISOString(), bars: {}
-  }));
+  });
   console.error(error);
   process.exitCode = 1;
 });
