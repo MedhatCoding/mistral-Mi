@@ -87,7 +87,7 @@ jobs:
             const age=(Date.now()-ts)/60000;
             const td=String(q.trade_date||'').slice(0,10);
             if(!Number.isFinite(ts)||age< -2||age>40||td!==cairoToday)return;
-            Q[q.ticker]={price:+q.price,chg:(q.change_percent!=null?+q.change_percent:0),vol:(q.volume!=null?+q.volume:null),open:(q.open!=null?+q.open:null),high:(q.high!=null?+q.high:null),low:(q.low!=null?+q.low:null),td:td,quoteTimestamp:new Date(ts).toISOString(),source:(live.src||'unknown')};
+            Q[q.ticker]={price:+q.price,chg:(q.change_percent!=null?+q.change_percent:0),vol:(q.volume!=null?+q.volume:null),open:(q.open!=null?+q.open:null),high:(q.high!=null?+q.high:null),low:(q.low!=null?+q.low:null),td:td,quoteTimestamp:new Date(ts).toISOString(),source:(q.source||live.src||'unknown')};
           });
           const liveFresh=Object.keys(Q).length>0;
           const historyDates=Object.values(hist.stocks).flat().map(function(x){return x&&x.d?String(x.d):''}).filter(function(d){return d&&d<cairoToday}).sort();
