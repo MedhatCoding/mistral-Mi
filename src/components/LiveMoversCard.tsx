@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
 
-type Quote = { ticker: string; price?: number; change_percent?: number | null; volume?: number | null; trade_date?: string | null; quote_timestamp?: string | null; timestamp?: string | null; updated_at?: string | null; last_trade_time?: string | null; _quoteTs?: number };
+type Quote = { ticker: string; source?: string; price?: number; change_percent?: number | null; volume?: number | null; trade_date?: string | null; quote_timestamp?: string | null; timestamp?: string | null; updated_at?: string | null; last_trade_time?: string | null; _quoteTs?: number };
 type Live = { t: number; src?: string; quotes: Quote[] };
 
 const URL = RAW(BRANCHES.live, "live.json");
