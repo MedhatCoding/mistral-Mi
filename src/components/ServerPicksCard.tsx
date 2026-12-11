@@ -94,7 +94,8 @@ export default function ServerPicksCard() {
       {state === "ok" && data && (
         <>
           <p className="muted small">هذه توصيات مبنية على آخر شموع يومية مكتملة، وليست إشارات لحظية. {data.historyAsOf ? "آخر جلسة تاريخية: " + data.historyAsOf : ""}</p>
-          {data.dataStatus === "stale_history" && <p className="muted small">⚠️ {data.dataReason || "البيانات التاريخية قديمة؛ تم إيقاف التوصيات."}</p>}\n          {data.intradayEnabled === false && <p className="muted small">⏸️ توصيات المضاربة أثناء الجلسة متوقفة مؤقتًا؛ لا تتوفر حاليًا شموع Intraday موثقة تكفي للتحليل ومقارنة الحجم عند نفس توقيت الجلسة.</p>}
+          {data.dataStatus === "stale_history" && <p className="muted small">⚠️ {data.dataReason || "البيانات التاريخية قديمة؛ تم إيقاف التوصيات."}</p>}
+          {data.intradayEnabled === false && <p className="muted small">⏸️ توصيات المضاربة أثناء الجلسة متوقفة مؤقتًا؛ لا تتوفر حاليًا شموع Intraday موثقة تكفي للتحليل ومقارنة الحجم عند نفس توقيت الجلسة.</p>}
           {stale && <p className="muted small">⚠️ السيرفر مش رد — دي آخر نسخة محفوظة ({timeAgoAr(data.t)})</p>}
           <h4 style={{ color: "var(--green)", margin: "8px 0" }}>🟢 فرص الشراء ({data.buys?.length || 0})</h4>
           <div className="grid3">
