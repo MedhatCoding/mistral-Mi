@@ -1,0 +1,51 @@
+name: DataCedar EGX minute-bar relay
+on:
+  schedule:
+    - cron: "*/5 7-13 * * 0-4"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/datacedar-intraday.yml"
+      - "scripts/datacedar-intraday.js"
+      - "scripts/market-data.js"
+      - "public/data/boubyan-sharia-universe.json"
+      - "public/data/egx33-constituents.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-branch-publish
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect EGX 1-minute bars (optional free tier)
+        continue-on-error: true
+        env:
+          DATACEDAR_API_KEY: ${{ secrets.DATACEDAR_API_KEY }}
+        run: node scripts/datacedar-intraday.js
+      - name: Publish compressed minute bars without overwriting live.json
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -f intraday-bars.json.gz ] || { echo "No minute-bar snapshot generated"; exit 0; }
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf /tmp/pub
+          git clone -q --depth=1 --branch live "$URL" /tmp/pub
+          cp intraday-bars.json.gz /tmp/pub/intraday-bars.json.gz
+          cd /tmp/pub
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add intraday-bars.json.gz
+          if git diff --cached --quiet; then echo "No minute-bar changes"; exit 0; fi
+          git commit -qm "chore: update DataCedar EGX 1m bars [skip ci]"
+          git push -q origin live
