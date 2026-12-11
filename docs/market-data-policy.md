@@ -7,7 +7,7 @@
 | Mansa EGX | Free tier advertises 100 requests/day for personal projects; current pricing page does not establish a separate monthly cap. Provider describes periodic stock-price refresh with a 30-minute target cadence; it is not tick-by-tick. Redistribution rights are not included in the free tier. | Primary periodic source | Market overview only when the quote's own timestamp and Cairo trade date are present and validated. |
 | OANOR EGX | Quote/index/screener endpoints state a 15-minute exchange delay. Quotes accept up to 20 tickers per request. The current API pricing FAQ lists 100 calls/month and 1 request/second for the free tier; obey X-RateLimit-*, X-Quota-* and Retry-After headers and confirm the account dashboard before enabling. | Disabled by default; opt-in only after account quota review | Delayed context only; never label as real-time. |
 | EGXAPI | Public pricing page claims free real-time REST/WebSocket, all EGX listings and 3,000 requests/minute. Its public legal page labels the terms as a design draft with placeholder body text; upstream data origin, exchange redistribution rights, actual coverage, and live behavior remain unverified. | Unapproved / higher diligence required | Do not feed recommendations or paper trading until technical, legal, and per-symbol tests pass. |
-| DataCedar | Advertises 1-minute historical bars with seven days of minute history on its free plan, up to three symbols/request and 1 request/second; availability varies by symbol and bars are source-attributed research data, not an exchange consolidated feed. | Research candidate | Historical intraday validation and same-time volume baselines only; not assumed to be a live stream. |
+| DataCedar | Free Explorer: seven days of one-minute bars, up to three symbols/request and 1 request/second; minute capture starts from the provider capture date and is not an exchange feed. | Optional near-current 1m bar collector; key required | Same-time volume baselines and intraday research signals only; not tick-by-tick real-time or execution-grade. |
 
 ## API budget
 
@@ -26,7 +26,7 @@
 5. Prefer price/last_price over close when a provider supplies both. Provider payload semantics still need confirmation against real authenticated responses.
 6. Daily and swing calculations use completed daily candles only. A partial current-day candle is excluded.
 7. Daily and swing recommendations are separate outputs. Swing candidates require at least 120 completed daily bars and trend alignment.
-8. Intraday candidates are disabled until timestamped intraday bars exist. Comparing cumulative session volume with a full-day historical average is invalid.
+8. Intraday candidates are emitted only when the DataCedar 1m snapshot is enabled, the latest bar is at most three minutes old, three prior sessions are available, and cumulative volume is compared with the same elapsed session time. A missing/stale feed produces no signals.
 9. Paper trading cannot act on missing or unverified quotes. It remains a simulation and is not a live execution system.
 10. Real-time recommendations remain disabled until a provider proves timestamped trades, intraday bars, full symbol coverage, service reliability, and redistribution rights.
 
@@ -34,7 +34,7 @@
 
 - End-of-day: daily OHLCV technical analysis using the latest completed EGX session.
 - Swing: at least 120 completed daily candles, with longer trend alignment.
-- Delayed intraday: reserved for verified delayed quotes and matching intraday-volume baselines; currently no signals are emitted.
+- One-minute-bar intraday: optional DataCedar research signals using same-time cumulative volume, opening-range breakout, VWAP, and turnover gates; disabled until a valid API key and fresh per-symbol bars are available.
 - Real-time intraday: disabled pending a verified real-time feed.
 
 A recommendation is not a guarantee or a probability of profit. Historical tests must include transaction costs, slippage, and out-of-sample validation before any confidence score is described as a success probability.
@@ -59,7 +59,7 @@ DataCedar is suitable as a possible historical minute-bar source for testing int
 
 ## Optional DataCedar minute-bar pipeline
 
-The repository now includes an optional DataCedar Explorer collector. It requests the Boubyan + EGX33 union in batches of three symbols, respects the free tier's 1 request/second admission, limits the request window to seven days, skips outside the Cairo EGX session, and publishes a compressed snapshot to the `live` branch. A separate 5-minute workflow keeps this feed independent from the Mansa/OANOR quote cadence.
+The repository now includes an optional DataCedar Explorer collector. It requests the Boubyan + EGX33 union (currently about 120 unique symbols) in batches of three, so a complete scan is about 40 requests. It respects the free tier's 1 request/second admission, limits the request window to seven days, skips outside the Cairo EGX session, records provider rate-limit headers, and publishes a compressed snapshot to the `live` branch. A separate 5-minute workflow keeps this feed independent from the Mansa/OANOR quote cadence. At 54 five-minute scans in a 4.5-hour session, the planned maximum is about 2,160 requests per trading day; the published Explorer page states a 1 req/sec rate limit but does not state a daily/monthly request quota, so the workflow stops if a remaining-quota header reaches zero.
 
 To enable it, create a free DataCedar API key and add it to GitHub repository Settings → Secrets and variables → Actions as `DATACEDAR_API_KEY`. Without that secret, the workflow publishes an explicit disabled state and the app does not invent intraday signals.
 
