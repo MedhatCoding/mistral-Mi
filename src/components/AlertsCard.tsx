@@ -51,7 +51,7 @@ export default function AlertsCard() {
         const source = (q.source || live?.src || "").toLowerCase();
         const maxAge = source === "oanor" ? 30 : source === "mansa" ? 40 : 0;
         const rawTs = q.quote_timestamp || q.last_trade_time || q.as_of || q.updated_at || q.timestamp || q.datetime || q.time || "";
-        const ts = /^\\d+$/.test(String(rawTs)) ? (+rawTs < 1e12 ? +rawTs * 1000 : +rawTs) : Date.parse(String(rawTs));
+        const ts = /^\d+$/.test(String(rawTs)) ? (+rawTs < 1e12 ? +rawTs * 1000 : +rawTs) : Date.parse(String(rawTs));
         const age = (Date.now() - ts) / 60000;
         if (!maxAge || !Number.isFinite(ts) || age < -2 || age > maxAge || String(q.trade_date || "").slice(0, 10) !== cairoToday) return;
         if (q.ticker && q.price && q.price > 0) { P[q.ticker] = q.price; if (ts > newest) { newest = ts; sourceLabel = source; } }
