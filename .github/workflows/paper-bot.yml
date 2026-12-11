@@ -109,7 +109,7 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
               cands.push({sym:x.s,name:(x.n||x.s),price:+x.p,t1:(+x.t1>0?+x.t1:null),stop:(+x.stop>0?+x.stop:null),sc:(+x.sc||0),rec:(x.pr||"توصية السيرفر"),stars:(+x.st||0),src:"picks"});
             });
           }
-          if(!cands.length&&Object.keys(Q).length>10){
+          if(!cands.length&&Object.keys(Q).length>10&&picks&&picks.intradayEnabled===true){
             SHARIA.forEach(function(sym){
               const raw=hist.stocks[sym]||[];
               const arr=raw.filter(function(c){return c&&c.c>0}).map(function(c){return {d:(c.d||null),o:(c.o!=null?c.o:c.c),h:(c.h!=null?c.h:c.c),l:(c.l!=null?c.l:c.c),c:c.c,v:(c.v||0)}});
