@@ -17,8 +17,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: live-relay
-  cancel-in-progress: true
+  group: live-branch-publish
+  cancel-in-progress: false
 
 jobs:
   relay:
@@ -166,21 +166,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/pub
+          set -euo pipefail
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf /tmp/pub
+          git clone -q --depth=1 --branch live "$URL" /tmp/pub
           cp /tmp/relay.log /tmp/pub/relay-log.txt 2>/dev/null || true
           if [ -f live.json ]; then
             cp live.json /tmp/pub/live.json
-            MSG="chore: 🤖 لقطة أسعار من Mansa [skip ci]"
+            MSG="chore: 🤖 لقطة أسعار دورية من Mansa [skip ci]"
           else
             if [ -f /tmp/relay.log ]; then cp /tmp/relay.log /tmp/pub/relay-debug.txt; else echo "مفيش لوج" > /tmp/pub/relay-debug.txt; fi
             MSG="chore: 🤖 تشخيص فشل الريليه [skip ci]"
           fi
           cd /tmp/pub
-          git init -q -b live
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -qm "$MSG"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/MedhatCoding/mistral-Mi.git" live
-          echo "✅ اتنشر على فرع live"
+          git commit -qm "$MSG" || { echo "No live-branch changes"; exit 0; }
+          git push -q origin live
+          echo "✅ اتنشر على فرع live مع الحفاظ على الملفات الأخرى"
           if [ ! -f live.json ]; then exit 1; fi
