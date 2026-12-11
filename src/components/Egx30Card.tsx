@@ -18,12 +18,13 @@ function validIndex(d?: IdxData | null) {
   const raw = d.quote_timestamp;
   const ts = /^\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(String(raw));
   const age = (Date.now() - ts) / 60000;
+  const maxAge = d.source === "oanor" ? 30 : d.source === "mansa" ? 40 : 0;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
   const get = (k: string) => parts.find((p) => p.type === k)?.value;
   const minute = Number(get("hour")) * 60 + Number(get("minute"));
   const inSession = ["Sun", "Mon", "Tue", "Wed", "Thu"].includes(get("weekday") || "") && minute >= 600 && minute < 870;
-  return inSession && Number.isFinite(ts) && age >= -2 && age <= 40 && String(d.trade_date).slice(0, 10) === today;
+  return inSession && !!maxAge && Number.isFinite(ts) && age >= -2 && age <= maxAge && String(d.trade_date).slice(0, 10) === today;
 }
 
 export default function Egx30Card() {
