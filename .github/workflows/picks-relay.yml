@@ -84,12 +84,12 @@ jobs:
             if(!q||!q.ticker||!(+q.price>0))return;
             const rawTs=q.quote_timestamp||q.last_trade_time||q.as_of||q.updated_at||q.timestamp||q.datetime||q.time||'';
             const ts=(typeof rawTs==='number'||/^\d+$/.test(String(rawTs)))?(+rawTs<1e12?+rawTs*1000:+rawTs):Date.parse(rawTs);
-            const age=(Date.now()-ts)/60000;
+            const age=(Date.now()-ts)/60000;\n            const provider=String(q.source||live.src||'unknown').toLowerCase();\n            const maxAge=provider==='oanor'?30:(provider==='mansa'?40:0);
             const provider=String(q.source||live.src||'').toLowerCase();
             const maxAge=provider==='oanor'?30:(provider==='mansa'?40:0);
             const td=String(q.trade_date||'').slice(0,10);
             if(!maxAge||!Number.isFinite(ts)||age< -2||age>maxAge||td!==cairoToday)return;
-            Q[q.ticker]={price:+q.price,chg:(q.change_percent!=null?+q.change_percent:0),vol:(q.volume!=null?+q.volume:null),open:(q.open!=null?+q.open:null),high:(q.high!=null?+q.high:null),low:(q.low!=null?+q.low:null),td:td,quoteTimestamp:new Date(ts).toISOString(),source:(q.source||live.src||'unknown')};
+            Q[q.ticker]={price:+q.price,chg:(q.change_percent!=null?+q.change_percent:0),vol:(q.volume!=null?+q.volume:null),open:(q.open!=null?+q.open:null),high:(q.high!=null?+q.high:null),low:(q.low!=null?+q.low:null),td:td,quoteTimestamp:new Date(ts).toISOString(),source:provider};
           });
           const liveFresh=Object.keys(Q).length>0;
           const historyDates=Object.values(hist.stocks).flat().map(function(x){return x&&x.d?String(x.d):''}).filter(function(d){return d&&d<cairoToday}).sort();
