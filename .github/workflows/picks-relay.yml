@@ -65,7 +65,10 @@ jobs:
           const idxSet = new Set(idx);
           const extra = [...new Set((boubyan.entries || []).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
           if (!idx.length || !extra.length) throw new Error("Trusted source lists are missing or empty");
-          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";\nconst SHARIA_EXTRA=" + JSON.stringify(extra) + ";\nconst SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];\n");
+          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";
+const SHARIA_EXTRA=" + JSON.stringify(extra) + ";
+const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
+");
           console.log("EGX33=" + idx.length + " · Boubyan-only=" + extra.length);
           NODE
           grep -q "function analyze" engine.js || { echo "❌ محرك التحليل غير مكتمل"; exit 1; }
@@ -85,7 +88,9 @@ jobs:
             if(!q||!q.ticker||!(+q.price>0))return;
             const rawTs=q.quote_timestamp||q.last_trade_time||q.as_of||q.updated_at||q.timestamp||q.datetime||q.time||'';
             const ts=(typeof rawTs==='number'||/^\d+$/.test(String(rawTs)))?(+rawTs<1e12?+rawTs*1000:+rawTs):Date.parse(rawTs);
-            const age=(Date.now()-ts)/60000;\n            const provider=String(q.source||live.src||'unknown').toLowerCase();\n            const maxAge=provider==='oanor'?30:(provider==='mansa'?40:0);
+            const age=(Date.now()-ts)/60000;
+            const provider=String(q.source||live.src||'unknown').toLowerCase();
+            const maxAge=provider==='oanor'?30:(provider==='mansa'?40:0);
             const provider=String(q.source||live.src||'').toLowerCase();
             const maxAge=provider==='oanor'?30:(provider==='mansa'?40:0);
             const td=String(q.trade_date||'').slice(0,10);
