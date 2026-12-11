@@ -72,7 +72,22 @@ async function main() {
     if (prior && prior.stocks && typeof prior.stocks === "object") hist = prior;
   }
 
-  const symbols = Object.keys(universe.stocks).map(cleanTicker).filter(x => /^[A-Z0-9]{2,12}$/.test(x)).sort();
+  const symbolSet = new Set(Object.keys(universe.stocks).map(cleanTicker).filter(x => /^[A-Z0-9]{2,12}$/.test(x)));
+  for (const [file, field] of [
+    ["public/data/boubyan-sharia-universe.json", "entries"],
+    ["public/data/egx33-constituents.json", "constituents"]
+  ]) {
+    try {
+      const reference = JSON.parse(fs.readFileSync(file, "utf8"));
+      for (const row of (Array.isArray(reference[field]) ? reference[field] : [])) {
+        const ticker = cleanTicker(row && row.ticker);
+        if (/^[A-Z0-9]{2,12}$/.test(ticker)) symbolSet.add(ticker);
+      }
+    } catch (error) {
+      console.log("DataCedar: optional Sharia universe file unavailable: " + file);
+    }
+  }
+  const symbols = [...symbolSet].sort();
   const report = { source: "datacedar", mode: "daily_historical_raw_separate_dataset", startedAt: new Date().toISOString(),
     requested: 0, updated: 0, noData: 0, failed: 0, barsMerged: 0, errors: [] };
   console.log("DataCedar: " + symbols.length + " EGX symbols; writing a separate raw historical dataset so it cannot silently overwrite the primary analysis history.");
