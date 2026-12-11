@@ -28,6 +28,7 @@ jobs:
           set -uo pipefail
           curl -fsSL --retry 2 --max-time 60 -o hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json" && echo "✅ hist.json ($(wc -c < hist.json) بايت)" || { echo "❌ hist.json مش متاحة"; exit 1; }
           curl -fsSL --retry 2 --max-time 30 -o live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json" && echo "✅ live.json" || echo "⚠️ live.json مش متاحة — هنحسب على الإغلاقات"
+          curl -fsSL --retry 2 --max-time 45 -o intraday-bars.json.gz "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/intraday-bars.json.gz" && gunzip -c intraday-bars.json.gz > intraday-bars.json || echo '{"enabled":false,"reason":"intraday_bars_unavailable","bars":{}}' > intraday-bars.json
       - name: التحقق من لقطة الأسعار المشتركة دون استدعاء API إضافي
         shell: bash
         run: |
@@ -79,6 +80,7 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
           cat > picks_body.js <<'PICKS_EOF'
           const fs=require('fs');
           const {runWalkForwardBacktest}=require('./scripts/walk-forward-backtest');
+          const {buildIntradaySignals}=require('./scripts/intraday-signals');
           const {normalizeQuote,validateQuote}=require('./scripts/market-data');
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null),hist=readJSON('hist.json',null);
@@ -136,10 +138,12 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
             return o;
           };
           /* ⚡ مضاربة الجلسة: أسهم شريعة بزخم جلسة صاعد + حجم مضاعف — من بيانات Mansa */
-          const intraday=[];
-          fs.writeFileSync('intraday.json',JSON.stringify({t:Date.now(),src:'disabled_until_intraday_bars',eligible:false,reason:'لا توجد شموع Intraday تاريخية لمقارنة الحجم عند نفس توقيت الجلسة؛ تم إيقاف إشارات المضاربة بدل استخدام متوسط حجم يوم كامل.',list:intraday}));
-          console.log('intraday.json: disabled pending timestamped intraday bars');
-          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,intradayEnabled:false,buys:buys.map(function(r){return mk(r,true,'end_of_day')}),sells:sells.map(function(r){return mk(r,false,'end_of_day_warning')}),swingBuys:swingBuys.map(function(r){return mk(r,true,'swing')}),swingSells:swingSells.map(function(r){return mk(r,false,'swing_warning')})}));
+          const intradaySnapshot=readJSON('intraday-bars.json',{enabled:false,reason:'intraday_bars_missing',bars:{}});
+          const intradayResult=buildIntradaySignals(intradaySnapshot,SHARIA,Date.now());
+          const intraday={t:Date.now(),src:intradayResult.source||'datacedar_1m',eligible:intradayResult.enabled===true,reason:intradayResult.reason||(intradayResult.enabled&&!(intradayResult.list||[]).length?'لا توجد فرصة تستوفي شروط الاختراق والحجم النسبي الآن.':null),dataType:intradayResult.dataType||'one_minute_bars_not_tick_feed',list:(intradayResult.list||[]).map(function(x){return {s:x.ticker,n:(NAMES[x.ticker]||x.ticker),p:x.price,mom:x.momentumPct,vmul:x.relativeVolume,stop:x.stop,target:x.target,d:cairoToday,quoteTimestamp:x.quoteTimestamp,barAgeMinutes:x.barAgeMinutes,vwap:x.vwap,openingRangeHigh:x.openingRangeHigh}})};
+          fs.writeFileSync('intraday.json',JSON.stringify(intraday));
+          console.log('intraday.json: '+intraday.list.length+' candidates; feed enabled='+intraday.eligible);
+          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,intradayEnabled:false,intradaySignalsAvailable:intraday.eligible,intradaySource:intraday.src,buys:buys.map(function(r){return mk(r,true,'end_of_day')}),sells:sells.map(function(r){return mk(r,false,'end_of_day_warning')}),swingBuys:swingBuys.map(function(r){return mk(r,true,'swing')}),swingSells:swingSells.map(function(r){return mk(r,false,'swing_warning')})}));
           console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير (فحص شريعة '+res.filter(function(r){return r.sh}).length+' سهم)');
           PICKS_EOF
           cat engine.js names.js sharia.js picks_body.js > picks.js
