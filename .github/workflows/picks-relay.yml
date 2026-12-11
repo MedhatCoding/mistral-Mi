@@ -136,9 +136,9 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
               minTrainingSessions:60
             });
           };
-          const mk=function(r,withBt){
+          const mk=function(r,withBt,type){
             const v=r.v;
-            const o={s:r.sym,n:r.name,pr:v.rec,cls:v.cls,em:v.em,st:v.stars,sc:Math.round(v.sc*100)/100,scoreLabel:'درجة فنية وليست احتمال نجاح',p:r.price,chg:Math.round(r.chg*100)/100,sup:v.sup,res:v.res,stop:v.stop,t1:v.t1,risk:v.risk,rs:(v.rs||[]).slice(0,3),bt:null};
+            const o={s:r.sym,n:r.name,type:type||'end_of_day',pr:v.rec,cls:v.cls,em:v.em,st:v.stars,sc:Math.round(v.sc*100)/100,scoreLabel:'درجة فنية وليست احتمال نجاح',p:r.price,chg:Math.round(r.chg*100)/100,sup:v.sup,res:v.res,stop:v.stop,t1:v.t1,risk:v.risk,rs:(v.rs||[]).slice(0,3),bt:null};
             if(withBt)o.bt=btOne(r);
             return o;
           };
@@ -146,7 +146,7 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
           const intraday=[];
           fs.writeFileSync('intraday.json',JSON.stringify({t:Date.now(),src:'disabled_until_intraday_bars',eligible:false,reason:'لا توجد شموع Intraday تاريخية لمقارنة الحجم عند نفس توقيت الجلسة؛ تم إيقاف إشارات المضاربة بدل استخدام متوسط حجم يوم كامل.',list:intraday}));
           console.log('intraday.json: disabled pending timestamped intraday bars');
-          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,intradayEnabled:false,buys:buys.map(function(r){return mk(r,true)}),sells:sells.map(function(r){return mk(r,false)}),swingBuys:swingBuys.map(function(r){return mk(r,true)}),swingSells:swingSells.map(function(r){return mk(r,false)})}));
+          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,intradayEnabled:false,buys:buys.map(function(r){return mk(r,true,'end_of_day')}),sells:sells.map(function(r){return mk(r,false,'end_of_day_warning')}),swingBuys:swingBuys.map(function(r){return mk(r,true,'swing')}),swingSells:swingSells.map(function(r){return mk(r,false,'swing_warning')})}));
           console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير (فحص شريعة '+res.filter(function(r){return r.sh}).length+' سهم)');
           PICKS_EOF
           cat engine.js names.js sharia.js picks_body.js > picks.js
