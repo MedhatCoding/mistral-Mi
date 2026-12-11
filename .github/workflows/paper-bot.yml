@@ -77,14 +77,21 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
           if(typeof w.cash!=="number"){w.cash=100000;w.start=100000;w.pos=[];w.hist=[];w.curve=[];w.day=""}
           if(!Array.isArray(w.pos))w.pos=[];if(!Array.isArray(w.hist))w.hist=[];if(!Array.isArray(w.curve))w.curve=[];
           const Q={};
+          const quoteSources=new Set();
+          let latestQuoteTs=null;
           if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(raw){
             const provider=String(raw&&raw.source||live.src||'').toLowerCase();
             const quote=normalizeQuote(raw,provider,Date.now());
             const check=validateQuote(quote,Date.now());
-            if(check.valid)Q[quote.ticker]=quote.price;
+            if(!check.valid)return;
+            Q[quote.ticker]=quote.price;
+            quoteSources.add(quote.source);
+            const ts=Date.parse(quote.quoteTimestamp);
+            if(Number.isFinite(ts))latestQuoteTs=Math.max(latestQuoteTs||0,ts);
           });
           const liveFresh=Object.keys(Q).length>0;
-          if(!liveFresh)console.log('⚠️ لقطة الأسعار غير موثقة أو خارج الجلسة — لن تُستخدم لتفعيل وقف أو هدف.');          const today=new Date().toISOString().slice(0,10);
+          if(!liveFresh)console.log('⚠️ لقطة الأسعار غير موثقة أو خارج الجلسة — لن تُستخدم لتفعيل وقف أو هدف.');
+          const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
           const acted=[];
           /* 1) البيع عند الهدف أو الوقف باستخدام لقطة سعر حديثة */
           for(let i=w.pos.length-1;i>=0;i--){
