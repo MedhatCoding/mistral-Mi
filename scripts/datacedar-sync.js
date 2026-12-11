@@ -8,6 +8,7 @@
 const fs = require("node:fs");
 
 const inputPath = process.argv[2] || "/tmp/hist.json";
+const outputPath = process.argv[3] || "/tmp/datacedar-history.json";
 const key = process.env.DATACEDAR_API_KEY || "";
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const cleanTicker = value => String(value || "").trim().toUpperCase();
@@ -63,13 +64,18 @@ async function main() {
     return;
   }
   if (!fs.existsSync(inputPath)) throw new Error("History file not found: " + inputPath);
-  const hist = JSON.parse(fs.readFileSync(inputPath, "utf8"));
-  if (!hist || !hist.stocks || typeof hist.stocks !== "object") throw new Error("Invalid history schema: stocks{} missing");
+  const universe = JSON.parse(fs.readFileSync(inputPath, "utf8"));
+  if (!universe || !universe.stocks || typeof universe.stocks !== "object") throw new Error("Invalid source history schema: stocks{} missing");
+  let hist = { schemaVersion: 1, source: "datacedar", dataType: "daily_historical_raw", stocks: {} };
+  if (fs.existsSync(outputPath)) {
+    const prior = JSON.parse(fs.readFileSync(outputPath, "utf8"));
+    if (prior && prior.stocks && typeof prior.stocks === "object") hist = prior;
+  }
 
-  const symbols = Object.keys(hist.stocks).map(cleanTicker).filter(x => /^[A-Z0-9]{2,12}$/.test(x)).sort();
-  const report = { source: "datacedar", mode: "daily_historical_raw", startedAt: new Date().toISOString(),
+  const symbols = Object.keys(universe.stocks).map(cleanTicker).filter(x => /^[A-Z0-9]{2,12}$/.test(x)).sort();
+  const report = { source: "datacedar", mode: "daily_historical_raw_separate_dataset", startedAt: new Date().toISOString(),
     requested: 0, updated: 0, noData: 0, failed: 0, barsMerged: 0, errors: [] };
-  console.log("DataCedar: " + symbols.length + " existing EGX symbols; sequential 1.1s admission spacing.");
+  console.log("DataCedar: " + symbols.length + " EGX symbols; writing a separate raw historical dataset so it cannot silently overwrite the primary analysis history.");
 
   for (let i = 0; i < symbols.length; i++) {
     const ticker = symbols[i];
@@ -113,9 +119,11 @@ async function main() {
     planWindow: "Explorer: up to one year, subject to symbol availability",
     isRealtime: false,
     officialExchangeFeed: false,
+    adjustment: "raw",
+    integratedIntoPrimaryHistory: false,
     updatedSymbols: report.updated
   };
-  fs.writeFileSync(inputPath, JSON.stringify(hist));
+  fs.writeFileSync(outputPath, JSON.stringify(hist));
   fs.writeFileSync("/tmp/datacedar-report.json", JSON.stringify(report, null, 2));
   console.log("DataCedar summary: " + JSON.stringify({
     requested: report.requested, updated: report.updated, noData: report.noData,
