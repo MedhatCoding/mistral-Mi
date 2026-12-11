@@ -129,7 +129,7 @@ jobs:
             const gr=(xx.t1&&xx.price)?xx.t1/xx.price:1.08;
             const gs=(xx.stop&&xx.price)?xx.stop/xx.price:0.94;
             w.cash-=q*cur;
-            w.pos.push({s:xx.sym,q:q,b:cur,t:(xx.t1&&xx.price)?xx.t1:cur*gr,sl:(xx.stop&&xx.price)?xx.stop:cur*gs,d:Date.now(),sc:xx.sc,n:xx.name,stars:xx.stars||0,pr:xx.rec||"—",pt:Date.now()});
+            const target=cur*gr;const stop=cur*gs;\n            w.pos.push({s:xx.sym,q:q,b:cur,t:target,sl:stop,d:Date.now(),sc:xx.sc,n:xx.name,stars:xx.stars||0,pr:xx.rec||"—",pt:Date.now()});
             held[xx.sym]=1;acted.push("📈 اشترى "+xx.sym+" — "+q+" سهم بـ"+cur.toFixed(2)+(xx.src==="picks"?" (توصية سيرفر)":" (محرك)")+(xx.rec?" · "+xx.rec:""));
           }
           w.day=today;
