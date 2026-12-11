@@ -38,5 +38,6 @@ jobs:
         run: |
           node scripts/market-data.test.js
           node scripts/recommendation-types.test.js
+          node scripts/walk-forward-backtest.test.js
       - name: Build Next.js application
         run: npm run build
