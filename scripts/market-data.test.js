@@ -10,9 +10,13 @@ const fresh = normalizeQuote({
 assert.equal(fresh.quoteTimestamp, "2026-12-10T08:15:00.000Z");
 assert.equal(validateQuote(fresh, now).valid, true);
 assert.equal(validateQuote(fresh, now).freshness, "delayed");
+assert.equal(fresh.timestampKind, "quote_timestamp");
 
 const missingTime = normalizeQuote({ ticker: "COMI", price: 125, trade_date: "2026-12-10" }, "mansa", now);
 assert.equal(validateQuote(missingTime, now).reason, "source_timestamp_missing");
+const snapshot = normalizeQuote({ ticker: "COMI", price: 125, trade_date: "2026-12-10", updated_at: "2026-12-10T10:15:00+02:00" }, "mansa", now);
+assert.equal(snapshot.timestampKind, "provider_snapshot");
+assert.equal(validateQuote(snapshot, now).valid, true);
 
 const stale = normalizeQuote({
   ticker: "COMI", price: 125, trade_date: "2026-12-10",
@@ -30,4 +34,4 @@ assert.equal(parseTimestamp(1796890500000), 1796890500000);
 assert.equal(buildLiveSnapshot([{ ticker: "COMI", price: 125 }], "mansa", now).validIntradayCount, 0);
 assert.equal(isEgyptSession(now), true);
 assert.equal(isEgyptSession(Date.parse("2026-12-11T20:30:00+02:00")), false);
-console.log("market-data tests: 8 assertions passed");
+console.log("market-data tests: 11 assertions passed");
