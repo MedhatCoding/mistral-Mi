@@ -20,7 +20,8 @@ export default function AiSummaryCard() {
     try {
       const picks = await fetchJSON<Picks>(RAW(BRANCHES.picks, "picks.json"));
       const lite = (x: any) => ({ ticker: x.s, recommendation: x.pr, price: x.p });
-      if (!picks || picks.dataStatus === "stale_history" || !picks.historyAsOf) throw new Error(picks?.dataReason || "لا توجد توصيات صالحة بسبب عدم حداثة التاريخ.");\n      const txt = await callAI(
+      if (!picks || picks.dataStatus === "stale_history" || !picks.historyAsOf) throw new Error(picks?.dataReason || "لا توجد توصيات صالحة بسبب عدم حداثة التاريخ.");
+      const txt = await callAI(
         "أنت محلل أسهم محترف متخصص في البورصة المصرية وكل اقتراحاتك للأسهم المتوافقة مع الشريعة فقط.",
         "اكتب ملخصًا موجزًا (150 كلمة كحد أقصى) لفرص اليوم في البورصة المصرية من نتائج الفحص التالية: اذكر أقوى فرصتين شراء مع السبب، وأهم تحذير، ونصيحة إدارة مخاطر واحدة:\nفرص شراء:\n" + JSON.stringify((picks.buys || []).slice(0, 8).map(lite), null, 1) + "\nتحذيرات بيع:\n" + JSON.stringify((picks.sells || []).slice(0, 5).map(lite), null, 1) + "\nاختم بتنبيه أن هذا ليس نصيحة استثمارية."
       );
