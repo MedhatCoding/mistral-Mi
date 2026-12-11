@@ -89,8 +89,6 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
             const rawTs=q.quote_timestamp||q.last_trade_time||q.as_of||q.updated_at||q.timestamp||q.datetime||q.time||'';
             const ts=(typeof rawTs==='number'||/^\d+$/.test(String(rawTs)))?(+rawTs<1e12?+rawTs*1000:+rawTs):Date.parse(rawTs);
             const age=(Date.now()-ts)/60000;
-            const provider=String(q.source||live.src||'unknown').toLowerCase();
-            const maxAge=provider==='oanor'?30:(provider==='mansa'?40:0);
             const provider=String(q.source||live.src||'').toLowerCase();
             const maxAge=provider==='oanor'?30:(provider==='mansa'?40:0);
             const td=String(q.trade_date||'').slice(0,10);
@@ -119,7 +117,7 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
             res.push({sym:sym,name:(NAMES[sym]||sym),price:price,prev:prev,chg:chg,vol:vol,v:v,sh:SHARIA.includes(sym),freshQuote:!!(q&&q.price>0),arr:arr});
           });
           /* نفس محرك التطبيق: الشريعة فقط ☪️ · عتبة شراء sc>=2 · أفضل 3 + أعلى 6 تحذيرات · فلتر سيولة مليون ج.م */
-          const liq=res.filter(function(r){return (r.vol==null||r.price*r.vol>=1000000)});
+          const liq=res.filter(function(r){return r.vol!=null&&r.vol>0&&r.price*r.vol>=1000000});
           const buys=liq.filter(function(r){return r.sh&&r.v.sc>=2}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,3);
           const bs={};buys.forEach(function(b){bs[b.sym]=1});
           const sells=liq.filter(function(r){return r.sh&&r.v.sc<=-1.5}).sort(function(a,b){return a.v.sc-b.v.sc}).filter(function(r){return !bs[r.sym]}).slice(0,6);
