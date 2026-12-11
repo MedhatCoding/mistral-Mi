@@ -1,0 +1,95 @@
+"use strict";
+const fs = require("node:fs");
+
+const BASE = "https://api.datacedar.com/v3";
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const now = Date.now();
+const from = new Date(now - 7 * 86400000).toISOString();
+const to = new Date(now).toISOString();
+
+function read(path) { return JSON.parse(fs.readFileSync(path, "utf8")); }
+function universe() {
+  const b = read("public/data/boubyan-sharia-universe.json");
+  const e = read("public/data/egx33-constituents.json");
+  return [...new Set([...(b.entries || []), ...(e.constituents || [])]
+    .map(x => String(x.ticker || "").trim().toUpperCase()).filter(Boolean))].sort();
+}
+function rowsFor(data, ticker) {
+  if (!data || typeof data !== "object") return [];
+  const key = Object.keys(data).find(k => String(k).toUpperCase().endsWith(":" + ticker));
+  return key && Array.isArray(data[key]) ? data[key] : [];
+}
+async function requestBatch(tickers, key) {
+  const url = new URL(BASE + "/stocks/bars");
+  url.searchParams.set("symbols", tickers.map(t => "egx:" + t).join(","));
+  url.searchParams.set("timeframe", "1m");
+  url.searchParams.set("from", from);
+  url.searchParams.set("to", to);
+  url.searchParams.set("order", "asc");
+  url.searchParams.set("limit", "5000");
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const response = await fetch(url, {
+      headers: { Authorization: "Bearer " + key, Accept: "application/json" },
+      signal: AbortSignal.timeout(30000)
+    });
+    if (response.status === 429) {
+      const retry = Math.max(1, Math.min(60, Number(response.headers.get("Retry-After")) || 2));
+      await sleep(retry * 1000);
+      continue;
+    }
+    if (!response.ok) throw new Error("DataCedar HTTP " + response.status + ": " + (await response.text()).slice(0, 300));
+    const json = await response.json();
+    return json;
+  }
+  throw new Error("DataCedar rate limit retries exhausted");
+}
+
+async function main() {
+  const key = process.env.DATACEDAR_API_KEY;
+  if (!key) {
+    fs.writeFileSync("intraday-bars.json", JSON.stringify({
+      schemaVersion: 1, enabled: false, source: "datacedar",
+      reason: "DATACEDAR_API_KEY is not configured", retrievedAt: new Date().toISOString(), bars: {}
+    }));
+    console.log("DataCedar disabled: missing DATACEDAR_API_KEY");
+    return;
+  }
+  const symbols = universe();
+  const output = {};
+  const errors = [];
+  for (let i = 0; i < symbols.length; i += 3) {
+    const batch = symbols.slice(i, i + 3);
+    try {
+      const json = await requestBatch(batch, key);
+      for (const ticker of batch) {
+        const bars = rowsFor(json.data, ticker).map(b => ({
+          ts: Number(b.ts_ms), open: Number(b.open), high: Number(b.high),
+          low: Number(b.low), close: Number(b.close), volume: Number(b.volume || 0),
+          vwap: b.vwap == null ? null : Number(b.vwap), tradeCount: Number(b.trade_count || 0)
+        })).filter(b => Number.isFinite(b.ts) && b.ts > 0 && b.close > 0).sort((a,b) => a.ts - b.ts);
+        output[ticker] = bars;
+      }
+    } catch (error) {
+      errors.push({ batch, message: String(error && error.message || error) });
+      for (const ticker of batch) output[ticker] = [];
+    }
+    if (i + 3 < symbols.length) await sleep(1100);
+  }
+  const covered = Object.values(output).filter(x => x.length).length;
+  fs.writeFileSync("intraday-bars.json", JSON.stringify({
+    schemaVersion: 1, enabled: true, source: "datacedar",
+    dataType: "one_minute_historical_bars_not_exchange_tick_feed",
+    retrievedAt: new Date().toISOString(), from, to, requestedSymbols: symbols.length,
+    coveredSymbols: covered, errors, bars: output
+  }));
+  console.log("DataCedar 1m bars: " + covered + "/" + symbols.length + " symbols; errors=" + errors.length);
+}
+
+main().catch(error => {
+  fs.writeFileSync("intraday-bars.json", JSON.stringify({
+    schemaVersion: 1, enabled: false, source: "datacedar",
+    reason: String(error && error.message || error), retrievedAt: new Date().toISOString(), bars: {}
+  }));
+  console.error(error);
+  process.exitCode = 1;
+});
