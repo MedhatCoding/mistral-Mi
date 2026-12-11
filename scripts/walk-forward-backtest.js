@@ -4,13 +4,14 @@ function runWalkForwardBacktest(candles, analyze, options = {}) {
   const slippageBpsPerSide = Number.isFinite(options.slippageBpsPerSide) ? options.slippageBpsPerSide : 10;
   const maxHoldingSessions = Number.isFinite(options.maxHoldingSessions) ? options.maxHoldingSessions : 30;
   const minTrainingSessions = Number.isFinite(options.minTrainingSessions) ? options.minTrainingSessions : 60;
+  const minScore = Number.isFinite(options.minScore) ? options.minScore : 2;
   const a = Array.isArray(candles) ? candles : [];
   const trades = [];
   let i = minTrainingSessions;
   while (i < a.length - 1) {
     let signal = null;
     try { signal = analyze(a.slice(0, i + 1)); } catch (_) {}
-    if (!signal || !(signal.sc >= 1.5) || !String(signal.rec || "").includes("شراء")) { i++; continue; }
+    if (!signal || !(signal.sc >= minScore) || !String(signal.rec || "").includes("شراء")) { i++; continue; }
     const entryBar = a[i + 1];
     const rawEntry = Number(entryBar && (entryBar.o > 0 ? entryBar.o : entryBar.c));
     const stop = Number(signal.stop), target = Number(signal.t1);
