@@ -1,5 +1,7 @@
 "use strict";
 
+// Shared validator: retrieval time never substitutes for the provider quote timestamp.
+
 const PROVIDERS = {
   mansa: { label: "Mansa", mode: "periodic", declaredCadenceMinutes: 30, maxQuoteAgeMinutes: 40, realTime: false },
   oanor: { label: "OANOR", mode: "delayed", declaredDelayMinutes: 15, maxQuoteAgeMinutes: 30, realTime: false },
