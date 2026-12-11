@@ -20,13 +20,17 @@ export default function LiveMoversCard() {
       const j = await fetchJSON<Live>(URL, 10000);
       if (!alive) return;
       const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const sessionParts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+      const part = (k: string) => sessionParts.find((x) => x.type === k)?.value;
+      const sessionMinute = Number(part("hour")) * 60 + Number(part("minute"));
+      const inEgxSession = ["Sun", "Mon", "Tue", "Wed", "Thu"].includes(part("weekday") || "") && sessionMinute >= 600 && sessionMinute < 870;
       const validForToday = (quotes: Quote[], defaultSource?: string) => quotes.map((q) => {
         const rawTs = q.quote_timestamp || q.last_trade_time || q.as_of || q.updated_at || q.timestamp || q.datetime || q.time || "";
         const ts = /^\d+$/.test(String(rawTs)) ? (+rawTs < 1e12 ? +rawTs * 1000 : +rawTs) : Date.parse(String(rawTs));
         const age = (Date.now() - ts) / 60000;
         const source = (q.source || defaultSource || "").toLowerCase();
         const maxAge = source === "oanor" ? 30 : source === "mansa" ? 40 : 0;
-        return { ...q, _quoteTs: ts, _valid: !!maxAge && Number.isFinite(ts) && age >= -2 && age <= maxAge && (q.trade_date || "").slice(0, 10) === cairoToday };
+        return { ...q, _quoteTs: ts, _valid: inEgxSession && !!maxAge && Number.isFinite(ts) && age >= -2 && age <= maxAge && (q.trade_date || "").slice(0, 10) === cairoToday };
       }).filter((q) => q._valid);
       const currentQuotes = validForToday(j?.quotes || [], j?.src);
       if (j && currentQuotes.length) {
@@ -49,7 +53,7 @@ export default function LiveMoversCard() {
     return () => { alive = false; clearInterval(id); };
   }, []);
 
-  if (!data) return <div className="card"><p className="muted small">⚠️ لا توجد لقطة أسعار حديثة (آخر 30 دقيقة)؛ أخفينا التحركات القديمة.</p></div>;
+  if (!data) return <div className="card"><p className="muted small">⚠️ لا توجد لقطة أسعار موثقة أثناء جلسة EGX؛ أخفينا الأسعار خارج الجلسة أو القديمة.</p></div>;
 
   const q = (data.quotes || []).filter((x) => x.change_percent != null);
   const newestQuoteTs = q.reduce((best, x) => Math.max(best, x._quoteTs || 0), 0);
