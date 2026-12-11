@@ -10,6 +10,9 @@ const fresh = normalizeQuote({
 assert.equal(fresh.quoteTimestamp, "2026-12-10T08:15:00.000Z");
 assert.equal(validateQuote(fresh, now).valid, true);
 assert.equal(validateQuote(fresh, now).freshness, "delayed");
+assert.equal(fresh.timestampKind, "provider_snapshot");
+const exactStamp = normalizeQuote({ ticker: "COMI", price: 125, trade_date: "2026-12-10", quote_timestamp: "2026-12-10T10:20:00+02:00" }, "oanor", now);
+assert.equal(exactStamp.timestampKind, "trade_timestamp");
 assert.equal(fresh.timestampKind, "quote_timestamp");
 
 const missingTime = normalizeQuote({ ticker: "COMI", price: 125, trade_date: "2026-12-10" }, "mansa", now);
