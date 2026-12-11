@@ -9,7 +9,7 @@ export type SPick = {
   s: string; n: string; p: number; chg?: number; pr?: string;
   cls?: string; em?: string; st?: number; sc?: number; scoreLabel?: string;
   stop?: number; t1?: number; sup?: number | null; res?: number | null;
-  risk?: string; bt?: { d: string; sc: number } | null;
+  risk?: string; bt?: { method?: string; sampleCount?: number; wins?: number; losses?: number; winRatePct?: number | null; averageNetReturnPct?: number | null; totalNetReturnPct?: number; profitFactor?: number | null; maxDrawdownPct?: number; feeBpsPerSide?: number; slippageBpsPerSide?: number; assumptionsLabel?: string } | null;
 };
 export type Picks = { t: number; src?: string; recommendationType?: string; priceSource?: string; historyAsOf?: string | null; dataStatus?: string; dataReason?: string; swingBuys?: SPick[]; swingSells?: SPick[]; intradayEnabled?: boolean; buys: SPick[]; sells: SPick[] };
 
@@ -41,7 +41,7 @@ export function PickCard({ x }: { x: SPick }) {
         <div style={{ color }}>{x.pr || "مرشح"}</div>
         <div>🎯 هدف: <span className="num">{x.t1 ?? "—"}</span></div>
         <div>🛑 وقف: <span className="num" style={{ color: "var(--red)" }}>{x.stop ?? "—"}</span></div>
-        <div>عائد/مخاطرة: 1:{rr}{x.sup != null ? " · دعم " + x.sup : ""}{x.res != null ? " · مقاومة " + x.res : ""}</div>
+        <div>عائد/مخاطرة: 1:{rr}{x.sup != null ? " · دعم " + x.sup : ""}{x.res != null ? " · مقاومة " + x.res : ""}</div>\n        {x.bt && <div style={{ borderTop: "1px solid var(--border)", paddingTop: 6, marginTop: 4 }}>\n          <b>اختبار تاريخي Walk-forward:</b> {x.bt.sampleCount ?? 0} صفقة · نجاح {x.bt.winRatePct == null ? "—" : x.bt.winRatePct.toFixed(1) + "%"} · عائد كلي {x.bt.totalNetReturnPct == null ? "—" : x.bt.totalNetReturnPct.toFixed(1) + "%"} · أقصى تراجع {x.bt.maxDrawdownPct == null ? "—" : x.bt.maxDrawdownPct.toFixed(1) + "%"}\n          <div className="muted small">Profit Factor: {x.bt.profitFactor == null ? "—" : x.bt.profitFactor.toFixed(2)} · {x.bt.assumptionsLabel || "تكاليف افتراضية"}</div>\n          {(x.bt.sampleCount ?? 0) < 20 && <div className="muted small" style={{ color: "var(--amber)" }}>العينة صغيرة؛ لا تعتمد على النتيجة إحصائيًا.</div>}\n        </div>}
       </div>
     </div>
   );
