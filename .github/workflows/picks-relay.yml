@@ -78,26 +78,17 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
         run: |
           cat > picks_body.js <<'PICKS_EOF'
           const fs=require('fs');
-          const {runWalkForwardBacktest}=require('./scripts/walk-forward-backtest');
+          const {runWalkForwardBacktest}=require('./scripts/walk-forward-backtest');\n          const {normalizeQuote,validateQuote}=require('./scripts/market-data');
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null),hist=readJSON('hist.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش موجودة');process.exit(1)}
-          const cairoToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-          const sessionParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-          const part=k=>sessionParts.find(x=>x.type===k)?.value;
-          const sessionMinute=Number(part('hour'))*60+Number(part('minute'));
-          const inEgxSession=['Sun','Mon','Tue','Wed','Thu'].includes(part('weekday'))&&sessionMinute>=600&&sessionMinute<870;
           const Q={};
-          if(inEgxSession&&live&&Array.isArray(live.quotes))live.quotes.forEach(function(q){
-            if(!q||!q.ticker||!(+q.price>0))return;
-            const rawTs=q.quote_timestamp||q.last_trade_time||q.as_of||q.updated_at||q.timestamp||q.datetime||q.time||'';
-            const ts=(typeof rawTs==='number'||/^\d+$/.test(String(rawTs)))?(+rawTs<1e12?+rawTs*1000:+rawTs):Date.parse(rawTs);
-            const age=(Date.now()-ts)/60000;
-            const provider=String(q.source||live.src||'').toLowerCase();
-            const maxAge=provider==='oanor'?30:(provider==='mansa'?40:0);
-            const td=String(q.trade_date||'').slice(0,10);
-            if(!maxAge||!Number.isFinite(ts)||age< -2||age>maxAge||td!==cairoToday)return;
-            Q[q.ticker]={price:+q.price,chg:(q.change_percent!=null?+q.change_percent:0),vol:(q.volume!=null?+q.volume:null),open:(q.open!=null?+q.open:null),high:(q.high!=null?+q.high:null),low:(q.low!=null?+q.low:null),td:td,quoteTimestamp:new Date(ts).toISOString(),source:provider};
+          if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(raw){
+            const provider=String(raw&&raw.source||live.src||'').toLowerCase();
+            const quote=normalizeQuote(raw,provider,Date.now());
+            const check=validateQuote(quote,Date.now());
+            if(!check.valid)return;
+            Q[quote.ticker]={price:quote.price,chg:quote.changePercent||0,vol:quote.volume,open:quote.open,high:quote.high,low:quote.low,td:quote.tradeDate,quoteTimestamp:quote.quoteTimestamp,source:quote.source};
           });
           const liveFresh=Object.keys(Q).length>0;
           const historyDates=Object.values(hist.stocks).flat().map(function(x){return x&&x.d?String(x.d):''}).filter(function(d){return d&&d<cairoToday}).sort();
