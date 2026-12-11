@@ -1,5 +1,6 @@
 name: Next.js build check
 # Validate timestamped quote handling, recommendation engines, and embedded workflow scripts.
+# Re-run after quote-source and paper-simulation hardening.
 on:
   push:
     branches: [sharia-financial-extraction-v2]
