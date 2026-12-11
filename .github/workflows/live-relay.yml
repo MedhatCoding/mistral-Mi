@@ -47,8 +47,9 @@ jobs:
           try{raw2=JSON.parse(fs.readFileSync("/tmp/mansa2.json","utf8"))}catch(e){}
           const rows0=(raw&&raw.data&&Array.isArray(raw.data))?raw.data:((raw&&Array.isArray(raw))?raw:null);
           const rows2=(raw2&&raw2.data&&Array.isArray(raw2.data))?raw2.data:((raw2&&Array.isArray(raw2))?raw2:null);
-          const rows=rows0?(rows2?rows0.concat(rows2):rows0):null;
-          const pick=(o,keys)=>{for(const k of keys){if(o[k]!=null)return o[k]}return null};
+          const pick=(o,keys)=>{for(const k of keys){if(o&&o[k]!=null)return o[k]}return null};
+          const responseStamp=(o)=>pick(o,["updated_at","as_of","timestamp"])||pick(o&&o.meta,["updated_at","as_of","timestamp"])||pick(o&&o.metadata,["updated_at","as_of","timestamp"]);
+          const rows=rows0?(rows2?rows0.map(r=>({...r,_response_updated_at:responseStamp(raw)})).concat(rows2.map(r=>({...r,_response_updated_at:responseStamp(raw2)})):rows0.map(r=>({...r,_response_updated_at:responseStamp(raw)}))):null;
           const boubyan=JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json","utf8"));
           const egx33=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));
           if(!Array.isArray(boubyan.entries)||boubyan.totalCompanies!==boubyan.entries.length||boubyan.entries.length<80)throw new Error("Boubyan reference snapshot failed validation");
@@ -56,7 +57,7 @@ jobs:
           const SYMS=[...new Set([...boubyan.entries.map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
           if(!SYMS.length)throw new Error("No published Sharia reference symbols loaded");
           if(!rows||!rows.length){console.log("❌ Mansa ما رجّعش أسعار (http="+code+")");process.exit(1)}
-          const quotes=rows.map(r=>{const t=String(pick(r,["ticker","symbol","canonical_symbol"])||"").toUpperCase();return {ticker:t,source:"mansa",name:(r.name||null),price:pick(r,["price","last_price","current_price","close"]),change_percent:pick(r,["change_percentage","change_pct","changePercent"]),volume:pick(r,["volume","vol"]),open:pick(r,["open"]),high:pick(r,["high"]),low:pick(r,["low"]),trade_date:pick(r,["trade_date","date"]),quote_timestamp:pick(r,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])}}).filter(q=>q.ticker&&q.price>0&&SYMS.indexOf(q.ticker)>=0);
+          const quotes=rows.map(r=>{const t=String(pick(r,["ticker","symbol","canonical_symbol"])||"").toUpperCase();return {ticker:t,source:"mansa",name:(r.name||null),price:pick(r,["price","last_price","current_price","close"]),change_percent:pick(r,["change_percentage","change_pct","changePercent"]),volume:pick(r,["volume","vol"]),open:pick(r,["open"]),high:pick(r,["high"]),low:pick(r,["low"]),trade_date:pick(r,["trade_date","date"]),quote_timestamp:pick(r,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])||r._response_updated_at,timestamp_kind:(pick(r,["quote_timestamp","last_trade_time"])?"quote_timestamp":"provider_snapshot")}}).filter(q=>q.ticker&&q.price>0&&SYMS.indexOf(q.ticker)>=0);
           if(!quotes.length){console.log("❌ مفيش أي سهم من قائمة التطبيق في رد Mansa");process.exit(1)}
           /* 💡 Mansa change_pct = (price-open)/open — اتأكدنا من 38 سهم → نحسب الافتتاح الناقص منه */
           let dOpen=0;quotes.forEach(q=>{if(!(q.open>0)&&q.change_percent!=null&&q.price>0){q.open=Math.round(q.price/(1+q.change_percent/100)*100)/100;dOpen++}});
