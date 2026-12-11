@@ -16,7 +16,7 @@ const URL = RAW(BRANCHES.live, "live.json");
 function validIndex(d?: IdxData | null) {
   if (!d || d.value == null || !d.quote_timestamp || !d.trade_date) return false;
   const raw = d.quote_timestamp;
-  const ts = /^\\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(String(raw));
+  const ts = /^\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(String(raw));
   const age = (Date.now() - ts) / 60000;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   return Number.isFinite(ts) && age >= -2 && age <= 40 && String(d.trade_date).slice(0, 10) === today;
@@ -35,14 +35,14 @@ export default function Egx30Card() {
       const d = j?.idx?.data;
       if (validIndex(d)) {
         const raw = d!.quote_timestamp!;
-        const ts = /^\\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(String(raw));
+        const ts = /^\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(String(raw));
         setIdx(d!); setT(ts); setStale(false);
       } else {
         const cached = cachedJSON<Live>(URL);
         const cd = cached?.j?.idx?.data;
         if (validIndex(cd)) {
           const raw = cd!.quote_timestamp!;
-          const ts = /^\\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(String(raw));
+          const ts = /^\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(String(raw));
           setIdx(cd!); setT(ts); setStale(true);
         } else { setIdx(null); setStale(true); }
       }
