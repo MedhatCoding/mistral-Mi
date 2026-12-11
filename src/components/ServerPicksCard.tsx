@@ -42,6 +42,11 @@ export function PickCard({ x }: { x: SPick }) {
         <div>🎯 هدف: <span className="num">{x.t1 ?? "—"}</span></div>
         <div>🛑 وقف: <span className="num" style={{ color: "var(--red)" }}>{x.stop ?? "—"}</span></div>
         <div>عائد/مخاطرة: 1:{rr}{x.sup != null ? " · دعم " + x.sup : ""}{x.res != null ? " · مقاومة " + x.res : ""}</div>
+        {x.sc != null && <div>الدرجة الفنية: <b className="num">{x.sc}</b> <span className="muted small">وليست نسبة نجاح</span></div>}
+        {x.bt && <div className="small muted" style={{ marginTop: 4 }}>
+          اختبار تاريخي متتابع: {x.bt.sampleCount} صفقة · {x.bt.winRatePct == null ? "لا توجد نسبة كافية" : "نجاح " + x.bt.winRatePct.toFixed(1) + "%"} · {x.bt.profitFactor == null ? "PF غير محسوب" : "PF " + x.bt.profitFactor.toFixed(2)} · أقصى تراجع {x.bt.maxDrawdownPct.toFixed(1)}%
+          <div>{x.bt.assumptionsLabel} (عمولة {x.bt.feeBpsPerSide} نقطة أساس/جانب + انزلاق {x.bt.slippageBpsPerSide} نقطة أساس/جانب).</div>
+        </div>}
         {x.bt && <div style={{ borderTop: "1px solid var(--border)", paddingTop: 6, marginTop: 4 }}>\n          <b>اختبار تاريخي Walk-forward:</b> {x.bt.sampleCount ?? 0} صفقة · نجاح {x.bt.winRatePct == null ? "—" : x.bt.winRatePct.toFixed(1) + "%"} · عائد كلي {x.bt.totalNetReturnPct == null ? "—" : x.bt.totalNetReturnPct.toFixed(1) + "%"} · أقصى تراجع {x.bt.maxDrawdownPct == null ? "—" : x.bt.maxDrawdownPct.toFixed(1) + "%"}\n          <div className="muted small">Profit Factor: {x.bt.profitFactor == null ? "—" : x.bt.profitFactor.toFixed(2)} · {x.bt.assumptionsLabel || "تكاليف افتراضية"}</div>\n          {(x.bt.sampleCount ?? 0) < 20 && <div className="muted small" style={{ color: "var(--amber)" }}>العينة صغيرة؛ لا تعتمد على النتيجة إحصائيًا.</div>}\n        </div>}
       </div>
     </div>
