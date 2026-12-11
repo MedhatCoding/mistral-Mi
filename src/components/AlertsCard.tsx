@@ -9,7 +9,7 @@ import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON } from "@/lib/fetchJSON";
 
 type Alert = { t: number; sym: string; dir: string; price: number; hit?: number; hitAt?: number; hitPrice?: number };
-type Live = { t?: number; quotes: { ticker: string; price?: number }[] };
+type Live = { t?: number; src?: string; quotes: { ticker: string; source?: string; price?: number; trade_date?: string; quote_timestamp?: string; last_trade_time?: string; as_of?: string; updated_at?: string; timestamp?: string; datetime?: string; time?: string }[] };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 const alGet = (): Alert[] => { try { return JSON.parse(localStorage.getItem("egx_pricealerts") || "[]") } catch { return [] } };
@@ -44,13 +44,23 @@ export default function AlertsCard() {
       const a = alGet().filter(x => x.hit !== 1);
       if (!a.length) return;
       const live = await fetchJSON<Live>(RAW(BRANCHES.live, "live.json"), 10000);
-      if (!live?.t || Date.now() - live.t > 30 * 60 * 1000) {
-        setFeedStatus("⚠️ مصدر الأسعار غير متاح أو أقدم من 30 دقيقة؛ تم تعليق فحص التنبيهات حتى تصل لقطة حديثة.");
+      const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const P: Record<string, number> = {};
+      let newest = 0, sourceLabel = "";
+      (live?.quotes || []).forEach(q => {
+        const source = (q.source || live?.src || "").toLowerCase();
+        const maxAge = source === "oanor" ? 30 : source === "mansa" ? 40 : 0;
+        const rawTs = q.quote_timestamp || q.last_trade_time || q.as_of || q.updated_at || q.timestamp || q.datetime || q.time || "";
+        const ts = /^\\d+$/.test(String(rawTs)) ? (+rawTs < 1e12 ? +rawTs * 1000 : +rawTs) : Date.parse(String(rawTs));
+        const age = (Date.now() - ts) / 60000;
+        if (!maxAge || !Number.isFinite(ts) || age < -2 || age > maxAge || String(q.trade_date || "").slice(0, 10) !== cairoToday) return;
+        if (q.ticker && q.price && q.price > 0) { P[q.ticker] = q.price; if (ts > newest) { newest = ts; sourceLabel = source; } }
+      });
+      if (!Object.keys(P).length) {
+        setFeedStatus("⚠️ لا توجد أسعار بتاريخ وتوقيت مصدر موثّقين وحداثة مقبولة؛ تم تعليق التنبيهات بدل استخدام وقت إنشاء الملف.");
         return;
       }
-      setFeedStatus("مصدر الأسعار محدث؛ آخر لقطة قبل " + Math.max(0, Math.round((Date.now() - live.t) / 60000)) + " دقيقة.");
-      const P: Record<string, number> = {};
-      (live.quotes || []).forEach(q => { if (q.ticker && q.price) P[q.ticker] = q.price });
+      setFeedStatus("مصدر " + sourceLabel.toUpperCase() + " · توقيت السعر منذ " + Math.max(0, Math.round((Date.now() - newest) / 60000)) + " دقيقة.");
       let changed = false;
       a.forEach(r => {
         if (r.hit) return;
