@@ -88,6 +88,11 @@ async function main() {
         })).filter(b => Number.isFinite(b.ts) && b.ts > 0 && b.close > 0).sort((a,b) => a.ts - b.ts);
         output[ticker] = bars;
       }
+      if (lastRateLimit && lastRateLimit.remaining != null && Number(lastRateLimit.remaining) <= 0) {
+        errors.push({ batch: [], message: "Provider quota exhausted; remaining symbols skipped." });
+        for (const ticker of symbols.slice(i + 3)) output[ticker] = [];
+        break;
+      }
     } catch (error) {
       errors.push({ batch, message: String(error && error.message || error) });
       for (const ticker of batch) output[ticker] = [];
