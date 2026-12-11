@@ -15,6 +15,7 @@ function buildIntradaySignals(snapshot, allowedSymbols, now = Date.now(), option
   const minPriorSessions = options.minPriorSessions ?? 3;
   const minRelativeVolume = options.minRelativeVolume ?? 1.5;
   const minMomentumPct = options.minMomentumPct ?? 0.5;
+  const minTurnoverEgp = options.minTurnoverEgp ?? 5000000;
   if (!snapshot || snapshot.enabled !== true || !isEgyptSession(now)) {
     return { enabled: false, reason: snapshot?.reason || "outside_session_or_feed_disabled", source: "datacedar_1m", asOf: new Date(now).toISOString(), list: [] };
   }
@@ -39,7 +40,7 @@ function buildIntradaySignals(snapshot, allowedSymbols, now = Date.now(), option
     const today = cairoParts(now).date;
     if (dates[dates.length - 1] !== today) continue;
     const todayBars = groups.get(today) || [];
-    if (todayBars.length < 16) continue;
+    if (todayBars.length < 16 || todayBars[0]._minute > 602) continue;
     const last = todayBars[todayBars.length - 1];
     const age = (now - +last.ts) / 60000;
     ageList.push(age);
@@ -50,11 +51,13 @@ function buildIntradaySignals(snapshot, allowedSymbols, now = Date.now(), option
     const priorDates = dates.filter(d => d < today).slice(-minPriorSessions);
     if (priorDates.length < minPriorSessions) continue;
     const cumulative = dayBars => dayBars.filter(b => b._minute <= currentMinute).reduce((sum,b) => sum + (+b.volume || 0), 0);
+    if (priorDates.some(d => !(groups.get(d) || []).length || groups.get(d)[0]._minute > 602)) continue;
     const priorVolumes = priorDates.map(d => cumulative(groups.get(d) || []));
     if (priorVolumes.some(v => !(v > 0))) continue;
     const baseline = priorVolumes.reduce((a,b) => a+b,0) / priorVolumes.length;
     const currentVolume = cumulative(todayBars);
-    if (!(baseline > 0) || !(currentVolume > 0)) continue;
+    const currentTurnover = todayBars.filter(b => b._minute <= currentMinute).reduce((sum,b) => sum + (+b.close || 0) * (+b.volume || 0), 0);
+    if (!(baseline > 0) || !(currentVolume > 0) || currentTurnover < minTurnoverEgp) continue;
     const relativeVolume = currentVolume / baseline;
 
     const first = todayBars[0];
@@ -79,7 +82,7 @@ function buildIntradaySignals(snapshot, allowedSymbols, now = Date.now(), option
       quoteTimestamp: new Date(+last.ts).toISOString(), barAgeMinutes: Math.round(age * 10) / 10,
       momentumPct: Math.round(momentum * 100) / 100,
       relativeVolume: Math.round(relativeVolume * 100) / 100,
-      currentCumulativeVolume: currentVolume, baselineCumulativeVolume: Math.round(baseline),
+      currentCumulativeVolume: currentVolume, baselineCumulativeVolume: Math.round(baseline), currentTurnoverEgp: Math.round(currentTurnover),
       vwap: weightedVwap == null ? null : Math.round(weightedVwap * 100) / 100,
       openingRangeHigh: Math.round(openingHigh * 100) / 100,
       stop: Math.round(stop * 100) / 100, target: Math.round(target * 100) / 100,
