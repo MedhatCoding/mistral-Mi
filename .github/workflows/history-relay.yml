@@ -157,6 +157,7 @@ jobs:
         env:
           DATACEDAR_API_KEY: ${{ secrets.DATACEDAR_API_KEY }}
         run: |
+          node --check scripts/datacedar-sync.js
           node scripts/datacedar-sync.js /tmp/hist.json
           if [ -f /tmp/datacedar-report.json ]; then
             echo "== DataCedar report =="
