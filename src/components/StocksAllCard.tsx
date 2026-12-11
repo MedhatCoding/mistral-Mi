@@ -10,7 +10,7 @@ import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
 type Hist = { t?: number; stocks?: Record<string, Candle[]> };
-type Live = { t?: number; src?: string; quotes: { ticker: string; source?: string; price?: number; quote_timestamp?: string | null; last_trade_time?: string | null; updated_at?: string | null; timestamp?: string | null; as_of?: string | null; datetime?: string | null; time?: string | null; trade_date?: string | null }[] };
+type Live = { t?: number; src?: string; quotes: { ticker: string; source?: string; price?: number; quote_timestamp?: string | null; last_trade_time?: string | null; updated_at?: string | null; timestamp?: string | null; as_of?: string | null; datetime?: string | null; time?: string | number | null; trade_date?: string | null }[] };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 
