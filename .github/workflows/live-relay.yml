@@ -32,6 +32,7 @@ jobs:
         env:
           MANSA_API_KEY: ${{ secrets.MANSA_API_KEY }}
           OANOR_KEY: ${{ secrets.OANOR_KEY }}
+          OANOR_ENABLED: ${{ vars.OANOR_ENABLED }}
         run: |
           exec > /tmp/relay.log 2>&1
           echo "== Live Relay v2.4 (Mansa + oanor idx) =="
@@ -65,7 +66,7 @@ jobs:
           node mansa_live.js
           # ⚡ مؤشرات EGX الأربعة من oanor (EGX30 + EGX70 + EGX100 + EGX33) — لحظية لكروت السوق (Mansa مؤشراته قديمة من أبريل — مشتعملة)
           rm -f /tmp/idxall.parts
-          if [ -n "$OANOR_KEY" ]; then
+          if [ "$OANOR_ENABLED" = "true" ] && [ -n "$OANOR_KEY" ]; then
           for IX in EGX30 EGX70 EGX100 EGX33; do
           if curl -sS --retry 2 --max-time 20 -H "x-oanor-key: $OANOR_KEY" -o /tmp/ix.json "https://api.oanor.com/egx-api/v1/index?name=$IX" && jq -e ".data.value" /tmp/ix.json >/dev/null 2>&1; then
           echo "✅ $IX: $(jq -c "{value:.data.value,change_percent:.data.change_percent}" /tmp/ix.json)"
@@ -93,7 +94,7 @@ jobs:
           IXALL_EOF
           node idxall_build.js || echo "⚠️ بناء المؤشرات فشل"
           else
-          echo "⚠️ مفيش OANOR_KEY — المؤشرات مش هتتحدث"
+          echo "⏸️ OANOR متوقف افتراضيًا لحماية الحصة الشهرية؛ فعّله فقط بعد التأكد من الباقة عبر متغير OANOR_ENABLED=true"
           fi
           
           # 🩻 مكمل oanor: أي سهم ناقصة من Mansa (MNHD) — السطر كله في نفس المحتوى علشان heredoc
@@ -151,7 +152,7 @@ jobs:
           fi
           fi
           else
-          echo "⚠️ مفيش OANOR_KEY — من غير مكمل"
+          echo "⏸️ OANOR مكمل الأسعار متوقف افتراضيًا لحماية الحصة الشهرية؛ يتطلب تفعيلًا صريحًا بعد التحقق من الباقة"
           fi
       - name: 🖨️ عرض اللوج
         if: always()
