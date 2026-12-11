@@ -98,7 +98,6 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
           const historyAgeDays=historyAsOf?(Date.now()-Date.parse(historyAsOf+"T23:59:59Z"))/86400000:Infinity;
           if(!Number.isFinite(historyAgeDays)||historyAgeDays<0||historyAgeDays>7){
             const reason=!historyAsOf?"لا يوجد تاريخ جلسات يومية صالح.":"آخر جلسة تاريخية أقدم من 7 أيام؛ تم إيقاف التوصيات حتى تتحدث البيانات.";
-            fs.writeFileSync('intraday.json',JSON.stringify({t:Date.now(),src:'disabled_until_intraday_bars',eligible:false,reason:'توصيات المضاربة متوقفة حتى تتوفر شموع Intraday موثقة.',list:[]}));
             fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,dataStatus:'stale_history',dataReason:reason,intradayEnabled:false,buys:[],sells:[],swingBuys:[],swingSells:[]}));
             console.log('⚠️ '+reason);
             process.exit(0);
