@@ -47,7 +47,7 @@ function normalizeQuote(raw, provider, retrievedAt = Date.now()) {
     quoteTimestamp: quoteTimestamp == null ? null : new Date(quoteTimestamp).toISOString(),
     retrievedAt: retrieved == null ? new Date().toISOString() : new Date(retrieved).toISOString(),
     tradeDate,
-    timestampVerified: quoteTimestamp != null,
+    timestampVerified: quoteTimestamp != null,\n    timestampKind,
     timestampKind: String(firstDefined(raw, ["timestamp_kind"]) || (firstDefined(raw, ["quote_timestamp", "last_trade_time"]) != null ? "quote_timestamp" : (firstDefined(raw, ["as_of", "updated_at", "timestamp", "datetime", "time"]) != null ? "provider_snapshot" : "unknown")))
   };
 }
@@ -81,7 +81,7 @@ function validateQuote(quote, now = Date.now()) {
   const cairoDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(now));
   if (quote.tradeDate !== cairoDate) return { valid: false, reason: "not_current_cairo_trade_date", freshness: "historical", ageMinutes };
   if (!isEgyptSession(now)) return { valid: false, reason: "outside_egx_session", freshness: "out_of_session", ageMinutes };
-  return { valid: true, reason: null, freshness: rule.mode === "delayed" ? "delayed" : "periodic", ageMinutes, providerDelayMinutes: rule.declaredDelayMinutes || null };
+  return { valid: true, reason: null, freshness: rule.mode === "delayed" ? "delayed" : "periodic", ageMinutes, providerDelayMinutes: rule.declaredDelayMinutes || null, timestampKind: quote.timestampKind || "unknown" };
 }
 
 function buildLiveSnapshot(quotes, provider, retrievedAt = Date.now()) {
