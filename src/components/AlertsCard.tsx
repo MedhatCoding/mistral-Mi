@@ -88,7 +88,7 @@ export default function AlertsCard() {
         <span className="muted small">{list.length ? "نشط: " + list.filter(r => !r.hit).length + " من " + list.length : ""}</span>
       </div>
       <p className="small muted" style={{ lineHeight: 1.8, margin: "6px 0 10px" }}>
-        حدد سعر هدف لأي سهم — أول ما السعر يوصل توصلك إشعار متصفح فورًا. الفحص كل دقيقة طول ما الصفحة مفتوحة.
+        حدد سعر تنبيه لأي سهم — يصلك إشعار عند أول تحديث صالح يحقق الشرط. الفحص كل دقيقة أثناء فتح الصفحة، لكن المصدر قد يكون متأخرًا عن السوق.
         {state !== "granted" && <b style={{ color: "var(--amber)" }}> اسمح بإشعارات المتصفح من أول تنبيه تضيفه.</b>}
         {feedStatus && <span className="block">{feedStatus}</span>}
       </p>
