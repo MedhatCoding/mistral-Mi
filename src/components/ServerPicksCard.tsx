@@ -17,7 +17,7 @@ const URL = RAW(BRANCHES.picks, "picks.json");
 const dataAge = (p?: Picks | null) => {
   if (!p?.t) return Number.POSITIVE_INFINITY;
   if (p.recommendationType === "end_of_day_and_swing") {
-    const sessionEnd = p.historyAsOf ? Date.parse(p.historyAsOf + "T23:59:59+02:00") : NaN;
+    const sessionEnd = p.historyAsOf ? Date.parse(p.historyAsOf + "T00:00:00Z") : NaN;
     return Number.isFinite(sessionEnd) ? Date.now() - sessionEnd : Number.POSITIVE_INFINITY;
   }
   return Date.now() - p.t;
