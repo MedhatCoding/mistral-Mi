@@ -57,9 +57,12 @@ async function getEgxSymbolDirectory() {
   const byTicker = new Map();
   for (const row of json.data) {
     const sid = String(row && (row.sid || row.id || row.symbol_id) || "").trim();
-    const rawTicker = row && (row.symbol || row.ticker || row.code) ||
-      (sid.includes(":") ? sid.split(":").pop() : "");
-    const ticker = cleanTicker(rawTicker);
+    // Prefer the exchange-qualified sid: some directory payloads use "symbol"
+    // for a display name rather than the exchange ticker.
+    const rawTicker = sid.includes(":")
+      ? sid.split(":").pop()
+      : (row && (row.ticker || row.symbol || row.code)) || "";
+    const ticker = cleanTicker(rawTicker).replace(/\\.CA$/, "").replace(/^.*:/, "");
     if (!ticker) continue;
     const canonicalSid = sid.includes(":") ? sid : "egx:" + ticker;
     byTicker.set(ticker, canonicalSid);
@@ -127,6 +130,7 @@ async function main() {
     universeSymbols: symbols.length,
     requested: 0,
     matched: 0,
+    matchedSample: [],
     notListed: 0,
     updated: 0,
     noData: 0,
@@ -160,6 +164,7 @@ async function main() {
     }
   }
   report.matched = matched.length;
+  report.matchedSample = matched.slice(0, 12).map(x => ({ ticker: x.ticker, sid: x.sid }));
   console.log("DataCedar directory: " + report.directorySymbols + " symbols; matched " +
     report.matched + "/" + report.universeSymbols + " requested tickers. Fetching daily bars only for exact directory matches.");
 
