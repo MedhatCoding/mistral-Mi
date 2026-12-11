@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
 
-type Quote = { ticker: string; source?: string; price?: number; change_percent?: number | null; volume?: number | null; trade_date?: string | null; quote_timestamp?: string | null; timestamp?: string | null; updated_at?: string | null; last_trade_time?: string | null; as_of?: string | null; datetime?: string | null; time?: string | number | null; _quoteTs?: number };
+type Quote = { ticker: string; source?: string; price?: number; change_percent?: number | null; volume?: number | null; trade_date?: string | null; quote_timestamp?: string | null; timestamp?: string | null; updated_at?: string | null; last_trade_time?: string | null; as_of?: string | null; datetime?: string | null; time?: string | number | null; timestamp_kind?: string; _quoteTs?: number };
 type Live = { t: number; src?: string; quotes: Quote[] };
 
 const URL = RAW(BRANCHES.live, "live.json");
@@ -53,6 +53,7 @@ export default function LiveMoversCard() {
 
   const q = (data.quotes || []).filter((x) => x.change_percent != null);
   const newestQuoteTs = q.reduce((best, x) => Math.max(best, x._quoteTs || 0), 0);
+  const timestampLabel = q.some(x => x.timestamp_kind === "provider_snapshot") ? "تحديث المصدر" : "وقت السعر";
   const top = [...q].sort((a, b) => (b.change_percent || 0) - (a.change_percent || 0)).slice(0, 8);
   const flop = [...q].sort((a, b) => (a.change_percent || 0) - (b.change_percent || 0)).slice(0, 4);
 
@@ -60,7 +61,7 @@ export default function LiveMoversCard() {
     <div className="card">
       <div className="row-between">
         <h3>📡 حركة السوق — أكبر التحركات</h3>
-        <span className="muted small" title={stale ? "نسخة محفوظة" : "لقطة مصدر دورية/متأخرة"}>{stale ? "💾 " : "📡 "}{newestQuoteTs ? timeAgoAr(newestQuoteTs) : "توقيت المصدر غير متاح"} · {data.src || "مصدر غير محدد"} · {q.length} سهم</span>
+        <span className="muted small" title={stale ? "نسخة محفوظة" : "لقطة مصدر دورية/متأخرة"}>{stale ? "💾 " : "📡 "}{newestQuoteTs ? timeAgoAr(newestQuoteTs) : "توقيت المصدر غير متاح"} · {timestampLabel} · {data.src || "مصدر غير محدد"} · {q.length} سهم</span>
       </div>
       {stale && <p className="muted small">⚠️ السيرفر مش رد — أسعار آخر لقطة محفوظة</p>}
       <div className="grid2">
