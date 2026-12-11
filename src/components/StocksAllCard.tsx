@@ -10,7 +10,7 @@ import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
 type Hist = { t?: number; stocks?: Record<string, Candle[]> };
-type Live = { t?: number; quotes: { ticker: string; price?: number }[] };
+type Live = { t?: number; src?: string; quotes: { ticker: string; source?: string; price?: number; quote_timestamp?: string | null; last_trade_time?: string | null; updated_at?: string | null; timestamp?: string | null; trade_date?: string | null }[] };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 
@@ -42,7 +42,7 @@ export default function StocksAllCard() {
       const last = arr.length ? arr[arr.length - 1] : null;
       P[sym] = { p: (LQ[sym] != null ? LQ[sym] : (last ? last.c : null)), live: LQ[sym] != null };
     });
-    setPrices(P); setAt(freshLive ? (live!.t as number) : (h.t || 0));
+    setPrices(P); setAt(freshLive ? Math.max(...(live?.quotes || []).map(q2 => { const raw=q2.quote_timestamp||q2.last_trade_time||q2.updated_at||q2.timestamp||""; return /^\\d+$/.test(String(raw)) ? (+raw<1e12?+raw*1000:+raw) : (Date.parse(String(raw))||0); })) : (h.t || 0));
   };
 
   useEffect(() => { load(); }, []);
