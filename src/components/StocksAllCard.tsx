@@ -10,7 +10,7 @@ import { fetchJSON, timeAgoAr } from "@/lib/fetchJSON";
 
 type Candle = { d?: string; o?: number; h?: number; l?: number; c: number; v?: number };
 type Hist = { t?: number; stocks?: Record<string, Candle[]> };
-type Live = { t?: number; src?: string; quotes: { ticker: string; source?: string; price?: number; quote_timestamp?: string | null; last_trade_time?: string | null; updated_at?: string | null; timestamp?: string | null; trade_date?: string | null }[] };
+type Live = { t?: number; src?: string; quotes: { ticker: string; source?: string; price?: number; quote_timestamp?: string | null; last_trade_time?: string | null; updated_at?: string | null; timestamp?: string | null; as_of?: string | null; datetime?: string | null; time?: string | null; trade_date?: string | null }[] };
 
 const NF = (v: number | null | undefined) => v == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
 
@@ -38,7 +38,7 @@ export default function StocksAllCard() {
     let newestQuoteTs = 0;
     (live?.quotes || []).forEach(q2 => {
       const rawTs = q2.quote_timestamp || q2.last_trade_time || q2.as_of || q2.updated_at || q2.timestamp || q2.datetime || q2.time || "";
-      const ts = /^\\d+$/.test(String(rawTs)) ? (+rawTs < 1e12 ? +rawTs * 1000 : +rawTs) : Date.parse(String(rawTs));
+      const ts = /^\d+$/.test(String(rawTs)) ? (+rawTs < 1e12 ? +rawTs * 1000 : +rawTs) : Date.parse(String(rawTs));
       const age = (Date.now() - ts) / 60000;
       const source = (q2.source || live?.src || "").toLowerCase();
       const maxAge = source === "oanor" ? 30 : source === "mansa" ? 40 : 0;
