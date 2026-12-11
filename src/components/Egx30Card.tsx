@@ -1,14 +1,26 @@
 "use client";
 
-/* 📊 كارت مؤشر EGX30 — من آخر لقطة أسعار موثوقة */
+/* مؤشر EGX30 — لا يعرضه كحديث إلا بوجود توقيت مصدر وتاريخ جلسة صالحين */
 import { useEffect, useState } from "react";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
 
-type IdxData = { value?: number; change_percent?: number; open?: number; high?: number; low?: number };
+type IdxData = {
+  value?: number; change_percent?: number; open?: number; high?: number; low?: number;
+  quote_timestamp?: string | null; trade_date?: string | null;
+};
 type Live = { t: number; idx?: { data?: IdxData } };
 
 const URL = RAW(BRANCHES.live, "live.json");
+
+function validIndex(d?: IdxData | null) {
+  if (!d || d.value == null || !d.quote_timestamp || !d.trade_date) return false;
+  const raw = d.quote_timestamp;
+  const ts = /^\\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(String(raw));
+  const age = (Date.now() - ts) / 60000;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  return Number.isFinite(ts) && age >= -2 && age <= 40 && String(d.trade_date).slice(0, 10) === today;
+}
 
 export default function Egx30Card() {
   const [idx, setIdx] = useState<IdxData | null>(null);
@@ -21,11 +33,18 @@ export default function Egx30Card() {
       const j = await fetchJSON<Live>(URL, 10000);
       if (!alive) return;
       const d = j?.idx?.data;
-      if (d && d.value != null && j?.t && Date.now() - j.t <= 30 * 60 * 1000) { setIdx(d); setT(j.t); setStale(false); }
-      else {
-        const c = cachedJSON<Live>(URL);
-        if (c && c.j?.idx?.data?.value != null && c.j.t && Date.now() - c.j.t <= 30 * 60 * 1000) { setIdx(c.j.idx.data); setT(c.j.t); setStale(true); }
-        else { setIdx(null); setStale(true); }
+      if (validIndex(d)) {
+        const raw = d!.quote_timestamp!;
+        const ts = /^\\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(String(raw));
+        setIdx(d!); setT(ts); setStale(false);
+      } else {
+        const cached = cachedJSON<Live>(URL);
+        const cd = cached?.j?.idx?.data;
+        if (validIndex(cd)) {
+          const raw = cd!.quote_timestamp!;
+          const ts = /^\\d+$/.test(String(raw)) ? (+raw < 1e12 ? +raw * 1000 : +raw) : Date.parse(String(raw));
+          setIdx(cd!); setT(ts); setStale(true);
+        } else { setIdx(null); setStale(true); }
       }
     };
     load();
@@ -33,23 +52,23 @@ export default function Egx30Card() {
     return () => { alive = false; clearInterval(id); };
   }, []);
 
-  if (!idx || idx.value == null) return <div className="card"><p className="muted small">{stale ? "⚠️ لا توجد لقطة حديثة للمؤشر (آخر 30 دقيقة)." : "⏳ جارٍ جلب المؤشر…"}</p></div>;
+  if (!idx || idx.value == null) return <div className="card"><p className="muted small">⚠️ لا توجد بيانات مؤشر موثقة بتوقيت المصدر وتاريخ جلسة اليوم؛ أخفينا القراءة القديمة أو غير المؤكدة.</p></div>;
 
   const up = (idx.change_percent || 0) >= 0;
   return (
     <div className="card">
       <div className="row-between">
         <h3>📊 مؤشر EGX30</h3>
-        <span className="muted small">{stale ? "💾 " : "🛰️ "}{timeAgoAr(t)}</span>
+        <span className="muted small">{stale ? "💾 " : "📡 "}{timeAgoAr(t)} · بيانات المصدر</span>
       </div>
-      {stale && <p className="muted small">⚠️ السيرفر مش رد — آخر لقطة محفوظة</p>}
+      {stale && <p className="muted small">⚠️ آخر نسخة محفوظة، وتوقيت المصدر ما زال ضمن حد الصلاحية.</p>}
       <div className="num" style={{ fontSize: 30, fontWeight: 700 }}>{idx.value.toLocaleString("ar-EG", { maximumFractionDigits: 1 })}</div>
       <div className="num" style={{ color: up ? "var(--green)" : "var(--red)", fontWeight: 600 }}>
-        {up ? "\u25b2" : "\u25bc"} {Math.abs(idx.change_percent || 0).toFixed(2)}%
+        {up ? "▲" : "▼"} {Math.abs(idx.change_percent || 0).toFixed(2)}%
       </div>
       <div className="metrics muted small">
-        <div>الافتتاح: <span className="num">{idx.open?.toLocaleString("ar-EG") || "\u2014"}</span></div>
-        <div>الأعلى: <span className="num" style={{ color: "var(--green)" }}>{idx.high?.toLocaleString("ar-EG") || "\u2014"}</span> · الأدنى: <span className="num" style={{ color: "var(--red)" }}>{idx.low?.toLocaleString("ar-EG") || "\u2014"}</span></div>
+        <div>الافتتاح: <span className="num">{idx.open?.toLocaleString("ar-EG") || "—"}</span></div>
+        <div>الأعلى: <span className="num" style={{ color: "var(--green)" }}>{idx.high?.toLocaleString("ar-EG") || "—"}</span> · الأدنى: <span className="num" style={{ color: "var(--red)" }}>{idx.low?.toLocaleString("ar-EG") || "—"}</span></div>
       </div>
     </div>
   );
