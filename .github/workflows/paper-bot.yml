@@ -148,7 +148,7 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
           const last=w.curve.length?w.curve[w.curve.length-1]:null;
           if(!last||last.d!==today)w.curve.push({d:today,v:val});
           if(w.curve.length>400)w.curve=w.curve.slice(-400);
-          w.val=val;w.t=Date.now();
+          w.val=val;w.t=Date.now();w.quoteMode=liveFresh?'periodic_or_delayed_not_realtime':'no_verified_quote';w.quoteSources=Object.keys(quoteSources);w.quoteTimestamp=latestQuoteTs==null?null:new Date(latestQuoteTs).toISOString();w.simulationNotice='محاكاة على أسعار مزودين دورية/متأخرة؛ لا تمثل أسعار تنفيذ لحظية أو تنفيذًا حقيقيًا.';
           fs.writeFileSync('paper.json',JSON.stringify(w));
           console.log('🛰️ المحفظة: '+val.toFixed(0)+' ج.م · رصيد '+w.cash.toFixed(0)+' · مراكز '+w.pos.length+' · صفقات مقفولة '+w.hist.length+(acted.length?' · حركة النهاردة: '+acted.join(' | '):' — مفيش حركة جديدة'));
           BOT_EOF
