@@ -15,7 +15,7 @@ for(let m=600;m<=660;m++) bars.push(bar("2026-12-10",m,100+(m-600)*0.02,m<615?10
 const snapshot={enabled:true,bars:{COMI:bars}};
 const result=buildIntradaySignals(snapshot,["COMI"],now,{minPriorSessions:3,maxBarAgeMinutes:3,minRelativeVolume:1.5,minMomentumPct:0.5});
 assert.equal(result.enabled,true);
-assert.ok(result.candidateCount>=0);
+assert.equal(result.candidateCount,1);\nassert.ok(result.list[0].relativeVolume>1.5);\nassert.ok(result.list[0].price>result.list[0].openingRangeHigh);
 assert.equal(result.source,"datacedar_1m_bars");
 const stale=buildIntradaySignals({enabled:true,bars:{COMI:bars.map(b=>({...b,ts:b.ts-20*60000}))}},["COMI"],now,{minPriorSessions:3,maxBarAgeMinutes:3});
 assert.equal(stale.list.length,0);
