@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           node - <<'NODE'
-          const fs=require('fs');
+          const fs=require('fs');\n          const {runWalkForwardBacktest}=require('./scripts/walk-forward-backtest');
           const live=JSON.parse(fs.readFileSync('live.json','utf8'));
           const b=JSON.parse(fs.readFileSync('public/data/boubyan-sharia-universe.json','utf8'));
           const e=JSON.parse(fs.readFileSync('public/data/egx33-constituents.json','utf8'));
@@ -121,28 +121,12 @@ jobs:
           const swingSells=liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc<=-1.5&&r.v.s20<r.v.s50}).sort(function(a,b){return a.v.sc-b.v.sc}).slice(0,5);
           /* ⏱️ نفس الاختبار التاريخي بتاع تقرير تليجرام: وسيط الجلسات للهدف + احتمال التحقق */
           const btOne=function(r){
-            try{
-              const a=r.arr;if(!a||a.length<100||!r.v||r.v.sc<1.5)return null;
-              let s=0,w=0,days=[];
-              for(let i=60;i<a.length-31;i++){
-                let vb;try{vb=analyze(a.slice(0,i+1))}catch(e1){continue}
-                if(!vb||(vb.rec||'').indexOf('شراء')<0||vb.sc<1.5)continue;
-                let res2=0;
-                for(let j=i+1;j<=i+30;j++){
-                  if(a[j].l<=vb.stop){res2=-1;break}
-                  if(a[j].h>=vb.t1){res2=j-i;break}
-                }
-                if(res2===0)continue;
-                s++;if(res2>0){w++;days.push(res2)}
-              }
-              if(s>=8&&days.length){const med=days.slice().sort(function(x,y){return x-y})[Math.floor((days.length-1)/2)];return {d:med,p:Math.round(w/s*100),n:s}}
-              let tr=0,n2=0;
-              for(let k=Math.max(1,a.length-14);k<a.length;k++){tr+=Math.max(a[k].h-a[k].l,Math.abs(a[k].h-a[k-1].c),Math.abs(a[k].l-a[k-1].c));n2++}
-              const atr=n2?tr/n2:0;
-              if(!(atr>0)||!(r.price>0))return null;
-              const dd=Math.round(Math.abs(r.v.t1-r.price)/(0.35*atr));
-              return {d:Math.max(2,Math.min(30,dd)),p:null,n:s};
-            }catch(e){return null}
+            return runWalkForwardBacktest(r.arr,analyze,{
+              feeBpsPerSide:15,
+              slippageBpsPerSide:10,
+              maxHoldingSessions:30,
+              minTrainingSessions:60
+            });
           };
           const mk=function(r,withBt){
             const v=r.v;
