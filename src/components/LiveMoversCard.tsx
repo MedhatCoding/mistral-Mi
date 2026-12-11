@@ -24,8 +24,8 @@ export default function LiveMoversCard() {
         const rawTs = q.quote_timestamp || q.last_trade_time || q.updated_at || q.timestamp || "";
         const ts = /^\d+$/.test(String(rawTs)) ? (+rawTs < 1e12 ? +rawTs * 1000 : +rawTs) : Date.parse(String(rawTs));
         const age = (Date.now() - ts) / 60000;
-        return Number.isFinite(ts) && age >= -2 && age <= 40 && (q.trade_date || "").slice(0, 10) === cairoToday;
-      });
+        return { ...q, _quoteTs: ts, _valid: Number.isFinite(ts) && age >= -2 && age <= 40 && (q.trade_date || "").slice(0, 10) === cairoToday };
+      }).filter((q) => q._valid);
       const currentQuotes = validForToday(j?.quotes || []);
       if (j && currentQuotes.length) {
         setData({ ...j, quotes: currentQuotes });
