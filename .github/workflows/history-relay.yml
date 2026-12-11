@@ -5,8 +5,8 @@
 name: 📜 History Relay — تاريخ أسعار EGX للتحليل الفني
 on:
   push:
-    branches: [main]
-    paths: [".github/workflows/history-relay.yml"]
+    branches: [main, sharia-financial-extraction-v2]
+    paths: [".github/workflows/history-relay.yml", "scripts/datacedar-sync.js"]
   schedule:
     - cron: "45 12 * * 0-4"   # 12:45 UTC = بعد إغلاق الجلسة بتوقيت القاهرة (شتاءً وصيفًا)، الأحد-الخميس
   workflow_dispatch:
