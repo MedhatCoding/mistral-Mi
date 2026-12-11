@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           node - <<'NODE'
-          const fs=require('fs');\n          const {runWalkForwardBacktest}=require('./scripts/walk-forward-backtest');
+          const fs=require('fs');
           const live=JSON.parse(fs.readFileSync('live.json','utf8'));
           const b=JSON.parse(fs.readFileSync('public/data/boubyan-sharia-universe.json','utf8'));
           const e=JSON.parse(fs.readFileSync('public/data/egx33-constituents.json','utf8'));
