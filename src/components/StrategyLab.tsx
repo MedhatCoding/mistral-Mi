@@ -19,6 +19,8 @@ export default function StrategyLab() {
   const [sym, setSym] = useState("COMI");
   const [res, setRes] = useState<any>(null);
   const [state, setState] = useState("");
+  const [feeBps, setFeeBps] = useState("20");
+  const [slippageBps, setSlippageBps] = useState("10");
 
   useEffect(() => { fetchJSON<Hist>(RAW(BRANCHES.hist, "hist.json"), 30000).then(h => setHist(h)); }, []);
 
@@ -27,7 +29,7 @@ export default function StrategyLab() {
   const run = () => {
     const arr = ((hist && hist.stocks) || {})[sym] || [];
     setState("جارٍ تشغيل المحاكاة على السنة كاملة…");
-    setTimeout(() => { setRes(backtestSym(arr)); setState(""); }, 50);
+    setTimeout(() => { setRes(backtestSym(arr, { feeBps: +feeBps, slippageBps: +slippageBps })); setState(""); }, 50);
   };
 
   return (
@@ -41,7 +43,7 @@ export default function StrategyLab() {
         <select value={sym} onChange={e => setSym(e.target.value)}>
           {(syms.length ? syms : [sym]).map(s => <option key={s} value={s}>{s}{NAMES[s] ? " — " + NAMES[s] : ""}</option>)}
         </select>
-        <button className="btn primary mini" onClick={run} disabled={!hist}>🚀 شغّل المحاكاة</button>
+        <span className="small muted">عمولة/جانب (bps)</span><input aria-label="عمولة كل جانب بالنقاط الأساسية" type="number" min="0" max="200" value={feeBps} onChange={e => setFeeBps(e.target.value)} style={{ width: 82 }} /><span className="small muted">انزلاق/جانب</span><input aria-label="انزلاق سعري لكل جانب بالنقاط الأساسية" type="number" min="0" max="200" value={slippageBps} onChange={e => setSlippageBps(e.target.value)} style={{ width: 82 }} /><button className="btn primary mini" onClick={run} disabled={!hist}>🚀 شغّل المحاكاة</button>
         {state && <span className="small muted">{state}</span>}
       </div>
       {res && res.err && <p className="small" style={{ color: "var(--amber)" }}>⚠️ {res.err}</p>}
@@ -57,6 +59,7 @@ export default function StrategyLab() {
             <span>تقلب سنوي: <b>{res.vol.toFixed(0)}%</b></span>
             <span style={{ color: "var(--amber)" }}>حجم مقترح (كيلي): <b>{res.kelly.toFixed(0)}%</b></span>
           </div>
+          <p className="small muted">التكاليف المطبقة لكل جانب: عمولة {res.feeBps} نقطة أساس + انزلاق {res.slippageBps} نقطة أساس؛ العوائد صافية بعد تكاليف الدخول والخروج.</p>
           <div dangerouslySetInnerHTML={{ __html: res.svg }} />
           <p className="muted small" style={{ marginTop: 4 }}>🟢 منحنى الاستراتيجية · الرمادي المتقطع: اشترِ واحتفظ</p>
           {res.trades.length > 0 && (
@@ -73,7 +76,7 @@ export default function StrategyLab() {
               </tbody>
             </table>
           )}
-          <p className="small" style={{ color: "var(--amber)", marginTop: 10 }}>⚠️ المحاكاة على بيانات تاريخية — الأداء السابق لا يضمن المستقبل، وتكاليف السمسرة غير محسوبة.</p>
+          <p className="small" style={{ color: "var(--amber)", marginTop: 10 }}>⚠️ المحاكاة تاريخية وافتراضات العمولة والانزلاق تقديرية وليست عرضًا من شركة السمسرة؛ الأداء السابق لا يضمن المستقبل.</p>
         </>
       )}
       {!hist && <p className="muted small">⏳ جارٍ تحميل التاريخ…</p>}

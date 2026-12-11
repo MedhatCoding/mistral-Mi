@@ -1,0 +1,70 @@
+name: Next.js build and market-engine validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build Next.js
+        run: npm run build
+      - name: Validate standalone market engine bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/mistral-engine
+          sed 's/^export //' src/lib/engine.js | sed 's/^const SHARIA=/var SHARIA=/' > /tmp/mistral-engine/engine.js
+          sed -n '/^export const S=\[/,/^\];/p' src/lib/names.ts | sed 's/^export //' > /tmp/mistral-engine/names.js
+          echo 'const NAMES=Object.fromEntries(S.map(x=>[x.t,x.n]));' >> /tmp/mistral-engine/names.js
+          cat /tmp/mistral-engine/engine.js /tmp/mistral-engine/names.js > /tmp/mistral-engine/bundle.js
+          node --check /tmp/mistral-engine/bundle.js
+          node <<'NODE'
+          const fs = require("fs");
+          const vm = require("vm");
+          const assert = require("assert");
+          const context = { Intl, Math, Date, Array, Object, Number, String };
+          vm.createContext(context);
+          vm.runInContext(fs.readFileSync("/tmp/mistral-engine/bundle.js", "utf8"), context);
+          vm.runInContext('if(typeof analyze !== "function" || !Array.isArray(SHARIA) || !Array.isArray(S) || !NAMES.ETEL) throw new Error("engine bundle missing exports");', context);
+          const candles = Array.from({length: 80}, (_, i) => {
+            const c = 20 + i * 0.08 + Math.sin(i / 4);
+            return { d: "2026-01-" + String((i % 28) + 1).padStart(2, "0"), o: c - 0.1, h: c + 0.4, l: c - 0.4, c, v: 10000 + i };
+          });
+          vm.runInContext("globalThis.__analysis = analyze(" + JSON.stringify(candles) + ")", context);
+          assert(context.__analysis && Number.isFinite(context.__analysis.sc), "analyze() did not return a valid score");
+          assert(context.SHARIA.length === 0, "Unverified legacy classifications must not enter recommendations");
+          process.stdout.write("Market engine bundle OK; approved Sharia symbols: " + context.SHARIA.length + "\n");
+          NODE
+
+      - name: Validate Sharia screening fail-closed rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx tsc src/lib/shariaScreening.ts --target ES2020 --module commonjs --outDir /tmp/mistral-sharia --skipLibCheck
+          node <<'NODE'
+          const assert = require("assert");
+          const { screenFinancials } = require("/tmp/mistral-sharia/shariaScreening.js");
+          const incomplete = screenFinancials({});
+          assert.strictEqual(incomplete.status, "insufficient_data");
+          const zeroDenominator = screenFinancials({ marketCapitalization:0, interestBearingDebt:0, interestBearingDepositsAndInvestments:0, nonPermissibleIncome:0, totalRevenue:0, prohibitedCoreActivity:false });
+          assert.strictEqual(zeroDenominator.status, "insufficient_data");
+          const failed = screenFinancials({ marketCapitalization:100, interestBearingDebt:40, interestBearingDepositsAndInvestments:0, nonPermissibleIncome:0, totalRevenue:100, prohibitedCoreActivity:false });
+          assert.strictEqual(failed.status, "not_compliant");
+          const candidate = screenFinancials({ marketCapitalization:100, interestBearingDebt:10, interestBearingDepositsAndInvestments:10, nonPermissibleIncome:1, totalRevenue:100, prohibitedCoreActivity:false });
+          assert.strictEqual(candidate.status, "candidate_pass");
+          console.log("Sharia screening fail-closed tests passed");
+          NODE

@@ -4,9 +4,10 @@
 import { useEffect, useState } from "react";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
+import { isExpectedEgxTradeDate } from "@/lib/marketDate";
 
 type IdxData = { value?: number; change_percent?: number; open?: number; high?: number; low?: number };
-type Live = { t: number; idx?: { data?: IdxData } };
+type Live = { t: number; trade_date?: string; idx?: { data?: IdxData } };
 
 const URL = RAW(BRANCHES.live, "live.json");
 
@@ -21,10 +22,11 @@ export default function Egx30Card() {
       const j = await fetchJSON<Live>(URL, 10000);
       if (!alive) return;
       const d = j?.idx?.data;
-      if (d && d.value != null) { setIdx(d); setT(j!.t); setStale(false); }
+      if (d && d.value != null && isExpectedEgxTradeDate(j?.trade_date)) { setIdx(d); setT(j!.t); setStale(false); }
       else {
+        setIdx(null); setStale(true);
         const c = cachedJSON<Live>(URL);
-        if (c && c.j?.idx?.data?.value != null) { setIdx(c.j.idx.data); setT(c.j.t); setStale(true); }
+        if (c && c.j?.idx?.data?.value != null && isExpectedEgxTradeDate(c.j.trade_date)) { setIdx(c.j.idx.data); setT(c.j.t); setStale(true); }
       }
     };
     load();
@@ -32,7 +34,7 @@ export default function Egx30Card() {
     return () => { alive = false; clearInterval(id); };
   }, []);
 
-  if (!idx || idx.value == null) return <div className="card"><p className="muted small">⏳ جارٍ جلب المؤشر…</p></div>;
+  if (!idx || idx.value == null) return <div className="card"><h3>📊 مؤشر EGX30</h3><p className="muted small">{stale ? "⚠️ لا توجد قراءة مؤكدة لمؤشر اليوم؛ تم إخفاء آخر قراءة قديمة." : "⏳ جارٍ جلب المؤشر…"}</p></div>;
 
   const up = (idx.change_percent || 0) >= 0;
   return (

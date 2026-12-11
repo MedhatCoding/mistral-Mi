@@ -31,28 +31,19 @@ jobs:
           curl -fsSL --retry 2 --max-time 60 -o hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json"             || { echo "❌ hist.json مش متاحة — البوت مش هينفع"; exit 1; }
           curl -fsSL --retry 2 --max-time 30 -o paper.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/paper/paper.json"             || echo '{"cash":100000,"start":100000,"pos":[],"hist":[],"curve":[],"day":""}' > paper.json
           curl -fsSL --retry 2 --max-time 30 -o picks.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/picks/picks.json"             || echo '{}' > picks.json
-      - name: استخراج محرك التحليل من index.html
+      - name: تجهيز محرك التحليل من ملفات المصدر
         shell: bash
         run: |
           set -euo pipefail
-          {
-            grep -m1 "^const NF=" index.html
-            grep -m1 "^const lastOf=" index.html
-            grep -m1 "^let SIGW=" index.html
-            grep -E "^function (sma|ema|rsi|macd|boll|atr)\(" index.html
-            awk '/^function analyze\(/{f=1} f{print} f&&/^}/{f=0}' index.html
-          } > engine.js
-          awk '/^const S = \[/{f=1} f{print} f&&/\]\.map\(a=>/{f=0}' index.html > names.js
+          sed 's/^export //' src/lib/engine.js | sed 's/^const SHARIA=/var SHARIA=/' > engine.js
+          sed -n '/^export const S=\[/,/^\];/p' src/lib/names.ts | sed 's/^export //' > names.js
           echo 'const NAMES=Object.fromEntries(S.map(x=>[x.t,x.n]));' >> names.js
-          grep -E "^const SHARIA_(IDX|EXTRA) ?=" index.html > sharia.js
-          echo 'const SHARIA=[...SHARIA_IDX,...SHARIA_EXTRA];' >> sharia.js
-          if ! grep -q "function analyze" engine.js; then echo "❌ استخراج المحرك فشل"; exit 1; fi
-          echo "✅ المحرك جاهز"
+          if ! grep -q "function analyze" engine.js || ! grep -q "var SHARIA=" engine.js || ! grep -q "const S=" names.js; then
+            echo "❌ ملفات مصدر المحرك أو الأسماء ناقصة"; exit 1
+          fi
+          echo "✅ المحرك وقائمة الأسهم والشريعة جاهزة من ملفات المصدر المستقلة"
       - name: بناء وتشغيل البوت
         shell: bash
-        env:
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
           set -euo pipefail
           cat > bot_body.js <<'BOT_EOF'
@@ -60,15 +51,18 @@ jobs:
           const fs=require('fs');
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null);
+          const cairoDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+          const freshQuotes=(live&&Array.isArray(live.quotes)?live.quotes:[]).filter(q=>q&&q.price>0&&String(q.trade_date||'').slice(0,10)===cairoDate);
+          if(!live||!live.t||Date.now()-live.t>90*60*1000||freshQuotes.length<38){console.log('⛔ إيقاف التداول الوهمي: أسعار الجلسة الحالية غير متاحة أو قديمة؛ لن ننفذ أي صفقة.');process.exit(0)}
           const hist=readJSON('hist.json',null);
           const picks=readJSON('picks.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش متاح');process.exit(0)}
           const w=readJSON('paper.json',null)||{};
           if(typeof w.cash!=="number"){w.cash=100000;w.start=100000;w.pos=[];w.hist=[];w.curve=[];w.day=""}
           if(!Array.isArray(w.pos))w.pos=[];if(!Array.isArray(w.hist))w.hist=[];if(!Array.isArray(w.curve))w.curve=[];
-          const Q={};
-          if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(q){if(q&&q.ticker&&q.price!=null)Q[q.ticker]=+q.price});
-          const today=new Date().toISOString().slice(0,10);
+          const Q={},QB={};
+          if(freshQuotes.length)freshQuotes.forEach(function(q){if(q&&q.ticker&&q.price!=null){Q[q.ticker]=+q.price;QB[q.ticker]=q}});
+          const today=cairoDate;
           const acted=[];
           /* 1) البيع عند الهدف أو الوقف بأسعار لحظية */
           for(let i=w.pos.length-1;i>=0;i--){
@@ -89,7 +83,7 @@ jobs:
           const MAXPOS=5;
           const held={};w.pos.forEach(function(p){held[p.s]=1});
           const cands=[];
-          const pkFresh=picks&&picks.t&&(Date.now()-picks.t<26*60*60*1000)&&Array.isArray(picks.buys);
+          const pkFresh=picks&&picks.t&&picks.trade_date===cairoDate&&(Date.now()-picks.t<90*60*1000)&&Array.isArray(picks.buys);
           if(pkFresh){
             picks.buys.forEach(function(x){
               if(!x||!x.s||!(+x.p>0))return;
@@ -101,10 +95,12 @@ jobs:
             SHARIA.forEach(function(sym){
               const raw=hist.stocks[sym]||[];
               const arr=raw.filter(function(c){return c&&c.c>0}).map(function(c){return {d:(c.d||null),o:(c.o!=null?c.o:c.c),h:(c.h!=null?c.h:c.c),l:(c.l!=null?c.l:c.c),c:c.c,v:(c.v||0)}});
-              if(arr.length<60)return;
+              const q=QB[sym];if(arr.length<60||!q)return;
+              const last=arr[arr.length-1],price=+q.price;
+              const current={d:cairoDate,o:(+q.open>0?+q.open:price),h:(+q.high>0?+q.high:Math.max(price,last.c)),l:(+q.low>0?+q.low:Math.min(price,last.c)),c:price,v:(+q.volume||0)};
+              if(last.d===cairoDate)arr[arr.length-1]=current;else arr.push(current);
               const v=analyze(arr);if(!v||v.sc<2)return;
-              const price=Q[sym]||arr[arr.length-1].c;
-              cands.push({sym:sym,name:(NAMES[sym]||sym),price:price,t1:(v.t1||null),stop:(v.stop||null),sc:v.sc,rec:v.rec,stars:v.stars||0,src:"engine",vol:(arr[arr.length-1].v||0)});
+              cands.push({sym:sym,name:(NAMES[sym]||sym),price:price,t1:(v.t1||null),stop:(v.stop||null),sc:v.sc,rec:v.rec,stars:v.stars||0,src:"engine",vol:current.v});
             });
             const liq=cands.filter(function(r){return r.vol==null||r.price*r.vol>=1000000});
             cands.length=0;liq.forEach(function(r){cands.push(r)});
@@ -133,20 +129,8 @@ jobs:
           w.val=val;w.t=Date.now();
           fs.writeFileSync('paper.json',JSON.stringify(w));
           console.log('🛰️ المحفظة: '+val.toFixed(0)+' ج.م · رصيد '+w.cash.toFixed(0)+' · مراكز '+w.pos.length+' · صفقات مقفولة '+w.hist.length+(acted.length?' · حركة النهاردة: '+acted.join(' | '):' — مفيش حركة جديدة'));
-          /* 4) إشعار تليجرام لو فيه حركة */
-          const TOK=(process.env.TG_BOT_TOKEN||'').trim(),CHAT=(process.env.TG_CHAT_ID||'').trim();
-          if(acted.length&&TOK&&CHAT){
-            var NL=String.fromCharCode(10);
-            (async function(){
-              try{
-                const r=await fetch('https://api.telegram.org/bot'+TOK+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT,text:'🛰️ المتداول الوهمي (السيرفر — شغال حتى لو التطبيق مقفول):'+NL+acted.join(NL)+NL+NL+'قيمة المحفظة: '+val.toFixed(0)+' ج.م'})});
-                const j=await r.json();
-                console.log(j.ok?'✅ اتبعت على تليجرام':'⚠️ تليجرام: '+(j.description||'خطأ'));
-              }catch(e){console.log('⚠️ '+e.message)}
-            })();
-          }
           BOT_EOF
-          cat engine.js names.js sharia.js bot_body.js > bot.js
+          cat engine.js names.js bot_body.js > bot.js
           node bot.js
       - name: نشر حالة المحفظة على فرع paper
         if: always()

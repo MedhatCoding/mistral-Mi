@@ -1,6 +1,6 @@
 "use client";
 
-/* 📦 نقل البيانات من النسخة القديمة (Streamlit) — استيراد ملف النسخة الاحتياطية أو لصقها
+/* 📦 استيراد نسخة احتياطية أو لصق بيانات المحفظة
    يقبل: ملف aqqar-backup كامل (aqqar-egx) — محفظة + صناديق + سجل قرارات · أو مصفوفة egx_holdings مجردة */
 
 import { useRef, useState } from "react";
@@ -64,7 +64,7 @@ export default function TransferCard() {
         const obj = JSON.parse(String(rd.result));
         applyHoldings(normalize(obj), Array.isArray(obj && obj.egx_funds) ? obj.egx_funds : null);
         applyJournal(Array.isArray(obj && obj.egx_journal) ? obj.egx_journal : null);
-      } catch { setState("⚠️ الملف مش JSON صالح — نزّله تاني من النسخة القديمة."); }
+      } catch { setState("⚠️ الملف مش JSON صالح — تحقق من ملف النسخة الاحتياطية."); }
     };
     rd.readAsText(f);
   };
@@ -74,7 +74,7 @@ export default function TransferCard() {
       const obj = JSON.parse(paste.trim());
       applyHoldings(normalize(obj), Array.isArray(obj && obj.egx_funds) ? obj.egx_funds : null);
       applyJournal(Array.isArray(obj && obj.egx_journal) ? obj.egx_journal : null);
-    } catch { setState("⚠️ اللي لزيزته مش JSON صالح — انسخه تاني كامل."); }
+    } catch { setState("⚠️ اللي لزيزته مش JSON صالح — تحقق من النص المنسوخ."); }
   };
 
   const lsGet = (k: string) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null } catch { return null } };
@@ -96,7 +96,7 @@ export default function TransferCard() {
     <div className="card">
       <h3>📦 النسخ الاحتياطي ونقل البيانات</h3>
       <p className="small muted" style={{ lineHeight: 1.8, margin: "6px 0 10px" }}>
-        من التطبيق القديم: افتح <b>الإعدادات → النسخة الاحتياطية</b> واضغط <b>«📋 نسخ للمشاركة»</b> (أو نزّل ملف aqqar-backup)،
+        لاستيراد بياناتك السابقة: اختر ملف النسخة الاحتياطية بصيغة JSON أو الصق محتواه هنا،
         وبعدين لزق النص هنا أو اختار الملف. الملف فيه محفظتك وصناديقك وسجل قراراتك كامل — من غير أي تشفير.
       </p>
       <div className="row" style={{ margin: "10px 0" }}>

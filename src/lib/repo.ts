@@ -11,4 +11,5 @@ export const BRANCHES = {
   paper: "paper", // paper.json — المتداول الوهمي
   gold: "gold",   // أسعار الذهب
   hist: "hist",   // hist.json — تاريخ الأسهم الكامل
+  sharia: "sharia-data", // disclosures-inbox.json — الإفصاحات المالية الرسمية المجمعة آليًا
 };

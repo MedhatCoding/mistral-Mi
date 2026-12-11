@@ -4,9 +4,10 @@
 import { useEffect, useState } from "react";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
+import { isExpectedEgxTradeDate } from "@/lib/marketDate";
 
 type Quote = { ticker: string; price?: number; change_percent?: number | null; volume?: number | null; trade_date?: string | null };
-type Live = { t: number; src?: string; quotes: Quote[] };
+type Live = { t: number; trade_date?: string; src?: string; quotes: Quote[] };
 
 const URL = RAW(BRANCHES.live, "live.json");
 
@@ -19,7 +20,7 @@ export default function LiveMoversCard() {
     const load = async () => {
       const j = await fetchJSON<Live>(URL, 10000);
       if (!alive) return;
-      if (j && j.t) { setData(j); setStale(false); }
+      if (j && j.t) { setData(j); setStale(!isExpectedEgxTradeDate(j.trade_date)); }
       else {
         const c = cachedJSON<Live>(URL);
         if (c) { setData(c.j); setStale(true); }
@@ -30,7 +31,8 @@ export default function LiveMoversCard() {
     return () => { alive = false; clearInterval(id); };
   }, []);
 
-  if (!data) return <div className="card"><p className="muted small">⏳ جارٍ جلب الأسعار اللحظية…</p></div>;
+  if (!data) return <div className="card"><p className="muted small">⏳ جارٍ جلب الأسعار…</p></div>;
+  if (stale || !isExpectedEgxTradeDate(data.trade_date)) return <div className="card"><h3>📡 تحركات السوق</h3><p className="muted small">⚠️ لا توجد أسعار مؤكدة لجلسة البورصة المتوقعة؛ تم إخفاء التحركات القديمة ({data.trade_date || "تاريخ غير محدد"}).</p></div>;
 
   const q = (data.quotes || []).filter((x) => x.change_percent != null);
   const top = [...q].sort((a, b) => (b.change_percent || 0) - (a.change_percent || 0)).slice(0, 8);

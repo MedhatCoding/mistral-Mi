@@ -67,38 +67,72 @@ function mlCV(candles) {
 }
 
 function mlSamples(histMap) {
-  const X = [], Y = [];
-  Object.keys(histMap || {}).forEach(s => {
-    const cv = mlCV(histMap[s]); const h = cv.h, vols = cv.v;
-    if (h.length < 65) return;
-    for (let t = 55; t < h.length - 20; t++) { const f = mlFeatures(h.slice(0, t + 1), vols.slice(0, t + 1)); if (f) { X.push(f); Y.push(h[t + 20] > h[t] ? 1 : 0) } }
+  const samples = [];
+  Object.keys(histMap || {}).forEach(sym => {
+    const candles = (histMap[sym] || []).filter(x => x && x.d && /^\\d{4}-\\d{2}-\\d{2}$/.test(x.d) && x.c > 0);
+    const h = candles.map(x => x.c), vols = candles.map(x => x.v || 0);
+    if (h.length < 76) return;
+    for (let t = 55; t < h.length - 20; t++) {
+      const features = mlFeatures(h.slice(0, t + 1), vols.slice(0, t + 1));
+      if (features && features.every(Number.isFinite)) {
+        samples.push({ date: candles[t].d, x: features, y: h[t + 20] > h[t] ? 1 : 0 });
+      }
+    }
   });
-  return { X, Y };
+  samples.sort((a, b) => a.date.localeCompare(b.date));
+  return samples;
 }
 
-/* تدريب: 80% زمني أول للتعلم و20% آخر للاختبار */
+/* اختبار زمني عالمي مع فجوة 20 جلسة لمنع تسرب أفق الهدف إلى الاختبار */
 export function mlTrain(histMap) {
-  const S = mlSamples(histMap), X = S.X, Y = S.Y;
-  if (X.length < 400) return { err: "البيانات المتاحة لسه قليلة (طالع " + X.length + " عينة) — اتأكد إن hist.json فيه سنة كاملة وجرّب تاني" };
-  const cut = Math.floor(X.length * 0.8), D = X[0].length;
-  const Xtr = X.slice(0, cut), Ytr = Y.slice(0, cut), Xte = X.slice(cut), Yte = Y.slice(cut);
+  const samples = mlSamples(histMap);
+  const dates = [...new Set(samples.map(x => x.date))].sort();
+  if (samples.length < 400 || dates.length < 100) {
+    return { err: "البيانات المؤرخة غير كافية لاختبار زمني مستقل (400 عينة و100 جلسة على الأقل)." };
+  }
+  const split = Math.floor(dates.length * 0.8);
+  const trainEnd = Math.max(1, split - 20);
+  const trainDates = new Set(dates.slice(0, trainEnd));
+  const testDates = new Set(dates.slice(split));
+  const train = samples.filter(x => trainDates.has(x.date));
+  const test = samples.filter(x => testDates.has(x.date));
+  if (train.length < 300 || test.length < 50) return { err: "عدد عينات التدريب أو الاختبار أقل من الحد المطلوب بعد فترة العزل الزمنية." };
+
+  const D = train[0].x.length;
+  const mu = new Array(D).fill(0), sigma = new Array(D).fill(0);
+  for (const row of train) for (let k = 0; k < D; k++) mu[k] += row.x[k] / train.length;
+  for (const row of train) for (let k = 0; k < D; k++) sigma[k] += Math.pow(row.x[k] - mu[k], 2) / train.length;
+  for (let k = 0; k < D; k++) sigma[k] = Math.sqrt(sigma[k]) || 1;
+  const scale = x => x.map((v, k) => (v - mu[k]) / sigma[k]);
+  const Xtr = train.map(x => scale(x.x)), Ytr = train.map(x => x.y);
+  const Xte = test.map(x => scale(x.x)), Yte = test.map(x => x.y);
   const sig = z => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))));
   let w = new Array(D).fill(0), b = 0;
-  for (let e = 0; e < 250; e++) {
+  const rate = 0.08;
+  for (let epoch = 0; epoch < 300; epoch++) {
     const gw = new Array(D).fill(0); let gb = 0;
     for (let i = 0; i < Xtr.length; i++) {
       let z = b; for (let k = 0; k < D; k++) z += w[k] * Xtr[i][k];
-      const err = sig(z) - Ytr[i];
-      for (let k = 0; k < D; k++) gw[k] += err * Xtr[i][k];
-      gb += err;
+      const error = sig(z) - Ytr[i];
+      for (let k = 0; k < D; k++) gw[k] += error * Xtr[i][k];
+      gb += error;
     }
-    for (let k = 0; k < D; k++) w[k] -= 0.15 * gw[k] / Xtr.length;
-    b -= 0.15 * gb / Xtr.length;
+    for (let k = 0; k < D; k++) w[k] -= rate * (gw[k] / Xtr.length + 0.001 * w[k]);
+    b -= rate * gb / Xtr.length;
   }
-  let ok = 0, ones = 0;
-  for (let i = 0; i < Xte.length; i++) { let z = b; for (let k = 0; k < D; k++) z += w[k] * Xte[i][k]; if ((sig(z) >= 0.5 ? 1 : 0) === Yte[i]) ok++; if (Yte[i]) ones++ }
-  const baseR = Xte.length ? Math.max(ones, Xte.length - ones) / Xte.length * 100 : 0;
-  const model = { w, b, acc: Xte.length ? ok / Xte.length * 100 : 0, base: baseR, n: X.length, nTest: Xte.length, at: Date.now() };
+  let correct = 0, positives = 0;
+  for (let i = 0; i < Xte.length; i++) {
+    let z = b; for (let k = 0; k < D; k++) z += w[k] * Xte[i][k];
+    if ((sig(z) >= 0.5 ? 1 : 0) === Yte[i]) correct++;
+    if (Yte[i]) positives++;
+  }
+  const base = Math.max(positives, Yte.length - positives) / Yte.length * 100;
+  const model = {
+    w, b, mu, sigma, acc: correct / Yte.length * 100, base,
+    n: samples.length, nTrain: train.length, nTest: test.length,
+    trainThrough: dates[trainEnd - 1], testFrom: dates[split], testTo: dates[dates.length - 1],
+    at: Date.now()
+  };
   const db = mlGet(); db.model = model; mlSet(db);
   return { model };
 }
@@ -109,7 +143,11 @@ export function mlProb(sym, candles) {
   const cv = mlCV(candles);
   const f = mlFeatures(cv.h, cv.v); if (!f) return null;
   let z = db.model.b;
-  for (let k = 0; k < db.model.w.length && k < f.length; k++) z += db.model.w[k] * f[k];
+  for (let k = 0; k < db.model.w.length && k < f.length; k++) {
+    const mu = db.model.mu?.[k] || 0;
+    const sigma = db.model.sigma?.[k] || 1;
+    z += db.model.w[k] * ((f[k] - mu) / (sigma || 1));
+  }
   return 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))));
 }
 
