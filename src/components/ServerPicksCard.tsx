@@ -7,11 +7,11 @@ import { RAW, BRANCHES } from "@/lib/repo";
 
 export type SPick = {
   s: string; n: string; p: number; chg?: number; pr?: string;
-  cls?: string; em?: string; st?: number; conf?: number; sc?: number;
+  cls?: string; em?: string; st?: number; sc?: number; scoreLabel?: string;
   stop?: number; t1?: number; sup?: number | null; res?: number | null;
   risk?: string; bt?: { d: string; sc: number } | null;
 };
-export type Picks = { t: number; src?: string; recommendationType?: string; priceSource?: string; historyAsOf?: string | null; swingBuys?: SPick[]; swingSells?: SPick[]; intradayEnabled?: boolean; buys: SPick[]; sells: SPick[] };
+export type Picks = { t: number; src?: string; recommendationType?: string; priceSource?: string; historyAsOf?: string | null; dataStatus?: string; dataReason?: string; swingBuys?: SPick[]; swingSells?: SPick[]; intradayEnabled?: boolean; buys: SPick[]; sells: SPick[] };
 
 const URL = RAW(BRANCHES.picks, "picks.json");
 const dataAge = (p?: Picks | null) => {
@@ -86,7 +86,7 @@ export default function ServerPicksCard() {
       )}
       {state === "ok" && data && (
         <>
-          <p className="muted small">هذه توصيات مبنية على آخر شموع يومية مكتملة، وليست إشارات لحظية. {data.historyAsOf ? "مرجع تحديث التاريخ: " + data.historyAsOf : ""}</p>
+          <p className="muted small">هذه توصيات مبنية على آخر شموع يومية مكتملة، وليست إشارات لحظية. {data.historyAsOf ? "آخر جلسة تاريخية: " + data.historyAsOf : ""}</p>\n          {data.dataStatus === "stale_history" && <p className="muted small">⚠️ {data.dataReason || "البيانات التاريخية قديمة؛ تم إيقاف التوصيات."}</p>}
           {stale && <p className="muted small">⚠️ السيرفر مش رد — دي آخر نسخة محفوظة ({timeAgoAr(data.t)})</p>}
           <h4 style={{ color: "var(--green)", margin: "8px 0" }}>🟢 فرص الشراء ({data.buys?.length || 0})</h4>
           <div className="grid3">
