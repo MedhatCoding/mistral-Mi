@@ -78,10 +78,12 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
         run: |
           cat > picks_body.js <<'PICKS_EOF'
           const fs=require('fs');
-          const {runWalkForwardBacktest}=require('./scripts/walk-forward-backtest');\n          const {normalizeQuote,validateQuote}=require('./scripts/market-data');
+          const {runWalkForwardBacktest}=require('./scripts/walk-forward-backtest');
+          const {normalizeQuote,validateQuote}=require('./scripts/market-data');
           function readJSON(p,d){try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch(e){return d}}
           const live=readJSON('live.json',null),hist=readJSON('hist.json',null);
           if(!hist||!hist.stocks){console.log('❌ hist.json مش موجودة');process.exit(1)}
+          const cairoToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
           const Q={};
           if(live&&Array.isArray(live.quotes))live.quotes.forEach(function(raw){
             const provider=String(raw&&raw.source||live.src||'').toLowerCase();
