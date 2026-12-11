@@ -33,6 +33,7 @@ function normalizeQuote(raw, provider, retrievedAt = Date.now()) {
   if (!ticker || !Number.isFinite(price) || price <= 0) return null;
   const timestampRaw = firstDefined(raw, ["quote_timestamp", "last_trade_time", "as_of", "updated_at", "timestamp", "datetime", "time"]);
   const quoteTimestamp = parseTimestamp(timestampRaw);
+  const timestampKind = raw.timestamp_kind || (firstDefined(raw, ["quote_timestamp", "last_trade_time"]) != null ? "trade_timestamp" : "provider_snapshot");
   const retrieved = parseTimestamp(retrievedAt);
   const tradeDateRaw = firstDefined(raw, ["trade_date", "trading_date", "date"]);
   const tradeDate = tradeDateRaw ? String(tradeDateRaw).slice(0, 10) : null;
@@ -47,7 +48,8 @@ function normalizeQuote(raw, provider, retrievedAt = Date.now()) {
     quoteTimestamp: quoteTimestamp == null ? null : new Date(quoteTimestamp).toISOString(),
     retrievedAt: retrieved == null ? new Date().toISOString() : new Date(retrieved).toISOString(),
     tradeDate,
-    timestampVerified: quoteTimestamp != null,\n    timestampKind,
+    timestampVerified: quoteTimestamp != null,
+    timestampKind,\n    timestampKind,
     timestampKind: String(firstDefined(raw, ["timestamp_kind"]) || (firstDefined(raw, ["quote_timestamp", "last_trade_time"]) != null ? "quote_timestamp" : (firstDefined(raw, ["as_of", "updated_at", "timestamp", "datetime", "time"]) != null ? "provider_snapshot" : "unknown")))
   };
 }
