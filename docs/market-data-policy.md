@@ -48,3 +48,10 @@ EGXAPI must remain disabled until a real account key is tested against documente
 The recommendation generator runs a sequential walk-forward simulation on each displayed buy candidate. Each signal is calculated using data through that session only; entry is at the next session open; a same-day stop/target collision is resolved conservatively as a stop; positions for a ticker do not overlap; and the holding horizon is capped at 30 sessions.
 
 The displayed scenario currently assumes 15 bps commission per side and 10 bps slippage per side. These are transparent placeholders, not verified brokerage or EGX fee schedules. They must be replaced with the user's actual broker charges before interpreting net performance. The output reports sample count, win rate, average/total net return, profit factor and maximum drawdown. Small samples should not be treated as evidence of a reliable edge. The simulation does not model partial fills, liquidity/market impact, price limits, suspensions, corporate actions, or intraday execution paths; daily OHLC can only approximate stop/target order within a candle.
+
+
+## Candidate source review (2026-12-11)
+
+EGXAPI remains unapproved despite its advertised free real-time plan. Its pricing page advertises 3,000 requests/minute, but the legal page still labels the Terms of Service body as placeholder copy, and its own sample dashboard/brand preview describes the EGX watchlist/index as delayed 15 minutes. This contradiction means the marketing claim is not enough to qualify it as a real-time feed.
+
+DataCedar is suitable as a possible historical minute-bar source for testing intraday logic: Explorer is free, allows 1 request/second and 3 symbols/request, with 7 days of retained minute bars and one year of daily history. It explicitly states that minute capture begins from the collection start date, varies by symbol, and is not an exchange feed. It is not a replacement for a live EGX quote stream.
