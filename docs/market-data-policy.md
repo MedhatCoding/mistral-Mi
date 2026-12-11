@@ -6,8 +6,8 @@
 |---|---|---|---|
 | Mansa EGX | Free tier advertises 100 requests/day and 1,500/month. Provider describes periodic stock-price refresh with a 30-minute target cadence; it is not tick-by-tick. | Primary periodic source | Market overview only when the quote's own timestamp and Cairo trade date are present and validated. |
 | OANOR EGX | Quote/index/screener endpoints state a 15-minute exchange delay. Quotes accept up to 20 tickers per request. Published free quota descriptions conflict; inspect account dashboard and quota headers. | Supplemental delayed source | Delayed context only; never label as real-time. |
-| EGXAPI | Public pricing page claims free real-time REST/WebSocket, all EGX listings and 3,000 requests/minute. Upstream data origin, exchange redistribution rights, actual coverage, and live behavior have not been independently verified. | Unapproved candidate | Do not feed recommendations until technical, legal, and per-symbol tests pass. |
-| DataCedar | Advertises 1-minute historical bars with seven days of minute history on its free plan; availability varies by symbol. | Research candidate | Historical intraday validation only; not assumed to be a live stream. |
+| EGXAPI | Public pricing page claims free real-time REST/WebSocket, all EGX listings and 3,000 requests/minute. Its public legal page labels the terms as a design draft with placeholder body text; upstream data origin, exchange redistribution rights, actual coverage, and live behavior remain unverified. | Unapproved / higher diligence required | Do not feed recommendations or paper trading until technical, legal, and per-symbol tests pass. |
+| DataCedar | Advertises 1-minute historical bars with seven days of minute history on its free plan, up to three symbols/request and 1 request/second; availability varies by symbol and bars are source-attributed research data, not an exchange consolidated feed. | Research candidate | Historical intraday validation and same-time volume baselines only; not assumed to be a live stream. |
 
 ## API budget
 
@@ -37,4 +37,4 @@
 - Delayed intraday: reserved for verified delayed quotes and matching intraday-volume baselines; currently no signals are emitted.
 - Real-time intraday: disabled pending a verified real-time feed.
 
-A recommendation is not a guarantee or a probability of profit. Historical tests must include transaction costs, slippage, and out-of-sample validation before any confidence score is described as a success probability.
+A recommendation is not a guarantee or a probability of profit. Historical tests must include transaction costs, slippage, and out-of-sample validation before any confidence score is described as a success probability.\n## External provider acceptance gate\n\nEGXAPI must remain disabled until a real account key is tested against documented quote/trade/bar endpoints during EGX market hours, timestamps are compared against an independent trusted source for a representative set of liquid and illiquid symbols, all required symbols are covered, 429/quota behavior is handled, and the provider supplies acceptable data licensing/redistribution terms. A marketing claim of real-time delivery is not sufficient. DataCedar's free minute history is useful for research/backtesting but does not establish a live feed.\n
