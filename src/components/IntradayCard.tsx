@@ -8,7 +8,7 @@ import { RAW, BRANCHES } from "@/lib/repo";
 type Pick = {
   s: string; n: string; p: number; mom: number; vmul: number;
   stop: number; target: number; d?: string; quoteTimestamp?: string;
-  barAgeMinutes?: number; vwap?: number | null; openingRangeHigh?: number;
+  barAgeMinutes?: number; vwap?: number | null; openingRangeHigh?: number; currentTurnoverEgp?: number;
 };
 type Intraday = { t: number; src?: string; eligible?: boolean; reason?: string; dataType?: string; list: Pick[] };
 
@@ -71,6 +71,7 @@ export default function IntradayCard() {
                     <div style={{ color: "var(--green)" }}>زخم الجلسة: +{x.mom}%</div>
                     <div>الحجم التراكمي/متوسط نفس وقت الجلسة: ×{x.vmul}</div>
                     <div>VWAP: <span className="num">{x.vwap ?? "—"}</span> · اختراق أعلى أول 15 دقيقة: {x.openingRangeHigh ?? "—"}</div>
+                    <div>قيمة التداول التراكمية: <span className="num">{x.currentTurnoverEgp?.toLocaleString("ar-EG") ?? "—"}</span> ج.م</div>
                     <div>🎯 هدف: {x.target}</div>
                     <div style={{ color: "var(--red)" }}>🛑 وقف: {x.stop}</div>
                   </div>
