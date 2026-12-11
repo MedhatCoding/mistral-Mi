@@ -52,7 +52,10 @@ export default function PaperBotCard() {
         {data.t && <span className="muted small">{stale ? "💾 " : "🛰️ "}{timeAgoAr(data.t)}</span>}
       </div>
       {stale && <p className="muted small">⚠️ السيرفر مش رد — أرقام آخر نسخة محفوظة</p>}
-      {data.simulationNotice && <p className="muted small">{data.simulationNotice}</p>}\n      {data.quoteMode === "no_verified_quote" && <p className="muted small">⚠️ لا توجد لقطة صالحة الآن؛ قد لا تتحدث قيمة المراكز أو تنفذ المحاكاة عمليات خروج.</p>}\n      {data.quoteMode === "periodic_or_delayed_not_realtime" && <p className="muted small">نوع الأسعار: {data.quoteSources?.join(" + ") || "مصدر غير محدد"} · آخر توقيت مصدر: {data.quoteTimestamp ? timeAgoAr(Date.parse(data.quoteTimestamp)) : "غير متاح"}</p>}\n      <div className="metrics">
+      {data.simulationNotice && <p className="muted small">{data.simulationNotice}</p>}
+      {data.quoteMode === "no_verified_quote" && <p className="muted small">⚠️ لا توجد لقطة صالحة الآن؛ قد لا تتحدث قيمة المراكز أو تنفذ المحاكاة عمليات خروج.</p>}
+      {data.quoteMode === "periodic_or_delayed_not_realtime" && <p className="muted small">نوع الأسعار: {data.quoteSources?.join(" + ") || "مصدر غير محدد"} · آخر توقيت مصدر: {data.quoteTimestamp ? timeAgoAr(Date.parse(data.quoteTimestamp)) : "غير متاح"}</p>}
+      <div className="metrics">
         <div>قيمة المحفظة: <b className="num">{NF(val)}</b> ج.م</div>
         <div style={{ color: pl >= 0 ? "var(--green)" : "var(--red)" }}>
           ربح/خسارة: {pl >= 0 ? "+" : ""}{NF(pl)} ({plp >= 0 ? "+" : ""}{plp.toFixed(1)}%)
