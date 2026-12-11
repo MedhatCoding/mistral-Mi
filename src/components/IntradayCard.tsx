@@ -28,6 +28,9 @@ export default function IntradayCard() {
     const load = async () => {
       const j = await fetchJSON<Intraday>(URL);
       if (!alive) return;
+      if (j && j.eligible === false && j.reason && !j.t) {
+        setData(j); setStale(false); setState("empty"); return;
+      }
       if (j && j.t) {
         if (!isFresh(j)) { setData(null); setStale(true); setState("stale"); return; }
         setData(j); setStale(false); setState(j.list && j.list.length ? "ok" : "empty");
