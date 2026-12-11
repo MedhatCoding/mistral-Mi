@@ -53,6 +53,7 @@ export default function IntradayCard() {
       {state === "empty" && <p className="muted">{data?.eligible === false ? (data.reason || "تم إيقاف إشارات المضاربة حتى تتوفر شموع لحظية موثقة.") : "مفيش مرشح مضاربة قوي دلوقتي — الانتظار أحسن من الدخول القسري."}</p>}
       {state === "ok" && data && (
         <>
+          <p className="muted small">المصدر: {data.src || "غير محدد"} · {data.dataType || "نوع البيانات غير محدد"}</p>
           <div className="row-between">
             <span />
             <span className="muted small" title={stale ? "نسخة محفوظة — السيرفر مش رد" : "حي من السيرفر"}>
