@@ -49,7 +49,8 @@ export default function LiveMoversCard() {
 
   if (!data) return <div className="card"><p className="muted small">⚠️ لا توجد لقطة أسعار حديثة (آخر 30 دقيقة)؛ أخفينا التحركات القديمة.</p></div>;
 
-  const q = (data.quotes || []).filter((x) => x.change_percent != null);\n  const newestQuoteTs = q.reduce((best, x) => Math.max(best, x._quoteTs || 0), 0);
+  const q = (data.quotes || []).filter((x) => x.change_percent != null);
+  const newestQuoteTs = q.reduce((best, x) => Math.max(best, x._quoteTs || 0), 0);
   const top = [...q].sort((a, b) => (b.change_percent || 0) - (a.change_percent || 0)).slice(0, 8);
   const flop = [...q].sort((a, b) => (a.change_percent || 0) - (b.change_percent || 0)).slice(0, 4);
 
