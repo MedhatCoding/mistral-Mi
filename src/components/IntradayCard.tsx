@@ -41,7 +41,8 @@ export default function IntradayCard() {
 
   return (
     <div className="card" style={{ borderColor: "rgba(255,180,84,.4)" }}>
-      <h3>⚡ فرص أثناء الجلسة</h3>\n      <p className="muted small">تعتمد على شموع دقيقة واحدة من DataCedar؛ ليست بث صفقات Tick ولا ضمانًا لسعر تنفيذ لحظي.</p>
+      <h3>⚡ فرص أثناء الجلسة</h3>
+      <p className="muted small">تعتمد على شموع دقيقة واحدة من DataCedar؛ ليست بث صفقات Tick ولا ضمانًا لسعر تنفيذ لحظي.</p>
       {state === "loading" && <p className="muted">⏳ جارٍ جلب مرشحي المضاربة من السيرفر…</p>}
       {state === "fail" && (
         <p className="muted">⚠️ تعذر جلب مرشحي المضاربة — لا توجد توصيات مؤكدة حاليًا.</p>
@@ -68,7 +69,8 @@ export default function IntradayCard() {
                   <div className="metrics">
                     <div>آخر سعر: <b className="num">{x.p}</b></div>
                     <div style={{ color: "var(--green)" }}>زخم الجلسة: +{x.mom}%</div>
-                    <div>الحجم التراكمي/متوسط نفس وقت الجلسة: ×{x.vmul}</div>\n                    <div>VWAP: <span className="num">{x.vwap ?? "—"}</span> · اختراق أعلى أول 15 دقيقة: {x.openingRangeHigh ?? "—"}</div>
+                    <div>الحجم التراكمي/متوسط نفس وقت الجلسة: ×{x.vmul}</div>
+                    <div>VWAP: <span className="num">{x.vwap ?? "—"}</span> · اختراق أعلى أول 15 دقيقة: {x.openingRangeHigh ?? "—"}</div>
                     <div>🎯 هدف: {x.target}</div>
                     <div style={{ color: "var(--red)" }}>🛑 وقف: {x.stop}</div>
                   </div>
