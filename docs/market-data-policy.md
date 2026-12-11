@@ -13,7 +13,7 @@
 
 - The shared live relay is the only workflow that calls Mansa; the picks workflow consumes the published snapshot and must not make a second Mansa request.
 - The live relay is scheduled every 30 minutes during the configured EGX window. It requests two Mansa pages per cycle: approximately 24 calls/day and about 528 calls in a 22-session month. Blind retries were removed; HTTP status and available rate-limit/quota headers are logged.
-- OANOR is disabled by default. If explicitly enabled, requests are four index calls plus one quote request per missing-symbol batch of up to 20 symbols. With 22 missing symbols this is up to six calls per cycle, approximately 72/day and 1,584 per 22-session month. This is only an estimate; actual missing coverage and account quotas vary.
+- OANOR is disabled by default and requires both `OANOR_ENABLED=true` and `OANOR_MONTHLY_BUDGET_APPROVED=true`. If enabled, requests are four index calls plus one quote request per missing-symbol batch of up to 20 symbols. With 22 missing symbols this is up to six calls per cycle, approximately 72/day and 1,584 per 22-session month. The FAQ's 100-call/month free quota would not cover this cadence; do not approve it unless the account dashboard confirms at least this quota plus retry headroom.
 - OANOR's published pricing page and FAQ show inconsistent free quotas. Do not assume the larger quota. Review account usage and response headers before relying on a monthly budget.
 - On 429 or quota exhaustion, workflows must not retry indefinitely or substitute an old quote as a current quote.
 
