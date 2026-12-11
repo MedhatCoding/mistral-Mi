@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { fetchJSON, cachedJSON, timeAgoAr } from "@/lib/fetchJSON";
 import { RAW, BRANCHES } from "@/lib/repo";
 
-type Quote = { ticker: string; source?: string; price?: number; change_percent?: number | null; volume?: number | null; trade_date?: string | null; quote_timestamp?: string | null; timestamp?: string | null; updated_at?: string | null; last_trade_time?: string | null; _quoteTs?: number };
+type Quote = { ticker: string; source?: string; price?: number; change_percent?: number | null; volume?: number | null; trade_date?: string | null; quote_timestamp?: string | null; timestamp?: string | null; updated_at?: string | null; last_trade_time?: string | null; as_of?: string | null; datetime?: string | null; time?: string | number | null; _quoteTs?: number };
 type Live = { t: number; src?: string; quotes: Quote[] };
 
 const URL = RAW(BRANCHES.live, "live.json");
@@ -21,7 +21,7 @@ export default function LiveMoversCard() {
       if (!alive) return;
       const cairoToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
       const validForToday = (quotes: Quote[], defaultSource?: string) => quotes.map((q) => {
-        const rawTs = q.quote_timestamp || q.last_trade_time || q.updated_at || q.timestamp || "";
+        const rawTs = q.quote_timestamp || q.last_trade_time || q.as_of || q.updated_at || q.timestamp || q.datetime || q.time || "";
         const ts = /^\d+$/.test(String(rawTs)) ? (+rawTs < 1e12 ? +rawTs * 1000 : +rawTs) : Date.parse(String(rawTs));
         const age = (Date.now() - ts) / 60000;
         const source = (q.source || defaultSource || "").toLowerCase();
