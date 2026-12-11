@@ -41,3 +41,10 @@ A recommendation is not a guarantee or a probability of profit. Historical tests
 ## External provider acceptance gate
 
 EGXAPI must remain disabled until a real account key is tested against documented quote/trade/bar endpoints during EGX market hours, timestamps are compared against an independent trusted source for a representative set of liquid and illiquid symbols, all required symbols are covered, 429/quota behavior is handled, and the provider supplies acceptable data licensing/redistribution terms. A marketing claim of real-time delivery is not sufficient. DataCedar's free minute history is useful for research/backtesting but does not establish a live feed.
+
+
+## Backtest method and limits
+
+The recommendation generator runs a sequential walk-forward simulation on each displayed buy candidate. Each signal is calculated using data through that session only; entry is at the next session open; a same-day stop/target collision is resolved conservatively as a stop; positions for a ticker do not overlap; and the holding horizon is capped at 30 sessions.
+
+The displayed scenario currently assumes 15 bps commission per side and 10 bps slippage per side. These are transparent placeholders, not verified brokerage or EGX fee schedules. They must be replaced with the user's actual broker charges before interpreting net performance. The output reports sample count, win rate, average/total net return, profit factor and maximum drawdown. Small samples should not be treated as evidence of a reliable edge. The simulation does not model partial fills, liquidity/market impact, price limits, suspensions, corporate actions, or intraday execution paths; daily OHLC can only approximate stop/target order within a candle.
