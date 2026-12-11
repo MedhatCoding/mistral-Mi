@@ -7,9 +7,10 @@ import { RAW, BRANCHES } from "@/lib/repo";
 
 type Pick = {
   s: string; n: string; p: number; mom: number; vmul: number;
-  stop: number; target: number; gap: number; d?: string; sc?: number;
+  stop: number; target: number; d?: string; quoteTimestamp?: string;
+  barAgeMinutes?: number; vwap?: number | null; openingRangeHigh?: number;
 };
-type Intraday = { t: number; src?: string; eligible?: boolean; reason?: string; list: Pick[] };
+type Intraday = { t: number; src?: string; eligible?: boolean; reason?: string; dataType?: string; list: Pick[] };
 
 const URL = RAW(BRANCHES.picks, "intraday.json");
 
@@ -40,7 +41,7 @@ export default function IntradayCard() {
 
   return (
     <div className="card" style={{ borderColor: "rgba(255,180,84,.4)" }}>
-      <h3>⚡ فرص أثناء الجلسة</h3>
+      <h3>⚡ فرص أثناء الجلسة</h3>\n      <p className="muted small">تعتمد على شموع دقيقة واحدة من DataCedar؛ ليست بث صفقات Tick ولا ضمانًا لسعر تنفيذ لحظي.</p>
       {state === "loading" && <p className="muted">⏳ جارٍ جلب مرشحي المضاربة من السيرفر…</p>}
       {state === "fail" && (
         <p className="muted">⚠️ تعذر جلب مرشحي المضاربة — لا توجد توصيات مؤكدة حاليًا.</p>
@@ -67,11 +68,11 @@ export default function IntradayCard() {
                   <div className="metrics">
                     <div>آخر سعر: <b className="num">{x.p}</b></div>
                     <div style={{ color: "var(--green)" }}>زخم الجلسة: +{x.mom}%</div>
-                    <div>الحجم/المتوسط: ×{x.vmul}</div>
+                    <div>الحجم التراكمي/متوسط نفس وقت الجلسة: ×{x.vmul}</div>\n                    <div>VWAP: <span className="num">{x.vwap ?? "—"}</span> · اختراق أعلى أول 15 دقيقة: {x.openingRangeHigh ?? "—"}</div>
                     <div>🎯 هدف: {x.target}</div>
                     <div style={{ color: "var(--red)" }}>🛑 وقف: {x.stop}</div>
                   </div>
-                  <span className="muted small">عائد/مخاطرة 1:{rr} · فجوة {(x.gap > 0 ? "+" : "") + x.gap}% · جلسة {x.d || "—"}</span>
+                  <span className="muted small">عائد/مخاطرة 1:{rr} · جلسة {x.d || "—"} · عمر آخر شمعة {x.barAgeMinutes ?? "—"} دقيقة {x.quoteTimestamp ? "· " + timeAgoAr(Date.parse(x.quoteTimestamp)) : ""}</span>
                 </div>
               );
             })}
