@@ -74,7 +74,7 @@ jobs:
           for IX in EGX30 EGX70 EGX100 EGX33; do
           if curl -sS --retry 2 --max-time 20 -H "x-oanor-key: $OANOR_KEY" -o /tmp/ix.json "https://api.oanor.com/egx-api/v1/index?name=$IX" && jq -e ".data.value" /tmp/ix.json >/dev/null 2>&1; then
           echo "✅ $IX: $(jq -c "{value:.data.value,change_percent:.data.change_percent}" /tmp/ix.json)"
-          jq -c --arg nm "$IX" "{name:\$nm,data:{value:.data.value,change_percent:(.data.change_percent//null),open:.data.open,high:.data.high,low:.data.low,quote_timestamp:(.data.quote_timestamp//.data.as_of//.data.updated_at//.data.timestamp//null),trade_date:(.data.trade_date//.data.date//null),source:\"oanor\"}}" /tmp/ix.json >> /tmp/idxall.parts
+          jq -c --arg nm "$IX" "{name:\$nm,data:{value:.data.value,change_percent:(.data.change_percent//null),open:.data.open,high:.data.high,low:.data.low,timestamp_kind:(.data.timestamp_kind//(if (.data.quote_timestamp or .data.last_trade_time) then "trade_timestamp" else "provider_snapshot" end)),quote_timestamp:(.data.quote_timestamp//.data.as_of//.data.updated_at//.data.timestamp//null),trade_date:(.data.trade_date//.data.date//null),source:\"oanor\"}}" /tmp/ix.json >> /tmp/idxall.parts
           echo >> /tmp/idxall.parts
           else
           echo "⚠️ $IX مش متاح من oanor"
@@ -145,7 +145,7 @@ jobs:
           add.forEach(oq=>{
           const t=String(pick(oq,["ticker","symbol"])||"").toUpperCase();if(!t||have[t])return;
           const price=pick(oq,["price","last_price","close"]);
-          if(price>0){j.quotes.push({ticker:t,source:"oanor",name:(oq.name||null),price:price,change_percent:pick(oq,["change_percent","changePercent","change_percentage"]),volume:pick(oq,["volume","vol"]),open:pick(oq,["open"]),high:pick(oq,["high"]),low:pick(oq,["low"]),trade_date:pick(oq,["trade_date","date"]),quote_timestamp:pick(oq,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])});have[t]=1;added++}
+          if(price>0){j.quotes.push({ticker:t,source:"oanor",name:(oq.name||null),price:price,change_percent:pick(oq,["change_percent","changePercent","change_percentage"]),volume:pick(oq,["volume","vol"]),open:pick(oq,["open"]),high:pick(oq,["high"]),low:pick(oq,["low"]),trade_date:pick(oq,["trade_date","date"]),timestamp_kind:(pick(oq,["timestamp_kind"])||(pick(oq,["quote_timestamp","last_trade_time"])!=null?"trade_timestamp":"provider_snapshot")),quote_timestamp:pick(oq,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])});have[t]=1;added++}
           });
           fs.writeFileSync("live.json",JSON.stringify(j));
           console.log("🩻 oanor مكمل: اتضاف "+added+" سهم");
