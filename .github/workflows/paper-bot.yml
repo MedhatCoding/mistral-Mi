@@ -52,7 +52,10 @@ jobs:
           const idxSet = new Set(idx);
           const extra = [...new Set((boubyan.entries || []).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
           if (!idx.length || !extra.length) throw new Error("Trusted source lists are missing or empty");
-          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";\nconst SHARIA_EXTRA=" + JSON.stringify(extra) + ";\nconst SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];\n");
+          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";
+const SHARIA_EXTRA=" + JSON.stringify(extra) + ";
+const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
+");
           console.log("EGX33=" + idx.length + " · Boubyan-only=" + extra.length);
           NODE
           grep -q "function analyze" engine.js || { echo "❌ محرك التحليل غير مكتمل"; exit 1; }
@@ -112,7 +115,8 @@ jobs:
               const arr=raw.filter(function(c){return c&&c.c>0}).map(function(c){return {d:(c.d||null),o:(c.o!=null?c.o:c.c),h:(c.h!=null?c.h:c.c),l:(c.l!=null?c.l:c.c),c:c.c,v:(c.v||0)}});
               if(arr.length<60)return;
               const v=analyze(arr);if(!v||v.sc<2)return;
-              const price=Q[sym];\n              if(!(price>0))return;
+              const price=Q[sym];
+              if(!(price>0))return;
               cands.push({sym:sym,name:(NAMES[sym]||sym),price:price,t1:(v.t1||null),stop:(v.stop||null),sc:v.sc,rec:v.rec,stars:v.stars||0,src:"engine",vol:(arr[arr.length-1].v||0)});
             });
             const liq=cands.filter(function(r){return r.vol==null||r.price*r.vol>=1000000});
@@ -129,7 +133,8 @@ jobs:
             const gr=(xx.t1&&xx.price)?xx.t1/xx.price:1.08;
             const gs=(xx.stop&&xx.price)?xx.stop/xx.price:0.94;
             w.cash-=q*cur;
-            const target=cur*gr;const stop=cur*gs;\n            w.pos.push({s:xx.sym,q:q,b:cur,t:target,sl:stop,d:Date.now(),sc:xx.sc,n:xx.name,stars:xx.stars||0,pr:xx.rec||"—",pt:Date.now()});
+            const target=cur*gr;const stop=cur*gs;
+            w.pos.push({s:xx.sym,q:q,b:cur,t:target,sl:stop,d:Date.now(),sc:xx.sc,n:xx.name,stars:xx.stars||0,pr:xx.rec||"—",pt:Date.now()});
             held[xx.sym]=1;acted.push("📈 اشترى "+xx.sym+" — "+q+" سهم بـ"+cur.toFixed(2)+(xx.src==="picks"?" (توصية سيرفر)":" (محرك)")+(xx.rec?" · "+xx.rec:""));
           }
           w.day=today;
