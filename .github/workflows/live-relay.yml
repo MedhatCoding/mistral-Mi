@@ -37,8 +37,10 @@ jobs:
           exec > /tmp/relay.log 2>&1
           echo "== Live Relay v2.4 (Mansa + oanor idx) =="
           if [ -z "$MANSA_API_KEY" ]; then echo "⚠️ مفيش MANSA_API_KEY"; exit 1; fi
-          curl -sS --retry 2 --max-time 45 -w "%{http_code}" -o /tmp/mansa.json -H "Authorization: Bearer $MANSA_API_KEY" "https://mansaapi.com/api/v1/markets/exchanges/EGX/stocks?limit=200" > /tmp/mansa.code 2>/tmp/mansa.err || true
-          curl -sS --retry 2 --max-time 45 -w "%{http_code}" -o /tmp/mansa2.json -H "Authorization: Bearer $MANSA_API_KEY" "https://mansaapi.com/api/v1/markets/exchanges/EGX/stocks?limit=200&offset=200" > /tmp/mansa2.code 2>/tmp/mansa2.err || true
+          curl -sS --max-time 45 -D /tmp/mansa.headers -w "%{http_code}" -o /tmp/mansa.json -H "Authorization: Bearer $MANSA_API_KEY" "https://mansaapi.com/api/v1/markets/exchanges/EGX/stocks?limit=200" > /tmp/mansa.code 2>/tmp/mansa.err || true
+          curl -sS --max-time 45 -D /tmp/mansa2.headers -w "%{http_code}" -o /tmp/mansa2.json -H "Authorization: Bearer $MANSA_API_KEY" "https://mansaapi.com/api/v1/markets/exchanges/EGX/stocks?limit=200&offset=200" > /tmp/mansa2.code 2>/tmp/mansa2.err || true
+          echo "Mansa HTTP: page1=$(cat /tmp/mansa.code 2>/dev/null) page2=$(cat /tmp/mansa2.code 2>/dev/null)"
+          grep -iE "^(x-ratelimit|x-quota|retry-after):" /tmp/mansa.headers /tmp/mansa2.headers 2>/dev/null || echo "Mansa rate-limit headers not exposed"
           cat > mansa_live.js <<'MANSA_EOF'
           const fs=require("fs");
           const code=(fs.readFileSync("/tmp/mansa.code","utf8").trim()||"0");
