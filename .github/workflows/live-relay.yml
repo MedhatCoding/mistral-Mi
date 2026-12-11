@@ -55,7 +55,7 @@ jobs:
           const SYMS=[...new Set([...boubyan.entries.map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
           if(!SYMS.length)throw new Error("No published Sharia reference symbols loaded");
           if(!rows||!rows.length){console.log("❌ Mansa ما رجّعش أسعار (http="+code+")");process.exit(1)}
-          const quotes=rows.map(r=>{const t=String(pick(r,["ticker","symbol","canonical_symbol"])||"").toUpperCase();return {ticker:t,name:(r.name||null),price:pick(r,["price","last_price","current_price","close"]),change_percent:pick(r,["change_percentage","change_pct","changePercent"]),volume:pick(r,["volume","vol"]),open:pick(r,["open"]),high:pick(r,["high"]),low:pick(r,["low"]),trade_date:pick(r,["trade_date","date"]),quote_timestamp:pick(r,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])}}).filter(q=>q.ticker&&q.price>0&&SYMS.indexOf(q.ticker)>=0);
+          const quotes=rows.map(r=>{const t=String(pick(r,["ticker","symbol","canonical_symbol"])||"").toUpperCase();return {ticker:t,source:"mansa",name:(r.name||null),price:pick(r,["price","last_price","current_price","close"]),change_percent:pick(r,["change_percentage","change_pct","changePercent"]),volume:pick(r,["volume","vol"]),open:pick(r,["open"]),high:pick(r,["high"]),low:pick(r,["low"]),trade_date:pick(r,["trade_date","date"]),quote_timestamp:pick(r,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])}}).filter(q=>q.ticker&&q.price>0&&SYMS.indexOf(q.ticker)>=0);
           if(!quotes.length){console.log("❌ مفيش أي سهم من قائمة التطبيق في رد Mansa");process.exit(1)}
           /* 💡 Mansa change_pct = (price-open)/open — اتأكدنا من 38 سهم → نحسب الافتتاح الناقص منه */
           let dOpen=0;quotes.forEach(q=>{if(!(q.open>0)&&q.change_percent!=null&&q.price>0){q.open=Math.round(q.price/(1+q.change_percent/100)*100)/100;dOpen++}});
@@ -69,7 +69,7 @@ jobs:
           for IX in EGX30 EGX70 EGX100 EGX33; do
           if curl -sS --retry 2 --max-time 20 -H "x-oanor-key: $OANOR_KEY" -o /tmp/ix.json "https://api.oanor.com/egx-api/v1/index?name=$IX" && jq -e ".data.value" /tmp/ix.json >/dev/null 2>&1; then
           echo "✅ $IX: $(jq -c "{value:.data.value,change_percent:.data.change_percent}" /tmp/ix.json)"
-          jq -c --arg nm "$IX" "{name:\$nm,data:{value:.data.value,change_percent:(.data.change_percent//null),open:.data.open,high:.data.high,low:.data.low,quote_timestamp:(.data.quote_timestamp//.data.as_of//.data.updated_at//.data.timestamp//null),trade_date:(.data.trade_date//.data.date//null)}}" /tmp/ix.json >> /tmp/idxall.parts
+          jq -c --arg nm "$IX" "{name:\$nm,data:{value:.data.value,change_percent:(.data.change_percent//null),open:.data.open,high:.data.high,low:.data.low,quote_timestamp:(.data.quote_timestamp//.data.as_of//.data.updated_at//.data.timestamp//null),trade_date:(.data.trade_date//.data.date//null),source:"oanor"}}" /tmp/ix.json >> /tmp/idxall.parts
           echo >> /tmp/idxall.parts
           else
           echo "⚠️ $IX مش متاح من oanor"
@@ -140,7 +140,7 @@ jobs:
           add.forEach(oq=>{
           const t=String(pick(oq,["ticker","symbol"])||"").toUpperCase();if(!t||have[t])return;
           const price=pick(oq,["price","last_price","close"]);
-          if(price>0){j.quotes.push({ticker:t,name:(oq.name||null),price:price,change_percent:pick(oq,["change_percent","changePercent","change_percentage"]),volume:pick(oq,["volume","vol"]),open:pick(oq,["open"]),high:pick(oq,["high"]),low:pick(oq,["low"]),trade_date:pick(oq,["trade_date","date"]),quote_timestamp:pick(oq,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])});have[t]=1;added++}
+          if(price>0){j.quotes.push({ticker:t,source:"oanor",name:(oq.name||null),price:price,change_percent:pick(oq,["change_percent","changePercent","change_percentage"]),volume:pick(oq,["volume","vol"]),open:pick(oq,["open"]),high:pick(oq,["high"]),low:pick(oq,["low"]),trade_date:pick(oq,["trade_date","date"]),quote_timestamp:pick(oq,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])});have[t]=1;added++}
           });
           fs.writeFileSync("live.json",JSON.stringify(j));
           console.log("🩻 oanor مكمل: اتضاف "+added+" سهم");
