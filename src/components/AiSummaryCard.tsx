@@ -7,7 +7,7 @@ import { callAI } from "@/lib/ai";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON } from "@/lib/fetchJSON";
 
-type Picks = { time?: number; buys?: { sym?: string; rec?: string; price?: number }[]; sells?: { sym?: string; rec?: string; price?: number }[] };
+type Picks = { t?: number; historyAsOf?: string | null; dataStatus?: string; dataReason?: string; buys?: { s?: string; pr?: string; p?: number }[]; sells?: { s?: string; pr?: string; p?: number }[] };
 
 const MD = (t: string) => t.split("\n").map((l, i) => ({ line: l.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#{1,3} (.+)$/, "<b>$1</b>"), i }));
 
@@ -19,10 +19,10 @@ export default function AiSummaryCard() {
     setState("جارٍ إعداد ملخص اليوم…");
     try {
       const picks = await fetchJSON<Picks>(RAW(BRANCHES.picks, "picks.json"));
-      const lite = (x: any) => ({ s: x.sym, rec: x.rec, price: x.price });
-      const txt = await callAI(
+      const lite = (x: any) => ({ ticker: x.s, recommendation: x.pr, price: x.p });
+      if (!picks || picks.dataStatus === "stale_history" || !picks.historyAsOf) throw new Error(picks?.dataReason || "لا توجد توصيات صالحة بسبب عدم حداثة التاريخ.");\n      const txt = await callAI(
         "أنت محلل أسهم محترف متخصص في البورصة المصرية وكل اقتراحاتك للأسهم المتوافقة مع الشريعة فقط.",
-        "اكتب ملخصًا موجزًا (150 كلمة كحد أقصى) لفرص اليوم في البورصة المصرية من نتائج الفحص التالية: اذكر أقوى فرصتين شراء مع السبب، وأهم تحذير، ونصيحة إدارة مخاطر واحدة:\nفرص شراء:\n" + JSON.stringify((picks && picks.buys || []).slice(0, 8).map(lite), null, 1) + "\nتحذيرات بيع:\n" + JSON.stringify((picks && picks.sells || []).slice(0, 5).map(lite), null, 1) + "\nاختم بتنبيه أن هذا ليس نصيحة استثمارية."
+        "اكتب ملخصًا موجزًا (150 كلمة كحد أقصى) لفرص اليوم في البورصة المصرية من نتائج الفحص التالية: اذكر أقوى فرصتين شراء مع السبب، وأهم تحذير، ونصيحة إدارة مخاطر واحدة:\nفرص شراء:\n" + JSON.stringify((picks.buys || []).slice(0, 8).map(lite), null, 1) + "\nتحذيرات بيع:\n" + JSON.stringify((picks.sells || []).slice(0, 5).map(lite), null, 1) + "\nاختم بتنبيه أن هذا ليس نصيحة استثمارية."
       );
       setText(txt); setState("");
     } catch (e: any) {
