@@ -7,6 +7,9 @@ on:
   schedule:
     - cron: "*/30 7-12 * * 0-4"   # كل 30 دقيقة أثناء جلسة EGX (10ص-2:30م بتوقيت القاهرة شتاءً وصيفًا)، الأحد-الخميس
   workflow_dispatch: {}
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths: [".github/workflows/paper-bot.yml"]
 
 permissions:
   actions: write
