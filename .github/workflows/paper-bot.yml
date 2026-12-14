@@ -52,10 +52,11 @@ jobs:
           const idxSet = new Set(idx);
           const extra = [...new Set((boubyan.entries || []).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
           if (!idx.length || !extra.length) throw new Error("Trusted source lists are missing or empty");
-          fs.writeFileSync("sharia.js", "const SHARIA_IDX=" + JSON.stringify(idx) + ";
-const SHARIA_EXTRA=" + JSON.stringify(extra) + ";
-const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
-");
+          fs.writeFileSync("sharia.js", [
+  "const SHARIA_IDX=" + JSON.stringify(idx) + ";",
+  "const SHARIA_EXTRA=" + JSON.stringify(extra) + ";",
+  "const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];"
+].join("\\n") + "\\n");
           console.log("EGX33=" + idx.length + " · Boubyan-only=" + extra.length);
           NODE
           grep -q "function analyze" engine.js || { echo "❌ محرك التحليل غير مكتمل"; exit 1; }
