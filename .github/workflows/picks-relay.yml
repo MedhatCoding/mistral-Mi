@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "8,23,38,53 7-12 * * 0-4" # كل 15 دقيقة أثناء الجلسة (مش دقيقة 0 — GitHub بيأسقطها)
   push:
-    branches: [main]
+    branches: [main, sharia-financial-extraction-v2]
     paths: [".github/workflows/picks-relay.yml"]
   workflow_dispatch: {}
 permissions:
