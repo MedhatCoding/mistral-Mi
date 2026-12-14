@@ -27,7 +27,7 @@ jobs:
         run: |
           set -uo pipefail
           curl -fsSL --retry 2 --max-time 60 -o hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json" && echo "✅ hist.json ($(wc -c < hist.json) بايت)" || { echo "❌ hist.json مش متاحة"; exit 1; }
-          curl -fsSL --retry 2 --max-time 30 -o live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json" && echo "✅ live.json" || echo "⚠️ live.json مش متاحة — هنحسب على الإغلاقات"
+          curl -fsSL --retry 2 --max-time 30 -o live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json" && echo "✅ live.json" || { echo "⚠️ live.json مش متاحة — هنحسب على الإغلاقات"; printf '%s\n' '{"quotes":[],"src":"unavailable"}' > live.json; }
       - name: التحقق من لقطة الأسعار المشتركة دون استدعاء API إضافي
         shell: bash
         run: |
@@ -146,7 +146,7 @@ const SHARIA=[...new Set([...SHARIA_IDX,...SHARIA_EXTRA])];
       - name: نشر التوصيات على فرع picks مع الحفاظ على intraday.json
         shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           [ -f picks.json ] || { echo "❌ picks.json مش موجود"; exit 1; }
