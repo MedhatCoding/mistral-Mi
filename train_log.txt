@@ -1,59 +1,59 @@
-start 2026-12-07T00:25:56.839389+00:00
-ACGC samples: 1130
-ETEL samples: 1130
-OCDI samples: 1130
-PHDC samples: 1130
-SKPC samples: 1130
-TMGH samples: 1130
-ETRS samples: 1130
-IFAP samples: 1130
-LCSW samples: 1130
-MASR samples: 1130
-MPCO samples: 1130
-ORWE samples: 1130
-SAUD samples: 1130
-MCQE samples: 1130
-AMOC samples: 1130
-EGAS samples: 1131
-FAIT samples: 1130
-ATQA samples: 1130
-CIRA samples: 1130
-EGAL samples: 1130
-FAITA samples: 1130
-JUFO samples: 1130
-ORHD samples: 1130
-ADIB samples: 1132
-ARCC samples: 1130
-ORAS samples: 1132
-EFID samples: 1130
-OLFI samples: 1130
-MTIE samples: 1132
-RACC samples: 1130
-ICFC samples: 1130
-ISPH samples: 1130
-RMDA samples: 1130
-EFIH samples: 1132
+start 2026-12-14T08:04:15.638536+00:00
+ACGC samples: 1129
+ETEL samples: 1129
+OCDI samples: 1129
+PHDC samples: 1129
+SKPC samples: 1129
+TMGH samples: 1129
+ETRS samples: 1129
+IFAP samples: 1129
+LCSW samples: 1129
+MASR samples: 1129
+MPCO samples: 1129
+ORWE samples: 1129
+SAUD samples: 1129
+MCQE samples: 1129
+AMOC samples: 1129
+EGAS samples: 1130
+FAIT samples: 1129
+ATQA samples: 1129
+CIRA samples: 1129
+EGAL samples: 1129
+FAITA samples: 1129
+JUFO samples: 1129
+ORHD samples: 1129
+ADIB samples: 1131
+ARCC samples: 1129
+ORAS samples: 1131
+EFID samples: 1129
+OLFI samples: 1129
+MTIE samples: 1131
+RACC samples: 1129
+ICFC samples: 1129
+ISPH samples: 1129
+RMDA samples: 1129
+EFIH samples: 1131
 GOUR fetch failed: <HTTPError 404: 'Not Found'>
 GOUR samples: 0
-CLHO samples: 1130
-ABUK samples: 1130
-SWDY samples: 1130
-MFPC samples: 1130
-FWRY samples: 1130
-POUL samples: 1130
-EGCH samples: 1130
-EGTS samples: 1130
-ELKA samples: 1130
-EMFD samples: 1130
+CLHO samples: 1129
+ABUK samples: 1129
+SWDY samples: 1129
+MFPC samples: 1129
+FWRY samples: 1129
+POUL samples: 1129
+EGCH samples: 1129
+EGTS samples: 1129
+ELKA samples: 1129
+EMFD samples: 1129
 TAQA fetch failed: <HTTPError 404: 'Not Found'>
 TAQA samples: 0
 MNHD fetch failed: <HTTPError 404: 'Not Found'>
 MNHD samples: 0
-total: 49720 (relative-median label, kept 49720/49729) symbols: 44 span: 2022-03-01 -> 2026-11-04
-walk-forward fold 1: auc=0.498 train_n=9944 test_n=9944
-walk-forward fold 2: auc=0.536 train_n=19888 test_n=9944
-walk-forward fold 3: auc=0.525 train_n=29832 test_n=9944
-walk-forward fold 4: auc=0.534 train_n=39776 test_n=9944
-walk-forward mean auc: 0.523
-platt calibration: {"a": 0.412, "b": -0.0499}
-model v8 written - trees: 14 nodes: 854 acc: 51.3 auc: 0.528 wf_auc: 0.523 platt: {"a": 0.412, "b": -0.0499} cal buckets: 2
+total: 49676 (relative-median label, kept 49676/49685) symbols: 44 span: 2022-03-09 -> 2026-11-11
+walk-forward fold 1: auc=0.502 train_n=9935 test_n=9935
+walk-forward fold 2: auc=0.535 train_n=19870 test_n=9935
+walk-forward fold 3: auc=0.522 train_n=29805 test_n=9935
+walk-forward fold 4: auc=0.521 train_n=39740 test_n=9935
+walk-forward mean auc: 0.52
+platt calibration: {"a": 0.2856, "b": -0.0617}
+model v8 written - trees: 17 nodes: 1037 acc: 50.7 auc: 0.511 wf_auc: 0.52 platt: {"a": 0.2856, "b": -0.0617} cal buckets: 2
