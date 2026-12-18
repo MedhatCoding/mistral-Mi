@@ -5,24 +5,24 @@ const { normalizeQuote, validateQuote, parseTimestamp, buildLiveSnapshot, isEgyp
 const now = Date.parse("2026-12-10T10:30:00+02:00");
 const fresh = normalizeQuote({
   ticker: "COMI", price: 125, trade_date: "2026-12-10",
-  timestamp: "2026-12-10T10:15:00+02:00", volume: 1000
+  quote_timestamp: "2026-12-10T10:15:00+02:00", volume: 1000
 }, "oanor", now);
 assert.equal(fresh.quoteTimestamp, "2026-12-10T08:15:00.000Z");
 assert.equal(validateQuote(fresh, now).valid, true);
 assert.equal(validateQuote(fresh, now).freshness, "delayed");
-assert.equal(fresh.timestampKind, "provider_snapshot");
-const exactStamp = normalizeQuote({ ticker: "COMI", price: 125, trade_date: "2026-12-10", quote_timestamp: "2026-12-10T10:20:00+02:00" }, "oanor", now);
+assert.equal(fresh.timestampKind, "trade_timestamp");
+const exactStamp = normalizeQuote({ ticker: "COMI", price: 125, trade_date: "2026-12-10", quote_quote_timestamp: "2026-12-10T10:20:00+02:00" }, "oanor", now);
 assert.equal(exactStamp.timestampKind, "trade_timestamp");
 
 const missingTime = normalizeQuote({ ticker: "COMI", price: 125, trade_date: "2026-12-10" }, "mansa", now);
 assert.equal(validateQuote(missingTime, now).reason, "source_timestamp_missing");
 const snapshot = normalizeQuote({ ticker: "COMI", price: 125, trade_date: "2026-12-10", updated_at: "2026-12-10T10:15:00+02:00" }, "mansa", now);
 assert.equal(snapshot.timestampKind, "provider_snapshot");
-assert.equal(validateQuote(snapshot, now).valid, true);
+assert.equal(validateQuote(snapshot, now).reason, "provider_snapshot_is_not_per_security_trade_time");
 
 const stale = normalizeQuote({
   ticker: "COMI", price: 125, trade_date: "2026-12-10",
-  timestamp: "2026-12-10T09:00:00+02:00"
+  quote_timestamp: "2026-12-10T09:00:00+02:00"
 }, "oanor", now);
 assert.equal(validateQuote(stale, now).reason, "quote_too_old");
 
