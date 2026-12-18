@@ -1,9 +1,6 @@
 == Live Relay v2.4 (Mansa + oanor idx) ==
-✅ Mansa: 54 سهم (من 232) + اتحسب افتتاح 4 سهم → live.json
-⚠️ EGX30 مش متاح من oanor
-⚠️ EGX70 مش متاح من oanor
-⚠️ EGX100 مش متاح من oanor
-⚠️ EGX33 مش متاح من oanor
-✅ idx=none · idxA keys: 
-🩻 محتاجين مكمل oanor لـ 1 سهم: MNHD
-🩻 oanor مكمل: اتضاف 0 سهم
+Mansa HTTP: page1=200 page2=200
+Mansa rate-limit headers not exposed
+✅ Mansa: 99 سهم (من 232) + اتحسب افتتاح 11 سهم → live.json
+⏸️ OANOR متوقف افتراضيًا لحماية الحصة الشهرية؛ لا تفعّله إلا بعد مراجعة الحصة وتعيين OANOR_MONTHLY_BUDGET_APPROVED=true
+⏸️ OANOR مكمل الأسعار متوقف في التشغيل المجدول؛ لا يُستدعى إلا يدويًا مع تفعيل OANOR_ENABLED=true و OANOR_MONTHLY_BUDGET_APPROVED=true بعد مراجعة الحصة
