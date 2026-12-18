@@ -53,7 +53,7 @@ jobs:
           const egx33 = JSON.parse(fs.readFileSync("public/data/egx33-constituents.json", "utf8"));
           const idx = [...new Set((egx33.constituents || []).map(x => x.ticker).filter(Boolean))];
           const idxSet = new Set(idx);
-          const extra = [...new Set((boubyan.entries || []).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
+          const extra = [...new Set((boubyan.entries || []).filter(x => x.operatesAccordingToShariahProvisions === true).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
           if (!idx.length || !extra.length) throw new Error("Trusted source lists are missing or empty");
           fs.writeFileSync("sharia.js", [
             "const SHARIA_IDX=" + JSON.stringify(idx) + ";",
