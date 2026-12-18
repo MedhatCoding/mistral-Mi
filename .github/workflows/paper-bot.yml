@@ -28,16 +28,23 @@ jobs:
       - uses: actions/checkout@v4
       - name: تنزيل البيانات وحالة المحفظة
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin live
-          git show FETCH_HEAD:live.json > live.json || echo "⚠️ live.json مش متاحة"
-          git fetch --no-tags --depth=1 origin hist
-          git show FETCH_HEAD:hist.json > hist.json || { echo "❌ hist.json مش متاحة — البوت مش هينفع"; exit 1; }
-          git fetch --no-tags --depth=1 origin paper
-          git show FETCH_HEAD:paper.json > paper.json || echo '{"cash":100000,"start":100000,"pos":[],"hist":[],"curve":[],"day":""}' > paper.json
-          git fetch --no-tags --depth=1 origin picks
-          git show FETCH_HEAD:picks.json > picks.json || echo '{}' > picks.json
+          fetch_branch_file() {
+            local branch_name="$1"
+            local file_name="$2"
+            curl -fsSL --retry 2 --max-time 45 \
+              -H "Accept: application/vnd.github.raw+json" \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/$file_name?ref=$branch_name" \
+              -o "$file_name"
+          }
+          fetch_branch_file live live.json || echo "⚠️ live.json مش متاحة"
+          fetch_branch_file hist hist.json || { echo "❌ hist.json مش متاحة — البوت مش هينفع"; exit 1; }
+          fetch_branch_file paper paper.json || echo '{"cash":100000,"start":100000,"pos":[],"hist":[],"curve":[],"day":""}' > paper.json
+          fetch_branch_file picks picks.json || echo '{}' > picks.json
       - name: تجهيز محرك التحليل وقوائم المراجع المنشورة
         shell: bash
         run: |
