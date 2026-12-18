@@ -30,10 +30,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL --retry 2 --max-time 30 -o live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json" || echo "⚠️ live.json مش متاحة"
-          curl -fsSL --retry 2 --max-time 60 -o hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json"             || { echo "❌ hist.json مش متاحة — البوت مش هينفع"; exit 1; }
-          curl -fsSL --retry 2 --max-time 30 -o paper.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/paper/paper.json"             || echo '{"cash":100000,"start":100000,"pos":[],"hist":[],"curve":[],"day":""}' > paper.json
-          curl -fsSL --retry 2 --max-time 30 -o picks.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/picks/picks.json"             || echo '{}' > picks.json
+          curl -fsSL --retry 2 --max-time 30 -o live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json?v=$(date +%s)" || echo "⚠️ live.json مش متاحة"
+          curl -fsSL --retry 2 --max-time 60 -o hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json?v=$(date +%s)"             || { echo "❌ hist.json مش متاحة — البوت مش هينفع"; exit 1; }
+          curl -fsSL --retry 2 --max-time 30 -o paper.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/paper/paper.json?v=$(date +%s)"             || echo '{"cash":100000,"start":100000,"pos":[],"hist":[],"curve":[],"day":""}' > paper.json
+          curl -fsSL --retry 2 --max-time 30 -o picks.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/picks/picks.json?v=$(date +%s)"             || echo '{}' > picks.json
       - name: تجهيز محرك التحليل وقوائم المراجع المنشورة
         shell: bash
         run: |
