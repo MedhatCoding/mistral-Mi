@@ -1,0 +1,17 @@
+{
+  "source": "datacedar",
+  "mode": "daily_historical_raw_separate_dataset",
+  "startedAt": "2026-12-18T20:39:13.179Z",
+  "directorySymbols": 261,
+  "universeSymbols": 120,
+  "requested": 0,
+  "matched": 0,
+  "matchedSample": [],
+  "notListed": 120,
+  "updated": 0,
+  "noData": 0,
+  "failed": 0,
+  "barsMerged": 0,
+  "errors": [],
+  "finishedAt": "2026-12-18T20:39:13.465Z"
+}
