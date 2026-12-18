@@ -39,7 +39,11 @@ jobs:
             echo "مرجع التاريخ: $(wc -w <<< "$SYMS") سهمًا من EGX33 + شركات بوبيان المعلّمة متوافقة"
             IFS=' ' read -ra A <<< "$SYMS"
             echo "== تحميل الوضع الحالي =="
-            curl -sS --max-time 25 -o /tmp/hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json?v=$(date +%s)" || true
+            if git fetch --no-tags --depth=1 origin hist && git show FETCH_HEAD:hist.json > /tmp/hist.json; then
+              echo "   تم تحميل أحدث hist.json مباشرة من فرع hist"
+            else
+              echo '{"t":0,"stocks":{}}' > /tmp/hist.json
+            fi
             if ! jq -e '.stocks' /tmp/hist.json >/dev/null 2>&1; then
               echo '{"t":0,"stocks":{}}' > /tmp/hist.json
               echo "   (مفيش hist.json قديم — بنبدأ من الصفر)"
@@ -118,7 +122,7 @@ jobs:
             fi
 
             echo "== المرحلة 3: دمج شمعة الجلسة من لقطة الأسعار — اعتماد تاريخ كل سهم لا وقت تنزيل الملف =="
-            curl -sS --max-time 25 -o /tmp/live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json?v=$(date +%s)" || true
+            git fetch --no-tags --depth=1 origin live && git show FETCH_HEAD:live.json > /tmp/live.json || true
             if jq -e '.quotes | type=="array"' /tmp/live.json >/dev/null 2>&1; then
               MERGED=0
               SKIPPED=0
