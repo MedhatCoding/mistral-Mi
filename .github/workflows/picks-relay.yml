@@ -1,3 +1,4 @@
+# EOD recommendations are rebuilt after the trusted-universe history relay refresh.
 # 🛰️ mistral-Mi — ريليه توصيات السيرفر: الماسح الذكي نفسه شغال على GitHub Actions
 # كل ١٥ دقيقة أثناء جلسة القاهرة، ينشر picks.json على فرع picks — الموقع بيعرضها مباشرة من غير فحص على الجهاز
 name: ريليه توصيات السيرفر
