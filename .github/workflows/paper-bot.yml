@@ -173,7 +173,8 @@ jobs:
           }
           w.t=Date.now();w.quoteMode=liveFresh?'periodic_or_delayed_not_realtime':'no_verified_quote';w.quoteSources=Object.keys(quoteSources);w.quoteTimestamp=latestQuoteTs==null?null:new Date(latestQuoteTs).toISOString();w.simulationNotice='محاكاة ورقية فقط. لا تُفتح صفقات من توصيات الإغلاق، ولا تُقيّم المراكز بسعر الدخول عند غياب سعر حديث موثّق.';
           fs.writeFileSync('paper.json',JSON.stringify(w));
-          console.log('🛰️ المحفظة: '+val.toFixed(0)+' ج.م · رصيد '+w.cash.toFixed(0)+' · مراكز '+w.pos.length+' · صفقات مقفولة '+w.hist.length+(acted.length?' · حركة النهاردة: '+acted.join(' | '):' — مفيش حركة جديدة'));
+          const valDisplay=Number.isFinite(w.val)?w.val.toFixed(0):'غير متاح';
+          console.log('🛰️ المحفظة: '+valDisplay+' ج.م · رصيد '+w.cash.toFixed(0)+' · مراكز '+w.pos.length+' · صفقات مقفولة '+w.hist.length+(acted.length?' · حركة النهاردة: '+acted.join(' | '):' — مفيش حركة جديدة'));
           BOT_EOF
           cat engine.js names.js sharia.js bot_body.js > bot.js
           node bot.js
