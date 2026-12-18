@@ -138,7 +138,7 @@ jobs:
             if(withBt)o.bt=btOne(r);
             return o;
           };
-          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,freshQuoteCount:Object.keys(Q).length,historyCoverage:{eligibleSymbols:res.length,staleSymbols:staleSymbolCount,shortHistorySymbols:shortHistoryCount},buys:buys.map(function(r){return mk(r,true,'end_of_day')}),sells:sells.map(function(r){return mk(r,false,'end_of_day_warning')}),swingBuys:swingBuys.map(function(r){return mk(r,true,'swing')}),swingSells:swingSells.map(function(r){return mk(r,false,'swing_warning')})}));
+          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,intradayEnabled:false,intraday:[],intradayStatus:'disabled_no_verified_live_feed',freshQuoteCount:Object.keys(Q).length,historyCoverage:{eligibleSymbols:res.length,staleSymbols:staleSymbolCount,shortHistorySymbols:shortHistoryCount},buys:buys.map(function(r){return mk(r,true,'end_of_day')}),sells:sells.map(function(r){return mk(r,false,'end_of_day_warning')}),swingBuys:swingBuys.map(function(r){return mk(r,true,'swing')}),swingSells:swingSells.map(function(r){return mk(r,false,'swing_warning')})}));
           console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير · تاريخي صالح '+res.length+' سهم · مستبعد قديم '+staleSymbolCount+' · تاريخ أقل من 60 جلسة '+shortHistoryCount+' · شريعة '+res.filter(function(r){return r.sh}).length);
           PICKS_EOF
           cat engine.js names.js sharia.js picks_body.js > picks.js
