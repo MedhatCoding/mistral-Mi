@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { NAMES, SECTORS } from "@/lib/names";
-import { SHARIA } from "@/lib/engine";
+import { useShariaReferences } from "@/lib/useShariaReferences";
 
 type Entry = { t: number; sym: string; act: string; why: string };
 
@@ -12,12 +12,14 @@ const jrGet = (): Entry[] => { try { return JSON.parse(localStorage.getItem("egx
 const jrSet = (a: Entry[]) => { try { localStorage.setItem("egx_journal", JSON.stringify(a)) } catch {} };
 
 export default function JournalCard() {
+  const { shariaTickers } = useShariaReferences();
   const [list, setList] = useState<Entry[]>([]);
   const [sym, setSym] = useState("");
   const [act, setAct] = useState("شراء");
   const [why, setWhy] = useState("");
 
-  useEffect(() => { setList(jrGet()); if (!sym) setSym(SHARIA[0] || ""); }, []);
+  useEffect(() => { setList(jrGet()); }, []);
+  useEffect(() => { if (!sym && shariaTickers.length) setSym(shariaTickers[0]); }, [sym, shariaTickers]);
 
   const add = () => {
     if (!why.trim()) return;
@@ -26,7 +28,7 @@ export default function JournalCard() {
   };
   const del = (t: number) => { const a = jrGet().filter(e => e.t !== t); jrSet(a); setList(a) };
 
-  const syms = [...new Set([...SHARIA, ...Object.keys(SECTORS)])].sort();
+  const syms = [...new Set([...shariaTickers, ...Object.keys(SECTORS)])].sort();
 
   return (
     <div className="card">

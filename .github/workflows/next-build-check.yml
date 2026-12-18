@@ -1,0 +1,60 @@
+name: Next.js build check
+# Validate timestamped quote handling, recommendation engines, and embedded workflow scripts.
+# Re-run after quote-source and paper-simulation hardening.
+on:
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - ".github/workflows/live-relay.yml"
+      - ".github/workflows/datacedar-intraday.yml"
+      - ".github/workflows/intraday-picks-relay.yml"
+      - ".github/workflows/picks-relay.yml"
+      - ".github/workflows/paper-bot.yml"
+      - "public/data/egx33-constituents.json"
+      - "public/data/egx-listed-stocks.json"
+      - "public/data/boubyan-sharia-universe.json"
+      - "package.json"
+      - "next.config.ts"
+      - "tsconfig.json"
+      - ".github/workflows/next-build-check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - ".github/workflows/live-relay.yml"
+      - ".github/workflows/picks-relay.yml"
+      - ".github/workflows/paper-bot.yml"
+      - "public/data/egx33-constituents.json"
+      - "public/data/boubyan-sharia-universe.json"
+      - "package.json"
+      - "next.config.ts"
+      - "tsconfig.json"
+      - ".github/workflows/next-build-check.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run data validation tests
+        run: |
+          node scripts/market-data.test.js
+          node scripts/recommendation-types.test.js
+          node scripts/check-workflow-js.js
+          node scripts/walk-forward-backtest.test.js
+          node scripts/intraday-signals.test.js
+          node --check scripts/datacedar-sync.js
+          node --check scripts/datacedar-intraday.js
+          node --check scripts/publish-intraday.js
+      - name: Build Next.js application
+        run: npm run build

@@ -1,0 +1,30 @@
+name: Diagnose official EGX financial PDF links
+on:
+  workflow_dispatch:
+  push:
+    branches: [sharia-financial-extraction-v2]
+    paths:
+      - "scripts/diagnose-egx-pdf-links.py"
+      - ".github/workflows/diagnose-egx-pdf-links.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Playwright Chromium
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Probe official EGX PDF attachment URLs
+        run: python3 scripts/diagnose-egx-pdf-links.py > egx-pdf-link-diagnostic.json
+      - name: Upload PDF link diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-egx-pdf-link-diagnostic
+          path: egx-pdf-link-diagnostic.json
+          if-no-files-found: warn
+          retention-days: 14

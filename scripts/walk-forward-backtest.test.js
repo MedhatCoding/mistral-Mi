@@ -1,0 +1,13 @@
+"use strict";
+const assert = require("node:assert/strict");
+const { runWalkForwardBacktest } = require("./walk-forward-backtest");
+const candles = Array.from({ length: 100 }, (_, i) => ({ d: new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10), o:100+i*.1, h:101+i*.1, l:99+i*.1, c:100+i*.1, v:1000 }));
+const analyze = rows => ({ sc:2, rec:"شراء", stop:rows.at(-1).c*.95, t1:rows.at(-1).c*1.04 });
+const r = runWalkForwardBacktest(candles, analyze, { minTrainingSessions:60, maxHoldingSessions:3, feeBpsPerSide:10, slippageBpsPerSide:5 });
+assert.ok(r.sampleCount > 0);
+assert.equal(r.method,"sequential_walk_forward_next_open_stop_first");
+assert.equal(r.feeBpsPerSide,10);
+assert.equal(r.slippageBpsPerSide,5);
+assert.ok(r.trades.every(t=>Number.isFinite(t.netReturn)));
+assert.ok(r.maxDrawdownPct>=0);
+console.log("walk-forward backtest tests: 6 assertions passed");

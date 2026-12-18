@@ -4,7 +4,8 @@
 
 import { useEffect, useState } from "react";
 import { engineCert } from "@/lib/quant";
-import { analyze, SHARIA } from "@/lib/engine";
+import { analyze } from "@/lib/engine";
+import { useShariaReferences } from "@/lib/useShariaReferences";
 import { NAMES } from "@/lib/names";
 import { RAW, BRANCHES } from "@/lib/repo";
 import { fetchJSON } from "@/lib/fetchJSON";
@@ -15,6 +16,7 @@ type Hist = { stocks?: Record<string, Candle[]> };
 const sign = (x: number | null) => x == null ? "—" : (x >= 0 ? "+" : "") + x.toFixed(1) + "%";
 
 export default function EngineCertCard() {
+  const { shariaSet } = useShariaReferences();
   const [res, setRes] = useState<any>(null);
   const [state, setState] = useState("");
 
@@ -22,15 +24,15 @@ export default function EngineCertCard() {
     setState("جارٍ محاكمة المحرك على السنة كاملة… (ثواني)");
     const h = await fetchJSON<Hist>(RAW(BRANCHES.hist, "hist.json"), 30000);
     const C: Record<string, number[]> = {};
-    Object.keys((h && h.stocks) || {}).forEach(s => { if (!SHARIA.includes(s)) return; const c = ((h as any).stocks[s] || []).filter((x: Candle) => x && x.c > 0).map((x: Candle) => x.c); if (c.length >= 96) C[s] = c });
+    Object.keys((h && h.stocks) || {}).forEach(s => { if (!shariaSet.has(s)) return; const c = ((h as any).stocks[s] || []).filter((x: Candle) => x && x.c > 0).map((x: Candle) => x.c); if (c.length >= 96) C[s] = c });
     setTimeout(() => { setRes(engineCert(C, analyze)); setState("") }, 50);
   };
-  useEffect(() => { run(); }, []);
+  useEffect(() => { run(); }, [shariaSet]);
 
   return (
     <div className="card">
       <div className="row-between">
-        <h3>🏛️ شهادة المحرك — توصياته متجربة على سنة تاريخية</h3>
+        <h3>🏛️ اختبار المحرك — أسهم أحد المرجعين على سنة تاريخية</h3>
         <button className="btn mini" onClick={run}>🔄 إعادة الحساب</button>
       </div>
       {state && <p className="small muted" style={{ marginTop: 6 }}>{state}</p>}
@@ -48,7 +50,7 @@ export default function EngineCertCard() {
             <span>عناصر السهم العادي: <b>{sign(res.avgFwd)}</b></span>
           </div>
           <p className="small muted" style={{ marginTop: 10, lineHeight: 1.8 }}>
-            محاكاة صادقة: نفس محرك التوصيات اتشغل على إغلاقات آخر سنة لأسهم الشريعة، نقطة تقييم كل أسبوع، أفق 15 جلسة،
+            محاكاة صادقة: نفس محرك التوصيات اتشغل على إغلاقات آخر سنة لالأسهم المدرجة في أحد المرجعين، نقطة تقييم كل أسبوع، أفق 15 جلسة،
             بوقف 2×ATR وهدف 3×ATR — والمقارنة نسبية ضد وسيط كل السوق (يعني الصعود العام مبيحسبش للمحرك).
           </p>
         </div>
