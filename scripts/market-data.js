@@ -75,6 +75,9 @@ function validateQuote(quote, now = Date.now()) {
   }
   const ts = parseTimestamp(quote.quoteTimestamp);
   if (!ts) return { valid: false, reason: "source_timestamp_missing", freshness: "unverified" };
+  if (!["trade_timestamp", "quote_timestamp"].includes(String(quote.timestampKind || "").toLowerCase())) {
+    return { valid: false, reason: "provider_snapshot_is_not_per_security_trade_time", freshness: "unverified" };
+  }
   const ageMinutes = (now - ts) / 60000;
   if (ageMinutes < -2) return { valid: false, reason: "source_timestamp_in_future", freshness: "invalid" };
   if (ageMinutes > rule.maxQuoteAgeMinutes) return { valid: false, reason: "quote_too_old", freshness: "stale", ageMinutes };
