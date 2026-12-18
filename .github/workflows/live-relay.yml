@@ -187,8 +187,8 @@ jobs:
           git push -q origin live
           echo "✅ اتنشر على فرع live مع الحفاظ على الملفات الأخرى"
           if [ ! -f live.json ]; then exit 1; fi
-      - name: 🔁 تحديث لقطة الأسعار كل 15 دقيقة أثناء جلسة EGX على فرع الإصلاح
-        if: github.ref == 'refs/heads/sharia-financial-extraction-v2'
+      - name: 🔁 تحديث لقطة الأسعار كل 15 دقيقة أثناء جلسة EGX على main
+        if: github.ref == 'refs/heads/main'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -202,8 +202,8 @@ jobs:
               sleep "$WAIT"
               D2=$(date -u +%u); H2=$(date -u +%H)
               if { [ "$D2" -ge 7 ] || [ "$D2" -le 4 ]; } && [ "${H2#0}" -ge 7 ] && [ "${H2#0}" -lt 13 ]; then
-                curl -fsSL -X POST -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/live-relay.yml/dispatches" -d '{"ref":"sharia-financial-extraction-v2"}'
-                echo "✅ تم إطلاق دورة الأسعار التالية على فرع الإصلاح"
+                curl -fsSL -X POST -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/live-relay.yml/dispatches" -d '{"ref":"main"}'
+                echo "✅ تم إطلاق دورة الأسعار التالية على main"
               else
                 echo "انتهت جلسة EGX — إيقاف السلسلة"
               fi
