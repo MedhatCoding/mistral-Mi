@@ -27,8 +27,11 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          curl -fsSL --retry 2 --max-time 60 -o hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json?v=$(date +%s)" && echo "✅ hist.json ($(wc -c < hist.json) بايت)" || { echo "❌ hist.json مش متاحة"; exit 1; }
-          curl -fsSL --retry 2 --max-time 30 -o live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json?v=$(date +%s)" && echo "✅ live.json" || { echo "⚠️ live.json مش متاحة — هنحسب على الإغلاقات"; printf '%s\n' '{"quotes":[],"src":"unavailable"}' > live.json; }
+          git fetch --no-tags --depth=1 origin hist
+          git show FETCH_HEAD:hist.json > hist.json
+          echo "✅ hist.json من فرع hist ($(wc -c < hist.json) بايت)"
+          git fetch --no-tags --depth=1 origin live
+          git show FETCH_HEAD:live.json > live.json || { echo "⚠️ live.json مش متاحة — هنحسب على الإغلاقات"; printf '%s\\n' '{"quotes":[],"src":"unavailable"}' > live.json; }
       - name: التحقق من لقطة الأسعار المشتركة دون استدعاء API إضافي
         shell: bash
         run: |
