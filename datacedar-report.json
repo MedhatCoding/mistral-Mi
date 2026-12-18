@@ -1,9 +1,198 @@
 {
   "source": "datacedar",
   "mode": "daily_historical_raw_separate_dataset",
-  "startedAt": "2026-12-18T21:05:19.568Z",
+  "startedAt": "2026-12-18T21:13:05.909Z",
   "directorySymbols": 261,
+  "directorySample": [
+    {
+      "ticker": "COMI",
+      "sid": "egx:COMI"
+    },
+    {
+      "ticker": "EGS01041C010",
+      "sid": "egx:EGS01041C010"
+    },
+    {
+      "ticker": "EGS01071C017",
+      "sid": "egx:EGS01071C017"
+    },
+    {
+      "ticker": "EGS01081C016",
+      "sid": "egx:EGS01081C016"
+    },
+    {
+      "ticker": "EGS02021C011",
+      "sid": "egx:EGS02021C011"
+    },
+    {
+      "ticker": "EGS02051C018",
+      "sid": "egx:EGS02051C018"
+    },
+    {
+      "ticker": "EGS02091C014",
+      "sid": "egx:EGS02091C014"
+    },
+    {
+      "ticker": "EGS02211C018",
+      "sid": "egx:EGS02211C018"
+    },
+    {
+      "ticker": "EGS02291C010",
+      "sid": "egx:EGS02291C010"
+    },
+    {
+      "ticker": "EGS07061C012",
+      "sid": "egx:EGS07061C012"
+    },
+    {
+      "ticker": "EGS071L1C018",
+      "sid": "egx:EGS071L1C018"
+    },
+    {
+      "ticker": "EGS07661C019",
+      "sid": "egx:EGS07661C019"
+    },
+    {
+      "ticker": "EGS07911C018",
+      "sid": "egx:EGS07911C018"
+    },
+    {
+      "ticker": "EGS07DR1C012",
+      "sid": "egx:EGS07DR1C012"
+    },
+    {
+      "ticker": "EGS10001C013",
+      "sid": "egx:EGS10001C013"
+    },
+    {
+      "ticker": "EGS102S1C014",
+      "sid": "egx:EGS102S1C014"
+    },
+    {
+      "ticker": "EGS21171C011",
+      "sid": "egx:EGS21171C011"
+    },
+    {
+      "ticker": "EGS21351C019",
+      "sid": "egx:EGS21351C019"
+    },
+    {
+      "ticker": "EGS213S1C010",
+      "sid": "egx:EGS213S1C010"
+    },
+    {
+      "ticker": "EGS21451C017-EGP",
+      "sid": "egx:EGS21451C017-EGP"
+    },
+    {
+      "ticker": "EGS214Q1C011",
+      "sid": "egx:EGS214Q1C011"
+    },
+    {
+      "ticker": "EGS21531C016",
+      "sid": "egx:EGS21531C016"
+    },
+    {
+      "ticker": "EGS21541C015",
+      "sid": "egx:EGS21541C015"
+    },
+    {
+      "ticker": "EGS21EB1C011",
+      "sid": "egx:EGS21EB1C011"
+    },
+    {
+      "ticker": "EGS21FW1C015",
+      "sid": "egx:EGS21FW1C015"
+    },
+    {
+      "ticker": "EGS220N1C016",
+      "sid": "egx:EGS220N1C016"
+    },
+    {
+      "ticker": "EGS22171C010",
+      "sid": "egx:EGS22171C010"
+    },
+    {
+      "ticker": "EGS221U1C016",
+      "sid": "egx:EGS221U1C016"
+    },
+    {
+      "ticker": "EGS221V1C015",
+      "sid": "egx:EGS221V1C015"
+    },
+    {
+      "ticker": "EGS23111C015",
+      "sid": "egx:EGS23111C015"
+    },
+    {
+      "ticker": "EGS23141C012",
+      "sid": "egx:EGS23141C012"
+    },
+    {
+      "ticker": "EGS23OD1C015",
+      "sid": "egx:EGS23OD1C015"
+    },
+    {
+      "ticker": "EGS30031C016",
+      "sid": "egx:EGS30031C016"
+    },
+    {
+      "ticker": "EGS300L1C011",
+      "sid": "egx:EGS300L1C011"
+    },
+    {
+      "ticker": "EGS30201C015",
+      "sid": "egx:EGS30201C015"
+    },
+    {
+      "ticker": "EGS30211C014",
+      "sid": "egx:EGS30211C014"
+    },
+    {
+      "ticker": "EGS30221C013",
+      "sid": "egx:EGS30221C013"
+    },
+    {
+      "ticker": "EGS30291C016",
+      "sid": "egx:EGS30291C016"
+    },
+    {
+      "ticker": "EGS30301C013-EGP",
+      "sid": "egx:EGS30301C013-EGP"
+    },
+    {
+      "ticker": "EGS30351C018",
+      "sid": "egx:EGS30351C018"
+    }
+  ],
   "universeSymbols": 120,
+  "universeSample": [
+    "AALR",
+    "ABUK",
+    "ACGC",
+    "ACRO",
+    "ADCI",
+    "ADIB",
+    "AFMC",
+    "AITG",
+    "AIVCB",
+    "ALUM",
+    "AMER",
+    "AMES",
+    "AMIA",
+    "AMOC",
+    "APPC",
+    "APSW",
+    "ARCC",
+    "ARPI",
+    "ARVA",
+    "ASHC",
+    "ATLC",
+    "ATQA",
+    "AXPH",
+    "BIOC",
+    "BTFH"
+  ],
   "requested": 0,
   "matched": 0,
   "matchedSample": [],
@@ -13,5 +202,5 @@
   "failed": 0,
   "barsMerged": 0,
   "errors": [],
-  "finishedAt": "2026-12-18T21:05:19.948Z"
+  "finishedAt": "2026-12-18T21:13:06.488Z"
 }
