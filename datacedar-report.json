@@ -1,7 +1,7 @@
 {
   "source": "datacedar",
   "mode": "daily_historical_raw_separate_dataset",
-  "startedAt": "2026-12-18T21:13:05.909Z",
+  "startedAt": "2026-12-18T21:13:55.672Z",
   "directorySymbols": 261,
   "directorySample": [
     {
@@ -165,42 +165,144 @@
       "sid": "egx:EGS30351C018"
     }
   ],
-  "universeSymbols": 120,
+  "universeSymbols": 39,
+  "isinMappedSymbols": 37,
   "universeSample": [
-    "AALR",
-    "ABUK",
     "ACGC",
-    "ACRO",
-    "ADCI",
     "ADIB",
-    "AFMC",
     "AITG",
-    "AIVCB",
-    "ALUM",
-    "AMER",
-    "AMES",
     "AMIA",
     "AMOC",
-    "APPC",
-    "APSW",
     "ARCC",
-    "ARPI",
-    "ARVA",
     "ASHC",
-    "ATLC",
     "ATQA",
-    "AXPH",
-    "BIOC",
-    "BTFH"
+    "BTFH",
+    "CLHO",
+    "EFID",
+    "EFIH",
+    "EGAL",
+    "EGAS",
+    "ETEL",
+    "ETRS",
+    "FAIT",
+    "FAITA",
+    "GIHD",
+    "GOUR",
+    "ICFC",
+    "IFAP",
+    "ISPH",
+    "JUFO",
+    "LCSW"
   ],
-  "requested": 0,
-  "matched": 0,
-  "matchedSample": [],
-  "notListed": 120,
-  "updated": 0,
+  "requested": 37,
+  "matched": 37,
+  "matchedSample": [
+    {
+      "ticker": "ACGC",
+      "sid": "egx:EGS32221C011",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "ADIB",
+      "sid": "egx:EGS60111C019",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "AMIA",
+      "sid": "egx:EGS67221C019",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "AMOC",
+      "sid": "egx:EGS380P1C010",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "ARCC",
+      "sid": "egx:EGS3C0O1C016",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "ATQA",
+      "sid": "egx:EGS3D0C1C018",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "BTFH",
+      "sid": "egx:EGS691G1C015",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "CLHO",
+      "sid": "egx:EGS729J1C018",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "EFID",
+      "sid": "egx:EGS305I1C011",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "EFIH",
+      "sid": "egx:EGS743O1C013",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "EGAL",
+      "sid": "egx:EGS3E181C010",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "EGAS",
+      "sid": "egx:EGS39011C019",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "ETEL",
+      "sid": "egx:EGS48031C016",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "ETRS",
+      "sid": "egx:EGS42051C010",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "FAIT",
+      "sid": "egx:EGS60321C014",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "FAITA",
+      "sid": "egx:EGS60322C012",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "GIHD",
+      "sid": "egx:EGS65461C013",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "GOUR",
+      "sid": "egx:EGS540S1C014",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "ICFC",
+      "sid": "egx:EGS520D1C015",
+      "matchedBy": "official_egx_isin"
+    },
+    {
+      "ticker": "IFAP",
+      "sid": "egx:EGS07061C012",
+      "matchedBy": "official_egx_isin"
+    }
+  ],
+  "notListed": 2,
+  "updated": 37,
   "noData": 0,
   "failed": 0,
-  "barsMerged": 0,
+  "barsMerged": 6009,
   "errors": [],
-  "finishedAt": "2026-12-18T21:13:06.488Z"
+  "finishedAt": "2026-12-18T21:14:41.262Z"
 }
