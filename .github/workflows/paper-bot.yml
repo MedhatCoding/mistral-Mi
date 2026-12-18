@@ -117,8 +117,8 @@ jobs:
           const held={};w.pos.forEach(function(p){held[p.s]=1});
           const cands=[];
           const pkFresh=picks&&Number.isFinite(picks.t)&&Date.now()-picks.t>=0&&(Date.now()-picks.t<30*60*1000)&&Array.isArray(picks.buys);
-          if(pkFresh && liveFresh){
-            picks.buys.forEach(function(x){
+          if(pkFresh && liveFresh && picks.intradayEnabled===true && Array.isArray(picks.intraday)){
+            picks.intraday.forEach(function(x){
               if(!x||!x.s||!(+x.p>0))return;
               if(held[x.s])return;
               cands.push({sym:x.s,name:(x.n||x.s),price:+x.p,t1:(+x.t1>0?+x.t1:null),stop:(+x.stop>0?+x.stop:null),sc:(+x.sc||0),rec:(x.pr||"توصية السيرفر"),stars:(+x.st||0),src:"picks"});
@@ -153,13 +153,25 @@ jobs:
             held[xx.sym]=1;acted.push("📈 اشترى "+xx.sym+" — "+q+" سهم بـ"+cur.toFixed(2)+(xx.src==="picks"?" (توصية سيرفر)":" (محرك)")+(xx.rec?" · "+xx.rec:""));
           }
           w.day=today;
-          /* 3) قيمة المحفظة + نقطة منحنى يومية */
-          let val=w.cash;
-          w.pos.forEach(function(p){val+=(Q[p.s]||p.b)*p.q});
-          const last=w.curve.length?w.curve[w.curve.length-1]:null;
-          if(!last||last.d!==today)w.curve.push({d:today,v:val});
-          if(w.curve.length>400)w.curve=w.curve.slice(-400);
-          w.val=val;w.t=Date.now();w.quoteMode=liveFresh?'periodic_or_delayed_not_realtime':'no_verified_quote';w.quoteSources=Object.keys(quoteSources);w.quoteTimestamp=latestQuoteTs==null?null:new Date(latestQuoteTs).toISOString();w.simulationNotice='محاكاة على أسعار مزودين دورية/متأخرة؛ لا تمثل أسعار تنفيذ لحظية أو تنفيذًا حقيقيًا.';
+          /* 3) لا نقيّم المراكز بسعر الدخول عند غياب السعر؛ نحافظ على آخر تقييم موثوق */
+          const missingValuationSymbols=w.pos.filter(function(p){return !(Q[p.s]>0)}).map(function(p){return p.s});
+          const valuationComplete=missingValuationSymbols.length===0;
+          if(valuationComplete){
+            let val=w.cash;
+            w.pos.forEach(function(p){val+=Q[p.s]*p.q});
+            const last=w.curve.length?w.curve[w.curve.length-1]:null;
+            if(!last||last.d!==today)w.curve.push({d:today,v:val});
+            if(w.curve.length>400)w.curve=w.curve.slice(-400);
+            w.val=val;
+            w.lastVerifiedValuationAt=new Date().toISOString();
+            w.valuationStatus='verified_all_positions_quoted';
+            w.valuationMissingSymbols=[];
+          }else{
+            w.valuationStatus='stale_or_incomplete';
+            w.valuationMissingSymbols=missingValuationSymbols;
+            console.log('⚠️ التقييم غير مكتمل؛ لم نستخدم سعر الدخول بديلًا عن السعر الحالي ولم نضف نقطة للمنحنى.');
+          }
+          w.t=Date.now();w.quoteMode=liveFresh?'periodic_or_delayed_not_realtime':'no_verified_quote';w.quoteSources=Object.keys(quoteSources);w.quoteTimestamp=latestQuoteTs==null?null:new Date(latestQuoteTs).toISOString();w.simulationNotice='محاكاة ورقية فقط. لا تُفتح صفقات من توصيات الإغلاق، ولا تُقيّم المراكز بسعر الدخول عند غياب سعر حديث موثّق.';
           fs.writeFileSync('paper.json',JSON.stringify(w));
           console.log('🛰️ المحفظة: '+val.toFixed(0)+' ج.م · رصيد '+w.cash.toFixed(0)+' · مراكز '+w.pos.length+' · صفقات مقفولة '+w.hist.length+(acted.length?' · حركة النهاردة: '+acted.join(' | '):' — مفيش حركة جديدة'));
           BOT_EOF
