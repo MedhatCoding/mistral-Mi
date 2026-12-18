@@ -106,15 +106,36 @@ async function main() {
   }
 
   const symbolSet = new Set(Object.keys(universe.stocks).map(cleanTicker).filter(x => /^[A-Z0-9]{2,12}$/.test(x)));
+  // The EGX official feed is the canonical ticker ↔ ISIN crosswalk.
+  // DataCedar's EGX directory mostly identifies securities by ISIN, not Reuters ticker.
+  const isinByTicker = new Map();
+  try {
+    const egx = JSON.parse(fs.readFileSync("public/data/egx-listed-stocks.json", "utf8"));
+    for (const row of (Array.isArray(egx.stocks) ? egx.stocks : [])) {
+      const ticker = cleanTicker(row && row.ticker);
+      const isin = cleanTicker(row && row.isin);
+      if (ticker && isin) isinByTicker.set(ticker, isin);
+    }
+  } catch {
+    console.log("DataCedar: official EGX ticker/ISIN crosswalk unavailable.");
+  }
   for (const [file, field] of [
     ["public/data/boubyan-sharia-universe.json", "entries"],
     ["public/data/egx33-constituents.json", "constituents"]
   ]) {
     try {
       const reference = JSON.parse(fs.readFileSync(file, "utf8"));
-      for (const row of (Array.isArray(reference[field]) ? reference[field] : [])) {
+      const rows = Array.isArray(reference[field]) ? reference[field] : [];
+      for (const row of rows) {
+        if (file.includes("boubyan") &&
+            !(row && row.operatesAccordingToShariahProvisions === true &&
+              row.egxListingStatus === "matched_current_egx_stock_info_feed")) continue;
         const ticker = cleanTicker(row && row.ticker);
-        if (/^[A-Z0-9]{2,12}$/.test(ticker)) symbolSet.add(ticker);
+        if (/^[A-Z0-9]{2,12}$/.test(ticker)) {
+          symbolSet.add(ticker);
+          const isin = cleanTicker(row && (row.egxIsin || row.isin));
+          if (isin && !isinByTicker.has(ticker)) isinByTicker.set(ticker, isin);
+        }
       }
     } catch {
       console.log("DataCedar: optional universe file unavailable: " + file);
@@ -129,6 +150,7 @@ async function main() {
     directorySymbols: 0,
     directorySample: [],
     universeSymbols: symbols.length,
+    isinMappedSymbols: 0,
     universeSample: symbols.slice(0, 25),
     requested: 0,
     matched: 0,
@@ -147,6 +169,7 @@ async function main() {
     directory = await getEgxSymbolDirectory();
     report.directorySymbols = directory.size;
     report.directorySample = [...directory.entries()].slice(0, 40).map(([ticker, sid]) => ({ ticker, sid }));
+    report.isinMappedSymbols = symbols.filter(ticker => isinByTicker.has(ticker)).length;
   } catch (error) {
     report.failed = 1;
     report.errors.push({ stage: "symbol_directory", status: error.status || null, error: String(error.message || error).slice(0, 300) });
@@ -159,15 +182,16 @@ async function main() {
 
   const matched = [];
   for (const ticker of symbols) {
-    const sid = directory.get(ticker);
-    if (sid) matched.push({ ticker, sid });
+    const isin = isinByTicker.get(ticker);
+    const sid = directory.get(ticker) || (isin ? directory.get(isin) : null);
+    if (sid) matched.push({ ticker, sid, matchedBy: directory.has(ticker) ? "ticker" : "official_egx_isin" });
     else {
       report.notListed++;
       console.log("DataCedar " + ticker + ": not present in DataCedar EGX symbol directory; skipped without a bars request.");
     }
   }
   report.matched = matched.length;
-  report.matchedSample = matched.slice(0, 12).map(x => ({ ticker: x.ticker, sid: x.sid }));
+  report.matchedSample = matched.slice(0, 20).map(x => ({ ticker: x.ticker, sid: x.sid, matchedBy: x.matchedBy }));
   console.log("DataCedar directory: " + report.directorySymbols + " symbols; matched " +
     report.matched + "/" + report.universeSymbols + " requested tickers. Fetching daily bars only for exact directory matches.");
 
