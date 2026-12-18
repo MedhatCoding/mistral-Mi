@@ -37,7 +37,7 @@ jobs:
           const live=JSON.parse(fs.readFileSync('live.json','utf8'));
           const b=JSON.parse(fs.readFileSync('public/data/boubyan-sharia-universe.json','utf8'));
           const e=JSON.parse(fs.readFileSync('public/data/egx33-constituents.json','utf8'));
-          const universe=[...new Set([...(b.entries||[]),...(e.constituents||[])].map(x=>String(x.ticker||'').toUpperCase()).filter(Boolean))];
+          const universe=[...new Set([...(b.entries||[]).filter(x=>x.operatesAccordingToShariahProvisions===true),...(e.constituents||[])].map(x=>String(x.ticker||'').toUpperCase()).filter(Boolean))];
           const present=new Set((live.quotes||[]).map(x=>String(x.ticker||'').toUpperCase()));
           const covered=universe.filter(x=>present.has(x));
           const missing=universe.filter(x=>!present.has(x));
@@ -63,7 +63,7 @@ jobs:
           const egx33 = JSON.parse(fs.readFileSync("public/data/egx33-constituents.json", "utf8"));
           const idx = [...new Set((egx33.constituents || []).map(x => x.ticker).filter(Boolean))];
           const idxSet = new Set(idx);
-          const extra = [...new Set((boubyan.entries || []).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
+          const extra = [...new Set((boubyan.entries || []).filter(x => x.operatesAccordingToShariahProvisions === true).map(x => x.ticker).filter(Boolean).filter(x => !idxSet.has(x)))];
           if (!idx.length || !extra.length) throw new Error("Trusted source lists are missing or empty");
           fs.writeFileSync("sharia.js", [
             "const SHARIA_IDX=" + JSON.stringify(idx) + ";",
