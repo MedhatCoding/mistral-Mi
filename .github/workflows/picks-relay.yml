@@ -118,11 +118,15 @@ jobs:
           });
           /* نفس محرك التطبيق: الشريعة فقط ☪️ · عتبة شراء sc>=2 · أفضل 3 + أعلى 6 تحذيرات · فلتر سيولة مليون ج.م */
           const liq=res.filter(function(r){return r.vol!=null&&r.vol>0&&r.price*r.vol>=1000000});
-          const buys=liq.filter(function(r){return r.sh&&r.v.sc>=2}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,3);
+          const shariaReady=res.filter(function(r){return r.sh}).map(function(r){return r.sym});
+          const shariaMissing=SHARIA.filter(function(s){return shariaReady.indexOf(s)<0});
+          const shariaHistoryComplete=shariaMissing.length===0;
+          /* لا نعلن أفضل فرص السوق قبل اكتمال التاريخ لكل الأسهم المتوافقة القابلة للتداول */
+          const buys=shariaHistoryComplete?liq.filter(function(r){return r.sh&&r.v.sc>=2}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,3):[];
           const bs={};buys.forEach(function(b){bs[b.sym]=1});
-          const sells=liq.filter(function(r){return r.sh&&r.v.sc<=-1.5}).sort(function(a,b){return a.v.sc-b.v.sc}).filter(function(r){return !bs[r.sym]}).slice(0,6);
-          const swingBuys=liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc>=2&&r.v.s20>r.v.s50}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,5);
-          const swingSells=liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc<=-1.5&&r.v.s20<r.v.s50}).sort(function(a,b){return a.v.sc-b.v.sc}).slice(0,5);
+          const sells=shariaHistoryComplete?liq.filter(function(r){return r.sh&&r.v.sc<=-1.5}).sort(function(a,b){return a.v.sc-b.v.sc}).filter(function(r){return !bs[r.sym]}).slice(0,6):[];
+          const swingBuys=shariaHistoryComplete?liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc>=2&&r.v.s20>r.v.s50}).sort(function(a,b){return b.v.sc-a.v.sc}).slice(0,5):[];
+          const swingSells=shariaHistoryComplete?liq.filter(function(r){return r.sh&&r.arr.length>=120&&r.v.sc<=-1.5&&r.v.s20<r.v.s50}).sort(function(a,b){return a.v.sc-b.v.sc}).slice(0,5):[];
           /* ⏱️ اختبار تاريخي متتابع مع تكاليف افتراضية */
           const btOne=function(r){
             return runWalkForwardBacktest(r.arr,analyze,{
@@ -138,8 +142,8 @@ jobs:
             if(withBt)o.bt=btOne(r);
             return o;
           };
-          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,intradayEnabled:false,intraday:[],intradayStatus:'disabled_no_verified_live_feed',freshQuoteCount:Object.keys(Q).length,historyCoverage:{eligibleSymbols:res.length,staleSymbols:staleSymbolCount,shortHistorySymbols:shortHistoryCount},buys:buys.map(function(r){return mk(r,true,'end_of_day')}),sells:sells.map(function(r){return mk(r,false,'end_of_day_warning')}),swingBuys:swingBuys.map(function(r){return mk(r,true,'swing')}),swingSells:swingSells.map(function(r){return mk(r,false,'swing_warning')})}));
-          console.log('✅ picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير · تاريخي صالح '+res.length+' سهم · مستبعد قديم '+staleSymbolCount+' · تاريخ أقل من 60 جلسة '+shortHistoryCount+' · شريعة '+res.filter(function(r){return r.sh}).length);
+          fs.writeFileSync('picks.json',JSON.stringify({t:Date.now(),src:'server',recommendationType:'end_of_day_and_swing',priceSource:'completed_daily_history',historyAsOf:historyAsOf,priceSnapshotAt:null,intradayEnabled:false,intraday:[],intradayStatus:'disabled_no_verified_live_feed',freshQuoteCount:Object.keys(Q).length,dataStatus:shariaHistoryComplete?'complete_sharia_history':'partial_sharia_history',shariaHistory:{required:SHARIA.length,ready:shariaReady.length,missing:shariaMissing},historyCoverage:{eligibleSymbols:res.length,shariaEligibleSymbols:shariaReady.length,staleSymbols:staleSymbolCount,shortHistorySymbols:shortHistoryCount},buys:buys.map(function(r){return mk(r,true,'end_of_day')}),sells:sells.map(function(r){return mk(r,false,'end_of_day_warning')}),swingBuys:swingBuys.map(function(r){return mk(r,true,'swing')}),swingSells:swingSells.map(function(r){return mk(r,false,'swing_warning')})}));
+          console.log((shariaHistoryComplete?'✅':'⚠️')+' picks.json: '+buys.length+' فرصة شراء + '+sells.length+' تحذير · تاريخ شريعة مكتمل '+shariaReady.length+'/'+SHARIA.length+' · ناقص '+shariaMissing.join(',')+' · تاريخي صالح '+res.length+' سهم · مستبعد قديم '+staleSymbolCount+' · تاريخ أقل من 60 جلسة '+shortHistoryCount);
           PICKS_EOF
           cat engine.js names.js sharia.js picks_body.js > picks.js
           node picks.js
