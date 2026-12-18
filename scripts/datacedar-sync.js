@@ -127,7 +127,9 @@ async function main() {
     mode: "daily_historical_raw_separate_dataset",
     startedAt: new Date().toISOString(),
     directorySymbols: 0,
+    directorySample: [],
     universeSymbols: symbols.length,
+    universeSample: symbols.slice(0, 25),
     requested: 0,
     matched: 0,
     matchedSample: [],
@@ -144,6 +146,7 @@ async function main() {
   try {
     directory = await getEgxSymbolDirectory();
     report.directorySymbols = directory.size;
+    report.directorySample = [...directory.entries()].slice(0, 40).map(([ticker, sid]) => ({ ticker, sid }));
   } catch (error) {
     report.failed = 1;
     report.errors.push({ stage: "symbol_directory", status: error.status || null, error: String(error.message || error).slice(0, 300) });
