@@ -35,7 +35,19 @@ jobs:
             set -e
             echo "== بيئة التشغيل =="
             echo "curl: $(curl --version 2>&1 | head -1) · jq: $(jq --version 2>&1)"
-            SYMS="ABUK ACGC ADIB AMOC ARCC ATQA CIEB CIRA CLHO COMI EAST EFID EFIH EGAL EGAS EGCH EGTS ELKA EMFD ETEL ETRS FAIT FAITA FWRY GBCO GOUR HDBK HRHO ICFC IFAP ISPH JUFO LCSW MASR MBSC MCQE MFPC MNHD MPCI MPCO MTIE OCDI OLFI ORAS ORHD ORWE PHDC POUL RACC RMDA SAUD SKPC SWDY TAQA TMGH"
+            SYMS=$(node - <<'NODE'
+            const fs=require("fs");
+            const b=JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json","utf8"));
+            const e=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));
+            const list=[...new Set([
+              ...(e.constituents||[]).map(x=>x.ticker),
+              ...(b.entries||[]).filter(x=>x.operatesAccordingToShariahProvisions===true).map(x=>x.ticker)
+            ].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
+            if(!list.length)throw new Error("Trusted Sharia source lists are empty");
+            console.log(list.join(" "));
+            NODE
+            )
+            echo "مرجع التاريخ: $(wc -w <<< "$SYMS") سهمًا من EGX33 + شركات بوبيان المعلّمة متوافقة"
             IFS=' ' read -ra A <<< "$SYMS"
             echo "== تحميل الوضع الحالي =="
             curl -sS --max-time 25 -o /tmp/hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json" || true
