@@ -39,7 +39,7 @@ jobs:
             echo "مرجع التاريخ: $(wc -w <<< "$SYMS") سهمًا من EGX33 + شركات بوبيان المعلّمة متوافقة"
             IFS=' ' read -ra A <<< "$SYMS"
             echo "== تحميل الوضع الحالي =="
-            curl -sS --max-time 25 -o /tmp/hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json" || true
+            curl -sS --max-time 25 -o /tmp/hist.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/hist.json?v=$(date +%s)" || true
             if ! jq -e '.stocks' /tmp/hist.json >/dev/null 2>&1; then
               echo '{"t":0,"stocks":{}}' > /tmp/hist.json
               echo "   (مفيش hist.json قديم — بنبدأ من الصفر)"
@@ -118,7 +118,7 @@ jobs:
             fi
 
             echo "== المرحلة 3: دمج شمعة الجلسة من لقطة الأسعار — اعتماد تاريخ كل سهم لا وقت تنزيل الملف =="
-            curl -sS --max-time 25 -o /tmp/live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json" || true
+            curl -sS --max-time 25 -o /tmp/live.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/live/live.json?v=$(date +%s)" || true
             if jq -e '.quotes | type=="array"' /tmp/live.json >/dev/null 2>&1; then
               MERGED=0
               SKIPPED=0
@@ -154,7 +154,7 @@ jobs:
           DATACEDAR_API_KEY: ${{ secrets.DATACEDAR_API_KEY }}
         run: |
           node --check scripts/datacedar-sync.js
-          curl -fsSL --max-time 25 -o /tmp/datacedar-history.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/datacedar-history.json" || true
+          curl -fsSL --max-time 25 -o /tmp/datacedar-history.json "https://raw.githubusercontent.com/MedhatCoding/mistral-Mi/hist/datacedar-history.json?v=$(date +%s)" || true
           node scripts/datacedar-sync.js /tmp/hist.json /tmp/datacedar-history.json
           if [ -f /tmp/datacedar-report.json ]; then
             echo "== DataCedar report =="
