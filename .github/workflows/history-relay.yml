@@ -170,22 +170,38 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/pub
-          if [ -f /tmp/hist.json ] && jq -e '.stocks and (.stocks|length>0)' /tmp/hist.json >/dev/null 2>&1; then
-            cp /tmp/hist.json /tmp/pub/hist.json
-            [ -f /tmp/datacedar-history.json ] && cp /tmp/datacedar-history.json /tmp/pub/datacedar-history.json || true
-            [ -f /tmp/datacedar-report.json ] && cp /tmp/datacedar-report.json /tmp/pub/datacedar-report.json || true
-            MSG="chore: 📜 تحديث تاريخ أسعار EGX [skip ci]"
+          rm -rf /tmp/pub
+          URL="https://x-access-token:${GH_TOKEN}@github.com/MedhatCoding/mistral-Mi.git"
+          if git clone -q --depth=1 --branch hist "$URL" /tmp/pub; then
+            echo "✅ تم تحميل آخر نسخة تاريخية للحفاظ عليها عند فشل أي تحديث"
           else
-            if [ -f /tmp/hist.log ]; then cp /tmp/hist.log /tmp/pub/hist-debug.txt; else echo "مفيش لوج" > /tmp/pub/hist-debug.txt; fi
-            MSG="chore: 📜 تشخيص فشل ريليه التاريخ [skip ci]"
+            mkdir -p /tmp/pub
+            cd /tmp/pub
+            git init -q -b hist
+            git remote add origin "$URL"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           fi
           cd /tmp/pub
-          git init -q -b hist
+          if [ -f /tmp/hist.json ] && jq -e '.stocks and (.stocks|length>0)' /tmp/hist.json >/dev/null 2>&1; then
+            cp /tmp/hist.json hist.json
+            [ -f /tmp/datacedar-history.json ] && cp /tmp/datacedar-history.json datacedar-history.json || true
+            [ -f /tmp/datacedar-report.json ] && cp /tmp/datacedar-report.json datacedar-report.json || true
+            MSG="chore: 📜 تحديث تاريخ أسعار EGX [skip ci]"
+          else
+            if [ -f /tmp/hist.log ]; then cp /tmp/hist.log hist-debug.txt; else echo "مفيش لوج" > hist-debug.txt; fi
+            if [ -f hist.json ]; then
+              MSG="chore: 📜 تشخيص تحديث التاريخ مع الحفاظ على آخر نسخة سليمة [skip ci]"
+              echo "⚠️ فشل بناء التاريخ — تم الاحتفاظ بملف hist.json السابق دون استبداله."
+            else
+              MSG="chore: 📜 تشخيص فشل ريليه التاريخ [skip ci]"
+              echo "❌ لا توجد نسخة تاريخية سابقة يمكن الحفاظ عليها."
+            fi
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -qm "$MSG"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/MedhatCoding/mistral-Mi.git" hist
-          echo "✅ اتنشر على فرع hist"
-          if [ ! -f /tmp/pub/hist.json ]; then exit 1; fi
+          git commit -qm "$MSG" || { echo "No history changes"; exit 0; }
+          git push -q origin hist
+          echo "✅ اتنشر التاريخ/التشخيص على فرع hist دون force-push"
+          if [ ! -f hist.json ]; then exit 1; fi
