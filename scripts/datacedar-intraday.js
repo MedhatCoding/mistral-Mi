@@ -1,7 +1,13 @@
 "use strict";
 const fs = require("node:fs");
 const { gzipSync } = require("node:zlib");
-const { isEgyptSession } = require("./market-data");
+function isEgyptPostSession(now = Date.now()) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(now));
+  const get = k => parts.find(p => p.type === k)?.value;
+  const day = get("weekday");
+  const minute = Number(get("hour")) * 60 + Number(get("minute"));
+  return ["Sun", "Mon", "Tue", "Wed", "Thu"].includes(day) && minute >= 14 * 60 + 35 && minute < 18 * 60;
+}
 
 const BASE = "https://api.datacedar.com/v3";
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -57,8 +63,8 @@ async function requestBatch(tickers, key) {
 
 async function main() {
   const key = process.env.DATACEDAR_API_KEY;
-  if (!isEgyptSession(now)) {
-    console.log("DataCedar skipped: outside EGX session; previous snapshot preserved");
+  if (!isEgyptPostSession(now)) {
+    console.log("DataCedar skipped: runs once after the EGX close on business days; previous snapshot preserved");
     return;
   }
   if (!key) {
