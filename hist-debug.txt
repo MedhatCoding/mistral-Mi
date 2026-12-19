@@ -1,0 +1,20 @@
+== بيئة التشغيل ==
+curl: curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13 · jq: jq-1.8.1
+[eval]:1
+const fs=require("fs");const b=JSON.parse(fs.readFileSync("public/data/boubyan-sharia-universe.json","utf8"));const e=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));const list=[...new Set([...(e.constituents||[]).map(x=>x.ticker),...(b.entries||[]).filter(x=>x.operatesAccordingToShariahProvisions===true&&x.egxListingStatus===matched_current_egx_stock_info_feed).map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];if(!list.length)throw new Error("Trusted Sharia source lists are empty");console.log(list.join(" "));
+                                                                                                                                                                                                                                                                                                                                                                  ^
+
+ReferenceError: matched_current_egx_stock_info_feed is not defined
+    at [eval]:1:355
+    at Array.filter (<anonymous>)
+    at [eval]:1:277
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3
+
+Node.js v24.24.0
+❌ فشل عند السطر 6 (rc=1)
