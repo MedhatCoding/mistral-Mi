@@ -1,7 +1,7 @@
 name: Publish EGX intraday signals
 on:
   schedule:
-    - cron: "1-56/5 7-13 * * 0-4"
+    - cron: "0 13 * * 0-4" # refresh status after historical minute-bar collection
   workflow_dispatch:
   push:
     branches: [main]
