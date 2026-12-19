@@ -14,7 +14,7 @@ function writeSnapshot(value) { fs.writeFileSync("intraday-bars.json.gz", gzipSy
 function universe() {
   const b = read("public/data/boubyan-sharia-universe.json");
   const e = read("public/data/egx33-constituents.json");
-  return [...new Set([...(b.entries || []), ...(e.constituents || [])]
+  return [...new Set([...(b.entries || []).filter(x => x.operatesAccordingToShariahProvisions === true && x.egxListingStatus === "matched_current_egx_stock_info_feed"), ...(e.constituents || [])]
     .map(x => String(x.ticker || "").trim().toUpperCase()).filter(Boolean))].sort();
 }
 function rowsFor(data, ticker) {
@@ -100,8 +100,8 @@ async function main() {
   }
   const covered = Object.values(output).filter(x => x.length).length;
   writeSnapshot({
-    schemaVersion: 1, enabled: true, source: "datacedar",
-    dataType: "one_minute_historical_bars_not_exchange_tick_feed",
+    schemaVersion: 1, enabled: true, isRealtime: false, source: "datacedar",
+    dataType: "historical_one_minute_bars_not_realtime_feed",
     retrievedAt: new Date().toISOString(), from, to, requestedSymbols: symbols.length,
     coveredSymbols: covered, errors, rateLimit: lastRateLimit, requestsMade: Math.ceil(symbols.length / 3), bars: output
   });
