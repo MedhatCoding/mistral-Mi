@@ -41,7 +41,7 @@ jobs:
           const live=JSON.parse(fs.readFileSync('live.json','utf8'));
           const b=JSON.parse(fs.readFileSync('public/data/boubyan-sharia-universe.json','utf8'));
           const e=JSON.parse(fs.readFileSync('public/data/egx33-constituents.json','utf8'));
-          const universe=[...new Set([...(b.entries||[]).filter(x=>x.operatesAccordingToShariahProvisions===true),...(e.constituents||[])].map(x=>String(x.ticker||'').toUpperCase()).filter(Boolean))];
+          const universe=[...new Set([...(b.entries||[]).filter(x=>x.operatesAccordingToShariahProvisions===true&&x.egxListingStatus==='matched_current_egx_stock_info_feed'),...(e.constituents||[])].map(x=>String(x.ticker||'').toUpperCase()).filter(Boolean))];
           const present=new Set((live.quotes||[]).map(x=>String(x.ticker||'').toUpperCase()));
           const covered=universe.filter(x=>present.has(x));
           const missing=universe.filter(x=>!present.has(x));
