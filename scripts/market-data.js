@@ -70,13 +70,14 @@ function isEgyptSession(now = Date.now()) {
 function validateQuote(quote, now = Date.now()) {
   if (!quote) return { valid: false, reason: "missing_quote", freshness: "missing" };
   const rule = PROVIDERS[quote.source];
-  if (!rule || !rule.realTime && rule.mode === "unverified") {
-    return { valid: false, reason: "provider_not_approved_for_intraday", freshness: "unverified" };
-  }
+  if (!rule) return { valid: false, reason: "provider_not_approved_for_intraday", freshness: "unverified" };
   const ts = parseTimestamp(quote.quoteTimestamp);
   if (!ts) return { valid: false, reason: "source_timestamp_missing", freshness: "unverified" };
   if (!["trade_timestamp", "quote_timestamp"].includes(String(quote.timestampKind || "").toLowerCase())) {
     return { valid: false, reason: "provider_snapshot_is_not_per_security_trade_time", freshness: "unverified" };
+  }
+  if (rule.realTime !== true) {
+    return { valid: false, reason: "provider_not_verified_realtime_feed", freshness: "unverified" };
   }
   const ageMinutes = (now - ts) / 60000;
   if (ageMinutes < -2) return { valid: false, reason: "source_timestamp_in_future", freshness: "invalid" };
@@ -85,7 +86,7 @@ function validateQuote(quote, now = Date.now()) {
   const cairoDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(now));
   if (quote.tradeDate !== cairoDate) return { valid: false, reason: "not_current_cairo_trade_date", freshness: "historical", ageMinutes };
   if (!isEgyptSession(now)) return { valid: false, reason: "outside_egx_session", freshness: "out_of_session", ageMinutes };
-  return { valid: true, reason: null, freshness: rule.mode === "delayed" ? "delayed" : "periodic", ageMinutes, providerDelayMinutes: rule.declaredDelayMinutes || null, timestampKind: quote.timestampKind || "unknown" };
+  return { valid: true, reason: null, freshness: rule.mode === "delayed" ? "delayed" : rule.mode === "realtime" ? "realtime" : "periodic", ageMinutes, providerDelayMinutes: rule.declaredDelayMinutes || null, timestampKind: quote.timestampKind || "unknown" };
 }
 
 function buildLiveSnapshot(quotes, provider, retrievedAt = Date.now()) {
