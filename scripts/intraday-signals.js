@@ -16,11 +16,14 @@ function buildIntradaySignals(snapshot, allowedSymbols, now = Date.now(), option
   const minRelativeVolume = options.minRelativeVolume ?? 1.5;
   const minMomentumPct = options.minMomentumPct ?? 0.5;
   const minTurnoverEgp = options.minTurnoverEgp ?? 5000000;
-  if (!snapshot || snapshot.enabled !== true || !isEgyptSession(now)) {
-    return { enabled: false, reason: snapshot?.reason || "outside_session_or_feed_disabled", source: "datacedar_1m", asOf: new Date(now).toISOString(), list: [] };
+  if (!snapshot || snapshot.enabled !== true) {
+    return { enabled: false, reason: snapshot?.reason || "feed_disabled_or_missing", source: "datacedar_1m", asOf: new Date(now).toISOString(), list: [] };
   }
   if (snapshot.isRealtime !== true) {
     return { enabled: false, reason: "provider_is_historical_not_realtime", source: "datacedar_1m", dataType: snapshot.dataType || "historical_one_minute_bars", asOf: new Date(now).toISOString(), list: [] };
+  }
+  if (!isEgyptSession(now)) {
+    return { enabled: false, reason: "outside_egx_session", source: "datacedar_1m", asOf: new Date(now).toISOString(), list: [] };
   }
   const allowed = new Set((allowedSymbols || []).map(x => String(x).toUpperCase()));
   const list = [];
