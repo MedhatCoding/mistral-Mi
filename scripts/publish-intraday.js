@@ -30,7 +30,7 @@ const output = {
   src: result.source || "datacedar_1m",
   eligible: result.enabled === true,
   reason: result.reason || (result.enabled && !(result.list || []).length ? "لا توجد فرصة تستوفي شروط الاختراق والحجم النسبي الآن." : null),
-  dataType: result.dataType || "one_minute_bars_not_tick_feed",
+  dataType: result.dataType || "historical_one_minute_bars_not_realtime_feed",
   maxObservedBarAgeMinutes: result.maxObservedBarAgeMinutes ?? null,
   list: (result.list || []).map(x => ({
     s: x.ticker, n: names[x.ticker] || x.ticker, p: x.price,
