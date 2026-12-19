@@ -19,6 +19,9 @@ function buildIntradaySignals(snapshot, allowedSymbols, now = Date.now(), option
   if (!snapshot || snapshot.enabled !== true || !isEgyptSession(now)) {
     return { enabled: false, reason: snapshot?.reason || "outside_session_or_feed_disabled", source: "datacedar_1m", asOf: new Date(now).toISOString(), list: [] };
   }
+  if (snapshot.isRealtime !== true) {
+    return { enabled: false, reason: "provider_is_historical_not_realtime", source: "datacedar_1m", dataType: snapshot.dataType || "historical_one_minute_bars", asOf: new Date(now).toISOString(), list: [] };
+  }
   const allowed = new Set((allowedSymbols || []).map(x => String(x).toUpperCase()));
   const list = [];
   const ageList = [];
