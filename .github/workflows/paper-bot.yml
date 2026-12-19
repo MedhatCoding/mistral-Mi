@@ -8,8 +8,13 @@ on:
     - cron: "*/30 7-12 * * 0-4"   # كل 30 دقيقة أثناء جلسة EGX (10ص-2:30م بتوقيت القاهرة شتاءً وصيفًا)، الأحد-الخميس
   workflow_dispatch: {}
   push:
-    branches: [sharia-financial-extraction-v2]
-    paths: [".github/workflows/paper-bot.yml"]
+    branches: [main, sharia-financial-extraction-v2]
+    paths:
+      - ".github/workflows/paper-bot.yml"
+      - "scripts/market-data.js"
+      - "scripts/engine-source.js"
+      - "public/data/boubyan-sharia-universe.json"
+      - "public/data/egx33-constituents.json"
 
 permissions:
   actions: write
