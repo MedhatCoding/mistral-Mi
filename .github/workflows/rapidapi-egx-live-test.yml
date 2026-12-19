@@ -1,0 +1,44 @@
+name: EGX Live RapidAPI smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      symbols:
+        description: "Comma-separated EGX symbols"
+        required: false
+        default: "COMI,FWRY,TMGH"
+
+permissions:
+  contents: read
+
+jobs:
+  rapidapi-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run EGX Live quote checks
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          RAPIDAPI_HOST: egx-live.p.rapidapi.com
+          EGX_TEST_SYMBOLS: ${{ inputs.symbols }}
+        run: node scripts/test-rapidapi-egx-live.js | tee rapidapi-egx-live-report.json
+
+      - name: Add report to job summary
+        if: always()
+        run: |
+          if [ -f rapidapi-egx-live-report.json ]; then
+            echo '## EGX Live RapidAPI test' >> "$GITHUB_STEP_SUMMARY"
+            echo 'The full sanitized response is attached as an artifact.' >> "$GITHUB_STEP_SUMMARY"
+            node -e "const r=require('./rapidapi-egx-live-report.json'); console.log('| Symbol | HTTP | Last | Bid | Ask | Updated at | Age (s) |'); console.log('|---|---:|---:|---:|---:|---|---:|'); for (const q of r.symbols||[]) console.log('| '+q.symbol+' | '+(q.httpStatus??'—')+' | '+(q.last??'—')+' | '+(q.bid??'—')+' | '+(q.ask??'—')+' | '+(q.updatedAt??'—')+' | '+(q.quoteAgeSeconds??'—')+' |');" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload sanitized report
+        if: always() && hashFiles('rapidapi-egx-live-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapidapi-egx-live-report
+          path: rapidapi-egx-live-report.json
+          retention-days: 7
