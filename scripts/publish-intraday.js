@@ -9,7 +9,7 @@ function read(path, fallback) {
 
 const boubyan = read("public/data/boubyan-sharia-universe.json", { entries: [] });
 const egx33 = read("public/data/egx33-constituents.json", { constituents: [] });
-const records = [...(boubyan.entries || []), ...(egx33.constituents || [])];
+const records = [...(boubyan.entries || []).filter(x => x.operatesAccordingToShariahProvisions === true && x.egxListingStatus === "matched_current_egx_stock_info_feed"), ...(egx33.constituents || [])];
 const names = {};
 const symbols = [...new Set(records.map(x => {
   const ticker = String(x.ticker || "").trim().toUpperCase();
