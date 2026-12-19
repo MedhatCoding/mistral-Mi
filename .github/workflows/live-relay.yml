@@ -58,7 +58,7 @@ jobs:
           const egx33=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));
           if(!Array.isArray(boubyan.entries)||boubyan.totalCompanies!==boubyan.entries.length||boubyan.entries.length<80)throw new Error("Boubyan reference snapshot failed validation");
           if(!Array.isArray(egx33.constituents)||egx33.securityCount!==egx33.constituents.length||egx33.constituents.length<10)throw new Error("EGX33 reference snapshot failed validation");
-          const SYMS=[...new Set([...boubyan.entries.map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
+          const SYMS=[...new Set([...boubyan.entries.filter(x=>x.operatesAccordingToShariahProvisions===true&&x.egxListingStatus==='matched_current_egx_stock_info_feed').map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
           if(!SYMS.length)throw new Error("No published Sharia reference symbols loaded");
           if(!rows||!rows.length){console.log("❌ Mansa ما رجّعش أسعار (http="+code+")");process.exit(1)}
           const quotes=rows.map(r=>{const t=String(pick(r,["ticker","symbol","canonical_symbol"])||"").toUpperCase();return {ticker:t,source:"mansa",name:(r.name||null),price:pick(r,["price","last_price","current_price","close"]),change_percent:pick(r,["change_percentage","change_pct","changePercent"]),volume:pick(r,["volume","vol"]),open:pick(r,["open"]),high:pick(r,["high"]),low:pick(r,["low"]),trade_date:pick(r,["trade_date","date"]),quote_timestamp:pick(r,["quote_timestamp","last_trade_time","as_of","updated_at","timestamp","datetime","time"])||r._response_updated_at,timestamp_kind:(pick(r,["quote_timestamp","last_trade_time"])?"quote_timestamp":"provider_snapshot")}}).filter(q=>q.ticker&&q.price>0&&SYMS.indexOf(q.ticker)>=0);
@@ -110,7 +110,7 @@ jobs:
           const egx33=JSON.parse(fs.readFileSync("public/data/egx33-constituents.json","utf8"));
           if(!Array.isArray(boubyan.entries)||boubyan.totalCompanies!==boubyan.entries.length||boubyan.entries.length<80)throw new Error("Boubyan reference snapshot failed validation");
           if(!Array.isArray(egx33.constituents)||egx33.securityCount!==egx33.constituents.length||egx33.constituents.length<10)throw new Error("EGX33 reference snapshot failed validation");
-          const SYMS=[...new Set([...boubyan.entries.map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
+          const SYMS=[...new Set([...boubyan.entries.filter(x=>x.operatesAccordingToShariahProvisions===true&&x.egxListingStatus==='matched_current_egx_stock_info_feed').map(x=>x.ticker),...egx33.constituents.map(x=>x.ticker)].map(x=>String(x||"").trim().toUpperCase()).filter(Boolean))];
           if(!SYMS.length)throw new Error("No published Sharia reference symbols loaded");
           const have={};(j.quotes||[]).forEach(q=>{have[q.ticker]=q});
           const need=SYMS.filter(s=>!have[s]);
