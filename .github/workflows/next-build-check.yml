@@ -3,7 +3,7 @@ name: Next.js build check
 # Re-run after quote-source and paper-simulation hardening.
 on:
   push:
-    branches: [sharia-financial-extraction-v2]
+    branches: [main, sharia-financial-extraction-v2]
     paths:
       - "src/**"
       - "scripts/**"
