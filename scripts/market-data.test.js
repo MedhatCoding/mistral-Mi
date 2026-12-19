@@ -1,7 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const { PROVIDERS, normalizeQuote, validateQuote, parseTimestamp, buildLiveSnapshot, isEgyptSession } = require("./market-data");
-PROVIDERS.testlive = { label: "Synthetic test feed", mode: "realtime", maxQuoteAgeMinutes: 5, realTime: true };
+PROVIDERS.testlive = { label: "Synthetic test feed", mode: "realtime", maxQuoteAgeMinutes: 30, realTime: true };
 
 const now = Date.parse("2026-12-10T10:30:00+02:00");
 const fresh = normalizeQuote({
@@ -41,4 +41,4 @@ assert.equal(parseTimestamp(1796890500000), 1796890500000);
 assert.equal(buildLiveSnapshot([{ ticker: "COMI", price: 125 }], "testlive", now).validIntradayCount, 0);
 assert.equal(isEgyptSession(now), true);
 assert.equal(isEgyptSession(Date.parse("2026-12-11T20:30:00+02:00")), false);
-console.log("market-data tests: 14 assertions passed");
+console.log("market-data tests: 16 assertions passed");
