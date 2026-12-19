@@ -1,1 +1,1 @@
-{"t":0,"src":"datacedar_1m","eligible":false,"reason":"intraday_bars_unavailable","dataType":"one_minute_bars_not_tick_feed","maxObservedBarAgeMinutes":null,"list":[]}
+{"t":0,"src":"datacedar_1m","eligible":false,"reason":"intraday_bars_unavailable","dataType":"historical_one_minute_bars_not_realtime_feed","maxObservedBarAgeMinutes":null,"list":[]}
