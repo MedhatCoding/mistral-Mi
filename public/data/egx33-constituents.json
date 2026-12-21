@@ -3,7 +3,7 @@
   "source": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
   "apiSource": "https://beta.egx.com.eg/api/bff/egx/index-constituents?indexName=EGX_SHARIAH",
   "sourceName": "Egyptian Exchange (EGX) — official EGX_SHARIAH constituents API",
-  "collectedAt": "2026-12-10T21:45:49.498943+00:00",
+  "collectedAt": "2026-12-21T13:10:09.385925+00:00",
   "membershipOnly": true,
   "isFatwa": false,
   "automaticShariahApprovalEnabled": false,
@@ -18,10 +18,10 @@
   },
   "constituents": [
     {
-      "isin": "EGS02091C014",
-      "ticker": "MPCO",
-      "reutersCode": "MPCO.CA",
-      "companyName": "المنصورة للدواجن",
+      "isin": "EGS540S1C014",
+      "ticker": "GOUR",
+      "reutersCode": "GOUR.CA",
+      "companyName": "جورميه ايجيبت دوت كوم للاغذية",
       "egxShariahFlag": "Y"
     },
     {
@@ -32,13 +32,6 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS60322C012",
-      "ticker": "FAITA",
-      "reutersCode": "FAITA.CA",
-      "companyName": "بنك فيصل الاسلامي المصري - بالدولار",
-      "egxShariahFlag": "Y"
-    },
-    {
       "isin": "EGS3D0C1C018",
       "ticker": "ATQA",
       "reutersCode": "ATQA.CA",
@@ -46,24 +39,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS655L1C012",
-      "ticker": "PHDC",
-      "reutersCode": "PHDC.CA",
-      "companyName": "بالم هيلز للتعمير",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS380P1C010",
-      "ticker": "AMOC",
-      "reutersCode": "AMOC.CA",
-      "companyName": "الاسكندرية للزيوت المعدنية",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS32221C011",
-      "ticker": "ACGC",
-      "reutersCode": "ACGC.CA",
-      "companyName": "العربية لحليج الأقطان",
+      "isin": "EGS691S1C011",
+      "ticker": "TMGH",
+      "reutersCode": "TMGH.CA",
+      "companyName": "مجموعة طلعت مصطفى القابضة",
       "egxShariahFlag": "Y"
     },
     {
@@ -88,10 +67,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS70321C012",
-      "ticker": "ORHD",
-      "reutersCode": "ORHD.CA",
-      "companyName": "اوراسكوم للتنمية مصر",
+      "isin": "EGS65571C019",
+      "ticker": "MASR",
+      "reutersCode": "MASR.CA",
+      "companyName": "مدينة مصر للاسكان والتعمير",
       "egxShariahFlag": "Y"
     },
     {
@@ -102,10 +81,108 @@
       "egxShariahFlag": "Y"
     },
     {
+      "isin": "EGS74191C015",
+      "ticker": "RACC",
+      "reutersCode": "RACC.CA",
+      "companyName": "راية لخدمات مراكز الاتصالات",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS95001C011",
+      "ticker": "ORAS",
+      "reutersCode": "ORAS.CA",
+      "companyName": "اوراسكوم كونستراكشون بي ال سي",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS60101C010",
+      "ticker": "SAUD",
+      "reutersCode": "SAUD.CA",
+      "companyName": "بنك البركة مصر",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS381B1C015",
+      "ticker": "RMDA",
+      "reutersCode": "RMDA.CA",
+      "companyName": "العاشر من رمضان للصناعات الدوائية والمستحضرات تشخيصية-راميدا",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS655L1C012",
+      "ticker": "PHDC",
+      "reutersCode": "PHDC.CA",
+      "companyName": "بالم هيلز للتعمير",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS02091C014",
+      "ticker": "MPCO",
+      "reutersCode": "MPCO.CA",
+      "companyName": "المنصورة للدواجن",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS60322C012",
+      "ticker": "FAITA",
+      "reutersCode": "FAITA.CA",
+      "companyName": "بنك فيصل الاسلامي المصري - بالدولار",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS380S1C017",
+      "ticker": "SKPC",
+      "reutersCode": "SKPC.CA",
+      "companyName": "سيدى كرير للبتروكيماويات - سيدبك",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS380P1C010",
+      "ticker": "AMOC",
+      "reutersCode": "AMOC.CA",
+      "companyName": "الاسكندرية للزيوت المعدنية",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS32221C011",
+      "ticker": "ACGC",
+      "reutersCode": "ACGC.CA",
+      "companyName": "العربية لحليج الأقطان",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS39011C019",
+      "ticker": "EGAS",
+      "reutersCode": "EGAS.CA",
+      "companyName": "غاز مصر",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS60321C014",
+      "ticker": "FAIT",
+      "reutersCode": "FAIT.CA",
+      "companyName": "بنك فيصل الاسلامي المصرية بالجنية",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS70321C012",
+      "ticker": "ORHD",
+      "reutersCode": "ORHD.CA",
+      "companyName": "اوراسكوم للتنمية مصر",
+      "egxShariahFlag": "Y"
+    },
+    {
       "isin": "EGS75011C014",
       "ticker": "MTIE",
       "reutersCode": "MTIE.CA",
       "companyName": "ام.ام جروب للصناعة والتجارة العالمية",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS42051C010",
+      "ticker": "ETRS",
+      "reutersCode": "ETRS.CA",
+      "companyName": "المصرية لخدمات النقل والتجارة ايجيترانس نوسكو",
       "egxShariahFlag": "Y"
     },
     {
@@ -116,24 +193,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS74191C015",
-      "ticker": "RACC",
-      "reutersCode": "RACC.CA",
-      "companyName": "راية لخدمات مراكز الاتصالات",
-      "egxShariahFlag": "Y"
-    },
-    {
       "isin": "EGS60111C019",
       "ticker": "ADIB",
       "reutersCode": "ADIB.CA",
       "companyName": "مصرف أبو ظبي الأسلامي- مصر",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS60101C010",
-      "ticker": "SAUD",
-      "reutersCode": "SAUD.CA",
-      "companyName": "بنك البركة مصر",
       "egxShariahFlag": "Y"
     },
     {
@@ -165,6 +228,13 @@
       "egxShariahFlag": "Y"
     },
     {
+      "isin": "EGS729J1C018",
+      "ticker": "CLHO",
+      "reutersCode": "CLHO.CA",
+      "companyName": "شركة مستشفي كليوباترا",
+      "egxShariahFlag": "Y"
+    },
+    {
       "isin": "EGS512O1C012",
       "ticker": "ISPH",
       "reutersCode": "ISPH.CA",
@@ -172,80 +242,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS381B1C015",
-      "ticker": "RMDA",
-      "reutersCode": "RMDA.CA",
-      "companyName": "العاشر من رمضان للصناعات الدوائية والمستحضرات تشخيصية-راميدا",
-      "egxShariahFlag": "Y"
-    },
-    {
       "isin": "EGS743O1C013",
       "ticker": "EFIH",
       "reutersCode": "EFIH.CA",
       "companyName": "اي فاينانس للاستثمارات المالية والرقمية",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS540S1C014",
-      "ticker": "GOUR",
-      "reutersCode": "GOUR.CA",
-      "companyName": "جورميه ايجيبت دوت كوم للاغذية",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS380S1C017",
-      "ticker": "SKPC",
-      "reutersCode": "SKPC.CA",
-      "companyName": "سيدى كرير للبتروكيماويات - سيدبك",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS691S1C011",
-      "ticker": "TMGH",
-      "reutersCode": "TMGH.CA",
-      "companyName": "مجموعة طلعت مصطفى القابضة",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS39011C019",
-      "ticker": "EGAS",
-      "reutersCode": "EGAS.CA",
-      "companyName": "غاز مصر",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS60321C014",
-      "ticker": "FAIT",
-      "reutersCode": "FAIT.CA",
-      "companyName": "بنك فيصل الاسلامي المصرية بالجنية",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS65571C019",
-      "ticker": "MASR",
-      "reutersCode": "MASR.CA",
-      "companyName": "مدينة مصر للاسكان والتعمير",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS42051C010",
-      "ticker": "ETRS",
-      "reutersCode": "ETRS.CA",
-      "companyName": "المصرية لخدمات النقل والتجارة ايجيترانس نوسكو",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS95001C011",
-      "ticker": "ORAS",
-      "reutersCode": "ORAS.CA",
-      "companyName": "اوراسكوم كونستراكشون بي ال سي",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS729J1C018",
-      "ticker": "CLHO",
-      "reutersCode": "CLHO.CA",
-      "companyName": "شركة مستشفي كليوباترا",
       "egxShariahFlag": "Y"
     },
     {
