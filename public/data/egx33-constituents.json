@@ -3,7 +3,7 @@
   "source": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
   "apiSource": "https://beta.egx.com.eg/api/bff/egx/index-constituents?indexName=EGX_SHARIAH",
   "sourceName": "Egyptian Exchange (EGX) — official EGX_SHARIAH constituents API",
-  "collectedAt": "2026-12-22T12:48:07.910569+00:00",
+  "collectedAt": "2026-12-23T12:27:14.493692+00:00",
   "membershipOnly": true,
   "isFatwa": false,
   "automaticShariahApprovalEnabled": false,
@@ -18,38 +18,17 @@
   },
   "constituents": [
     {
-      "isin": "EGS39011C019",
-      "ticker": "EGAS",
-      "reutersCode": "EGAS.CA",
-      "companyName": "غاز مصر",
+      "isin": "EGS48031C016",
+      "ticker": "ETEL",
+      "reutersCode": "ETEL.CA",
+      "companyName": "المصرية للاتصالات",
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS3C161C014",
-      "ticker": "LCSW",
-      "reutersCode": "LCSW.CA",
-      "companyName": "ليسيكو مصر",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS3C391C017",
-      "ticker": "MCQE",
-      "reutersCode": "MCQE.CA",
-      "companyName": "مصر للاسمنت - قنا",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS70321C012",
-      "ticker": "ORHD",
-      "reutersCode": "ORHD.CA",
-      "companyName": "اوراسكوم للتنمية مصر",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS75011C014",
-      "ticker": "MTIE",
-      "reutersCode": "MTIE.CA",
-      "companyName": "ام.ام جروب للصناعة والتجارة العالمية",
+      "isin": "EGS381B1C015",
+      "ticker": "RMDA",
+      "reutersCode": "RMDA.CA",
+      "companyName": "العاشر من رمضان للصناعات الدوائية والمستحضرات تشخيصية-راميدا",
       "egxShariahFlag": "Y"
     },
     {
@@ -60,24 +39,24 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS48031C016",
-      "ticker": "ETEL",
-      "reutersCode": "ETEL.CA",
-      "companyName": "المصرية للاتصالات",
+      "isin": "EGS540S1C014",
+      "ticker": "GOUR",
+      "reutersCode": "GOUR.CA",
+      "companyName": "جورميه ايجيبت دوت كوم للاغذية",
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS743O1C013",
-      "ticker": "EFIH",
-      "reutersCode": "EFIH.CA",
-      "companyName": "اي فاينانس للاستثمارات المالية والرقمية",
+      "isin": "EGS655L1C012",
+      "ticker": "PHDC",
+      "reutersCode": "PHDC.CA",
+      "companyName": "بالم هيلز للتعمير",
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS520D1C015",
-      "ticker": "ICFC",
-      "reutersCode": "ICFC.CA",
-      "companyName": "الدولية للأسمدة والكيماويات",
+      "isin": "EGS691S1C011",
+      "ticker": "TMGH",
+      "reutersCode": "TMGH.CA",
+      "companyName": "مجموعة طلعت مصطفى القابضة",
       "egxShariahFlag": "Y"
     },
     {
@@ -95,17 +74,24 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS30901C010",
-      "ticker": "JUFO",
-      "reutersCode": "JUFO.CA",
-      "companyName": "جهينة للصناعات الغذائية",
-      "egxShariahFlag": "Y"
-    },
-    {
       "isin": "EGS305I1C011",
       "ticker": "EFID",
       "reutersCode": "EFID.CA",
       "companyName": "ايديتا للصناعات الغذائية",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS60321C014",
+      "ticker": "FAIT",
+      "reutersCode": "FAIT.CA",
+      "companyName": "بنك فيصل الاسلامي المصرية بالجنية",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS75011C014",
+      "ticker": "MTIE",
+      "reutersCode": "MTIE.CA",
+      "companyName": "ام.ام جروب للصناعة والتجارة العالمية",
       "egxShariahFlag": "Y"
     },
     {
@@ -116,17 +102,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS729J1C018",
-      "ticker": "CLHO",
-      "reutersCode": "CLHO.CA",
-      "companyName": "شركة مستشفي كليوباترا",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS381B1C015",
-      "ticker": "RMDA",
-      "reutersCode": "RMDA.CA",
-      "companyName": "العاشر من رمضان للصناعات الدوائية والمستحضرات تشخيصية-راميدا",
+      "isin": "EGS520D1C015",
+      "ticker": "ICFC",
+      "reutersCode": "ICFC.CA",
+      "companyName": "الدولية للأسمدة والكيماويات",
       "egxShariahFlag": "Y"
     },
     {
@@ -158,10 +137,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS655L1C012",
-      "ticker": "PHDC",
-      "reutersCode": "PHDC.CA",
-      "companyName": "بالم هيلز للتعمير",
+      "isin": "EGS380S1C017",
+      "ticker": "SKPC",
+      "reutersCode": "SKPC.CA",
+      "companyName": "سيدى كرير للبتروكيماويات - سيدبك",
       "egxShariahFlag": "Y"
     },
     {
@@ -172,20 +151,6 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS33041C012",
-      "ticker": "ORWE",
-      "reutersCode": "ORWE.CA",
-      "companyName": "النساجون الشرقيون للسجاد",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS380S1C017",
-      "ticker": "SKPC",
-      "reutersCode": "SKPC.CA",
-      "companyName": "سيدى كرير للبتروكيماويات - سيدبك",
-      "egxShariahFlag": "Y"
-    },
-    {
       "isin": "EGS32221C011",
       "ticker": "ACGC",
       "reutersCode": "ACGC.CA",
@@ -193,24 +158,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS60321C014",
-      "ticker": "FAIT",
-      "reutersCode": "FAIT.CA",
-      "companyName": "بنك فيصل الاسلامي المصرية بالجنية",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS65571C019",
-      "ticker": "MASR",
-      "reutersCode": "MASR.CA",
-      "companyName": "مدينة مصر للاسكان والتعمير",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS65851C015",
-      "ticker": "OCDI",
-      "reutersCode": "OCDI.CA",
-      "companyName": "السادس من اكتوبر للتنميه والاستثمار- سوديك",
+      "isin": "EGS33041C012",
+      "ticker": "ORWE",
+      "reutersCode": "ORWE.CA",
+      "companyName": "النساجون الشرقيون للسجاد",
       "egxShariahFlag": "Y"
     },
     {
@@ -228,13 +179,6 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS540S1C014",
-      "ticker": "GOUR",
-      "reutersCode": "GOUR.CA",
-      "companyName": "جورميه ايجيبت دوت كوم للاغذية",
-      "egxShariahFlag": "Y"
-    },
-    {
       "isin": "EGS60101C010",
       "ticker": "SAUD",
       "reutersCode": "SAUD.CA",
@@ -242,10 +186,17 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS691S1C011",
-      "ticker": "TMGH",
-      "reutersCode": "TMGH.CA",
-      "companyName": "مجموعة طلعت مصطفى القابضة",
+      "isin": "EGS30901C010",
+      "ticker": "JUFO",
+      "reutersCode": "JUFO.CA",
+      "companyName": "جهينة للصناعات الغذائية",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS729J1C018",
+      "ticker": "CLHO",
+      "reutersCode": "CLHO.CA",
+      "companyName": "شركة مستشفي كليوباترا",
       "egxShariahFlag": "Y"
     },
     {
@@ -253,6 +204,55 @@
       "ticker": "ISPH",
       "reutersCode": "ISPH.CA",
       "companyName": "ابن سينا فارما",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS743O1C013",
+      "ticker": "EFIH",
+      "reutersCode": "EFIH.CA",
+      "companyName": "اي فاينانس للاستثمارات المالية والرقمية",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS39011C019",
+      "ticker": "EGAS",
+      "reutersCode": "EGAS.CA",
+      "companyName": "غاز مصر",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS3C161C014",
+      "ticker": "LCSW",
+      "reutersCode": "LCSW.CA",
+      "companyName": "ليسيكو مصر",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS3C391C017",
+      "ticker": "MCQE",
+      "reutersCode": "MCQE.CA",
+      "companyName": "مصر للاسمنت - قنا",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS70321C012",
+      "ticker": "ORHD",
+      "reutersCode": "ORHD.CA",
+      "companyName": "اوراسكوم للتنمية مصر",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS65571C019",
+      "ticker": "MASR",
+      "reutersCode": "MASR.CA",
+      "companyName": "مدينة مصر للاسكان والتعمير",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS65851C015",
+      "ticker": "OCDI",
+      "reutersCode": "OCDI.CA",
+      "companyName": "السادس من اكتوبر للتنميه والاستثمار- سوديك",
       "egxShariahFlag": "Y"
     }
   ],
