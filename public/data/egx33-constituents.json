@@ -3,7 +3,7 @@
   "source": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
   "apiSource": "https://beta.egx.com.eg/api/bff/egx/index-constituents?indexName=EGX_SHARIAH",
   "sourceName": "Egyptian Exchange (EGX) — official EGX_SHARIAH constituents API",
-  "collectedAt": "2026-12-25T12:21:52.686363+00:00",
+  "collectedAt": "2026-12-28T14:30:27.891265+00:00",
   "membershipOnly": true,
   "isFatwa": false,
   "automaticShariahApprovalEnabled": false,
@@ -18,24 +18,24 @@
   },
   "constituents": [
     {
-      "isin": "EGS540S1C014",
-      "ticker": "GOUR",
-      "reutersCode": "GOUR.CA",
-      "companyName": "جورميه ايجيبت دوت كوم للاغذية",
+      "isin": "EGS60111C019",
+      "ticker": "ADIB",
+      "reutersCode": "ADIB.CA",
+      "companyName": "مصرف أبو ظبي الأسلامي- مصر",
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS07061C012",
-      "ticker": "IFAP",
-      "reutersCode": "IFAP.CA",
-      "companyName": "الدوليه للمحاصيل الزراعيه",
+      "isin": "EGS380S1C017",
+      "ticker": "SKPC",
+      "reutersCode": "SKPC.CA",
+      "companyName": "سيدى كرير للبتروكيماويات - سيدبك",
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS3D0C1C018",
-      "ticker": "ATQA",
-      "reutersCode": "ATQA.CA",
-      "companyName": "مصر الوطنية للصلب - عتاقة",
+      "isin": "EGS691S1C011",
+      "ticker": "TMGH",
+      "reutersCode": "TMGH.CA",
+      "companyName": "مجموعة طلعت مصطفى القابضة",
       "egxShariahFlag": "Y"
     },
     {
@@ -67,13 +67,6 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS691S1C011",
-      "ticker": "TMGH",
-      "reutersCode": "TMGH.CA",
-      "companyName": "مجموعة طلعت مصطفى القابضة",
-      "egxShariahFlag": "Y"
-    },
-    {
       "isin": "EGS42051C010",
       "ticker": "ETRS",
       "reutersCode": "ETRS.CA",
@@ -81,38 +74,24 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS3E181C010",
-      "ticker": "EGAL",
-      "reutersCode": "EGAL.CA",
-      "companyName": "مصر للالومنيوم",
+      "isin": "EGS74191C015",
+      "ticker": "RACC",
+      "reutersCode": "RACC.CA",
+      "companyName": "راية لخدمات مراكز الاتصالات",
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS305I1C011",
-      "ticker": "EFID",
-      "reutersCode": "EFID.CA",
-      "companyName": "ايديتا للصناعات الغذائية",
+      "isin": "EGS95001C011",
+      "ticker": "ORAS",
+      "reutersCode": "ORAS.CA",
+      "companyName": "اوراسكوم كونستراكشون بي ال سي",
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS381B1C015",
-      "ticker": "RMDA",
-      "reutersCode": "RMDA.CA",
-      "companyName": "العاشر من رمضان للصناعات الدوائية والمستحضرات تشخيصية-راميدا",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS743O1C013",
-      "ticker": "EFIH",
-      "reutersCode": "EFIH.CA",
-      "companyName": "اي فاينانس للاستثمارات المالية والرقمية",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS520D1C015",
-      "ticker": "ICFC",
-      "reutersCode": "ICFC.CA",
-      "companyName": "الدولية للأسمدة والكيماويات",
+      "isin": "EGS540S1C014",
+      "ticker": "GOUR",
+      "reutersCode": "GOUR.CA",
+      "companyName": "جورميه ايجيبت دوت كوم للاغذية",
       "egxShariahFlag": "Y"
     },
     {
@@ -123,6 +102,13 @@
       "egxShariahFlag": "Y"
     },
     {
+      "isin": "EGS07061C012",
+      "ticker": "IFAP",
+      "reutersCode": "IFAP.CA",
+      "companyName": "الدوليه للمحاصيل الزراعيه",
+      "egxShariahFlag": "Y"
+    },
+    {
       "isin": "EGS60322C012",
       "ticker": "FAITA",
       "reutersCode": "FAITA.CA",
@@ -130,17 +116,17 @@
       "egxShariahFlag": "Y"
     },
     {
+      "isin": "EGS3D0C1C018",
+      "ticker": "ATQA",
+      "reutersCode": "ATQA.CA",
+      "companyName": "مصر الوطنية للصلب - عتاقة",
+      "egxShariahFlag": "Y"
+    },
+    {
       "isin": "EGS655L1C012",
       "ticker": "PHDC",
       "reutersCode": "PHDC.CA",
       "companyName": "بالم هيلز للتعمير",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS380S1C017",
-      "ticker": "SKPC",
-      "reutersCode": "SKPC.CA",
-      "companyName": "سيدى كرير للبتروكيماويات - سيدبك",
       "egxShariahFlag": "Y"
     },
     {
@@ -200,27 +186,6 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS74191C015",
-      "ticker": "RACC",
-      "reutersCode": "RACC.CA",
-      "companyName": "راية لخدمات مراكز الاتصالات",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS95001C011",
-      "ticker": "ORAS",
-      "reutersCode": "ORAS.CA",
-      "companyName": "اوراسكوم كونستراكشون بي ال سي",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS60111C019",
-      "ticker": "ADIB",
-      "reutersCode": "ADIB.CA",
-      "companyName": "مصرف أبو ظبي الأسلامي- مصر",
-      "egxShariahFlag": "Y"
-    },
-    {
       "isin": "EGS60101C010",
       "ticker": "SAUD",
       "reutersCode": "SAUD.CA",
@@ -228,10 +193,24 @@
       "egxShariahFlag": "Y"
     },
     {
+      "isin": "EGS3E181C010",
+      "ticker": "EGAL",
+      "reutersCode": "EGAL.CA",
+      "companyName": "مصر للالومنيوم",
+      "egxShariahFlag": "Y"
+    },
+    {
       "isin": "EGS30901C010",
       "ticker": "JUFO",
       "reutersCode": "JUFO.CA",
       "companyName": "جهينة للصناعات الغذائية",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS305I1C011",
+      "ticker": "EFID",
+      "reutersCode": "EFID.CA",
+      "companyName": "ايديتا للصناعات الغذائية",
       "egxShariahFlag": "Y"
     },
     {
@@ -253,6 +232,27 @@
       "ticker": "ISPH",
       "reutersCode": "ISPH.CA",
       "companyName": "ابن سينا فارما",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS381B1C015",
+      "ticker": "RMDA",
+      "reutersCode": "RMDA.CA",
+      "companyName": "العاشر من رمضان للصناعات الدوائية والمستحضرات تشخيصية-راميدا",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS743O1C013",
+      "ticker": "EFIH",
+      "reutersCode": "EFIH.CA",
+      "companyName": "اي فاينانس للاستثمارات المالية والرقمية",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS520D1C015",
+      "ticker": "ICFC",
+      "reutersCode": "ICFC.CA",
+      "companyName": "الدولية للأسمدة والكيماويات",
       "egxShariahFlag": "Y"
     }
   ],
