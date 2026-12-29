@@ -1,7 +1,7 @@
 {
   "source": "datacedar",
   "mode": "daily_historical_raw_separate_dataset",
-  "startedAt": "2026-12-28T23:01:06.204Z",
+  "startedAt": "2026-12-29T20:29:26.699Z",
   "directorySymbols": 261,
   "directorySample": [
     {
@@ -302,7 +302,7 @@
   "updated": 37,
   "noData": 0,
   "failed": 0,
-  "barsMerged": 6713,
+  "barsMerged": 6750,
   "errors": [],
-  "finishedAt": "2026-12-28T23:01:52.322Z"
+  "finishedAt": "2026-12-29T20:30:21.301Z"
 }
