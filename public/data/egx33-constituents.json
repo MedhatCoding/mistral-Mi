@@ -3,7 +3,7 @@
   "source": "https://beta.egx.com.eg/ar/market/indices/constituents?index=EGX_SHARIAH",
   "apiSource": "https://beta.egx.com.eg/api/bff/egx/index-constituents?indexName=EGX_SHARIAH",
   "sourceName": "Egyptian Exchange (EGX) — official EGX_SHARIAH constituents API",
-  "collectedAt": "2026-12-30T12:56:22.236642+00:00",
+  "collectedAt": "2026-12-31T13:14:50.640572+00:00",
   "membershipOnly": true,
   "isFatwa": false,
   "automaticShariahApprovalEnabled": false,
@@ -18,10 +18,17 @@
   },
   "constituents": [
     {
-      "isin": "EGS07061C012",
-      "ticker": "IFAP",
-      "reutersCode": "IFAP.CA",
-      "companyName": "الدوليه للمحاصيل الزراعيه",
+      "isin": "EGS380S1C017",
+      "ticker": "SKPC",
+      "reutersCode": "SKPC.CA",
+      "companyName": "سيدى كرير للبتروكيماويات - سيدبك",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS3C161C014",
+      "ticker": "LCSW",
+      "reutersCode": "LCSW.CA",
+      "companyName": "ليسيكو مصر",
       "egxShariahFlag": "Y"
     },
     {
@@ -32,24 +39,17 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS380S1C017",
-      "ticker": "SKPC",
-      "reutersCode": "SKPC.CA",
-      "companyName": "سيدى كرير للبتروكيماويات - سيدبك",
+      "isin": "EGS655L1C012",
+      "ticker": "PHDC",
+      "reutersCode": "PHDC.CA",
+      "companyName": "بالم هيلز للتعمير",
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS380P1C010",
-      "ticker": "AMOC",
-      "reutersCode": "AMOC.CA",
-      "companyName": "الاسكندرية للزيوت المعدنية",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS33041C012",
-      "ticker": "ORWE",
-      "reutersCode": "ORWE.CA",
-      "companyName": "النساجون الشرقيون للسجاد",
+      "isin": "EGS691S1C011",
+      "ticker": "TMGH",
+      "reutersCode": "TMGH.CA",
+      "companyName": "مجموعة طلعت مصطفى القابضة",
       "egxShariahFlag": "Y"
     },
     {
@@ -81,24 +81,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS74191C015",
-      "ticker": "RACC",
-      "reutersCode": "RACC.CA",
-      "companyName": "راية لخدمات مراكز الاتصالات",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS95001C011",
-      "ticker": "ORAS",
-      "reutersCode": "ORAS.CA",
-      "companyName": "اوراسكوم كونستراكشون بي ال سي",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS60111C019",
-      "ticker": "ADIB",
-      "reutersCode": "ADIB.CA",
-      "companyName": "مصرف أبو ظبي الأسلامي- مصر",
+      "isin": "EGS3E181C010",
+      "ticker": "EGAL",
+      "reutersCode": "EGAL.CA",
+      "companyName": "مصر للالومنيوم",
       "egxShariahFlag": "Y"
     },
     {
@@ -116,13 +102,6 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS3C0O1C016",
-      "ticker": "ARCC",
-      "reutersCode": "ARCC.CA",
-      "companyName": "العربية للاسمنت",
-      "egxShariahFlag": "Y"
-    },
-    {
       "isin": "EGS381B1C015",
       "ticker": "RMDA",
       "reutersCode": "RMDA.CA",
@@ -130,10 +109,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS3C161C014",
-      "ticker": "LCSW",
-      "reutersCode": "LCSW.CA",
-      "companyName": "ليسيكو مصر",
+      "isin": "EGS540S1C014",
+      "ticker": "GOUR",
+      "reutersCode": "GOUR.CA",
+      "companyName": "جورميه ايجيبت دوت كوم للاغذية",
       "egxShariahFlag": "Y"
     },
     {
@@ -144,6 +123,13 @@
       "egxShariahFlag": "Y"
     },
     {
+      "isin": "EGS07061C012",
+      "ticker": "IFAP",
+      "reutersCode": "IFAP.CA",
+      "companyName": "الدوليه للمحاصيل الزراعيه",
+      "egxShariahFlag": "Y"
+    },
+    {
       "isin": "EGS60322C012",
       "ticker": "FAITA",
       "reutersCode": "FAITA.CA",
@@ -151,17 +137,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS655L1C012",
-      "ticker": "PHDC",
-      "reutersCode": "PHDC.CA",
-      "companyName": "بالم هيلز للتعمير",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS691S1C011",
-      "ticker": "TMGH",
-      "reutersCode": "TMGH.CA",
-      "companyName": "مجموعة طلعت مصطفى القابضة",
+      "isin": "EGS380P1C010",
+      "ticker": "AMOC",
+      "reutersCode": "AMOC.CA",
+      "companyName": "الاسكندرية للزيوت المعدنية",
       "egxShariahFlag": "Y"
     },
     {
@@ -169,6 +148,13 @@
       "ticker": "ACGC",
       "reutersCode": "ACGC.CA",
       "companyName": "العربية لحليج الأقطان",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS33041C012",
+      "ticker": "ORWE",
+      "reutersCode": "ORWE.CA",
+      "companyName": "النساجون الشرقيون للسجاد",
       "egxShariahFlag": "Y"
     },
     {
@@ -207,6 +193,27 @@
       "egxShariahFlag": "Y"
     },
     {
+      "isin": "EGS74191C015",
+      "ticker": "RACC",
+      "reutersCode": "RACC.CA",
+      "companyName": "راية لخدمات مراكز الاتصالات",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS95001C011",
+      "ticker": "ORAS",
+      "reutersCode": "ORAS.CA",
+      "companyName": "اوراسكوم كونستراكشون بي ال سي",
+      "egxShariahFlag": "Y"
+    },
+    {
+      "isin": "EGS60111C019",
+      "ticker": "ADIB",
+      "reutersCode": "ADIB.CA",
+      "companyName": "مصرف أبو ظبي الأسلامي- مصر",
+      "egxShariahFlag": "Y"
+    },
+    {
       "isin": "EGS60101C010",
       "ticker": "SAUD",
       "reutersCode": "SAUD.CA",
@@ -214,10 +221,10 @@
       "egxShariahFlag": "Y"
     },
     {
-      "isin": "EGS3E181C010",
-      "ticker": "EGAL",
-      "reutersCode": "EGAL.CA",
-      "companyName": "مصر للالومنيوم",
+      "isin": "EGS3C0O1C016",
+      "ticker": "ARCC",
+      "reutersCode": "ARCC.CA",
+      "companyName": "العربية للاسمنت",
       "egxShariahFlag": "Y"
     },
     {
@@ -246,13 +253,6 @@
       "ticker": "ICFC",
       "reutersCode": "ICFC.CA",
       "companyName": "الدولية للأسمدة والكيماويات",
-      "egxShariahFlag": "Y"
-    },
-    {
-      "isin": "EGS540S1C014",
-      "ticker": "GOUR",
-      "reutersCode": "GOUR.CA",
-      "companyName": "جورميه ايجيبت دوت كوم للاغذية",
       "egxShariahFlag": "Y"
     }
   ],
